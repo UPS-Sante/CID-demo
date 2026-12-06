@@ -5692,12 +5692,17 @@ function saoTierLabel(t) {
        : "ND";
 }
 // ---- Moteur IMMUNISATION sur donnees PEV reelles ----
+/* Seuils lus sur le referentiel commun (bouton Seuils), valeurs de repli sinon */
+function imSeuils(metric, vert, jaune) {
+  const s = SEUILS.par_metrique && SEUILS.par_metrique[metric];
+  return s && s.vert != null && s.jaune != null ? { vert: s.vert, jaune: s.jaune } : { vert, jaune };
+}
 function imIndicateurs() {
   return [
-    { code: "Penta3", nom: "Calendrier complet", sous: "Couverture Penta3", sens: "croissant", seuils: { vert: 90, jaune: 80 }, unite: "%" },
+    { code: "Penta3", nom: "Calendrier complet", sous: "Couverture Penta3", sens: "croissant", seuils: imSeuils("couv-penta3", 90, 80), unite: "%" },
     { code: "VAR1", nom: "Rougeole", sous: "Couverture VAR1", sens: "croissant", seuils: { vert: 90, jaune: 80 }, unite: "%" },
     { code: "zerodose", nom: "Zéro-dose", sous: "100 − Penta1", sens: "decroissant", seuils: { vert: 5, jaune: 10 }, unite: "%" },
-    { code: "abandon", nom: "Abandon", sous: "Perte Penta1 à Penta3", sens: "decroissant", seuils: { vert: 5, jaune: 10 }, unite: "%" },
+    { code: "abandon", nom: "Abandon", sous: "Perte Penta1 à Penta3", sens: "decroissant", seuils: imSeuils("abandon", 10, 15), unite: "%" },
   ];
 }
 function imValeur(entite, def) {
@@ -5714,7 +5719,7 @@ function imAnomalie(entite, def, val) {
   if ((def.code === "Penta3" || def.code === "VAR1") && val > 100)
     return { type: "signale", motif: "Couverture supérieure à 100 % : dénominateur à vérifier" };
   if (def.code === "zerodose" && entite.cv.Penta1 != null && entite.cv.Penta1 > 100)
-    return { type: "signale", motif: "Penta1 supérieur à 100 % : le zéro-dose ne peut pas être mesuré, valeur ramenée à 0" };
+    return { type: "exclu", motif: "Penta1 supérieur à 100 % : le zéro-dose ne peut pas être mesuré, indicateur non noté" };
   return null;
 }
 function imScore(def, val) {
@@ -5733,15 +5738,18 @@ function imEvalue(entite) {
   });
   const notes = details.filter(x => x.score != null);
   const total = notes.reduce((s, x) => s + x.score, 0), N = notes.length;
-  return { nom: entite.nom, province: entite.province, details, total, N, ipi: N ? Math.round((total / (N * 3)) * 1000) / 10 : null };
+  /* cle de departage : l'abandon, seul indicateur independant du denominateur */
+  const ab = details.find(x => x.def.code === "abandon");
+  const cle = ab && ab.score != null ? ab.val : null;
+  return { nom: entite.nom, province: entite.province, details, total, N, cle, ipi: N ? Math.round((total / (N * 3)) * 1000) / 10 : null };
 }
 function imClassement(niveau) {
   if (!PEV) return [];
   const src = niveau === "district" ? PEV.districts : pevProvinces();
-  /* a indice egal : moins de valeurs a verifier d'abord, puis ordre alphabetique */
-  const nbAn = l => l.details.filter(d => d.anomalie).length;
+  /* a indice egal : abandon le plus faible d'abord, puis ordre alphabetique */
+  const c = l => l.cle == null ? Infinity : l.cle;
   return src.map(imEvalue).sort((a, b) =>
-    ((b.ipi == null ? -1 : b.ipi) - (a.ipi == null ? -1 : a.ipi)) || (nbAn(a) - nbAn(b)) || String(a.nom).localeCompare(String(b.nom), "fr"));
+    ((b.ipi == null ? -1 : b.ipi) - (a.ipi == null ? -1 : a.ipi)) || (c(a) - c(b)) || String(a.nom).localeCompare(String(b.nom), "fr"));
 }
 
 function saoClassement() {
@@ -7855,10 +7863,10 @@ VIEWS["sao-league"] = () => {
 
   // ---- Rendu générique d'un classement (immunisation ou santé publique) ----
   const rendreClassement = (lignes, colonnes, sousTitre, note, reference) => {
-    let rangCourant = 0, ipiPrec = null, vus = 0;
+    let rangCourant = 0, ipiPrec = null, clePrec, vus = 0;
     const rangs = lignes.map(l => {
       if (l.ipi == null) return { ...l, rang: null };
-      vus++; if (l.ipi !== ipiPrec) { rangCourant = vus; ipiPrec = l.ipi; }
+      vus++; if (l.ipi !== ipiPrec || l.cle !== clePrec) { rangCourant = vus; ipiPrec = l.ipi; clePrec = l.cle; }
       return { ...l, rang: rangCourant };
     });
     const enTete = colonnes.map(c => `<th class="num" title="${c.sous || ''}">${c.nom}</th>`).join("");
@@ -7885,7 +7893,7 @@ VIEWS["sao-league"] = () => {
       </tr>`;
     };
     const corps = rangs.map(l => ligne(l, false)).join("") + (reference ? ligne(reference, true) : "");
-    if (nbAVerifier) note = (note ? note + " " : "") + `Source : contrôle de vraisemblance du CID, ${nbAVerifier} valeurs marquées † à vérifier (couverture au-dessus de 100\u00a0%, abandon négatif).`;
+    if (nbAVerifier) note = (note ? note + " " : "") + `Source : contrôle de vraisemblance du CID, ${nbAVerifier} valeurs marquées † à vérifier (couverture au-dessus de 100\u00a0%, zéro-dose non mesurable, abandon négatif).`;
     const nbClasses = rangs.filter(l => l.ipi != null).length;
     return card(sousTitre.titre, `${nbClasses} provinces classées · ${sousTitre.sous}`,
       `<div class="sao-defile"><table class="tbl-s sao-table">
@@ -7928,7 +7936,7 @@ VIEWS["sao-league"] = () => {
       <table class="tbl-s"><tr><th>Indicateur</th><th>Définition</th><th>Règle de score</th></tr>${methIm}</table>
       <p style="margin-top:14px;"><strong>Santé publique.</strong> Panier transversal à tous les programmes, même barème.</p>
       <table class="tbl-s"><tr><th>Indicateur</th><th>Source</th><th>Règle de score</th></tr>${methSp}</table>
-      <p style="margin-top:14px;">Indice IPI = somme des scores rapportée au maximum atteignable sur les indicateurs notés. Un indicateur absent ou dont la valeur est impossible (abandon négatif) n'est pas noté. Une couverture supérieure à 100\u00a0% reste notée et porte le signe †. La ligne nationale sert de référence et n'est pas classée. À indice égal, les provinces partagent le même rang. Paliers :
+      <p style="margin-top:14px;">Indice IPI = somme des scores rapportée au maximum atteignable sur les indicateurs notés. Un indicateur absent ou non mesurable n'est pas noté : abandon négatif, zéro-dose quand Penta1 dépasse 100\u00a0%. Une couverture supérieure à 100\u00a0% reste notée et porte le signe †. Les seuils de Penta3 et de l'abandon sont ceux du bouton Seuils. La ligne nationale sert de référence et n'est pas classée. À indice égal, l'abandon le plus faible passe devant ; à abandon égal, les provinces partagent le même rang. Paliers :
         <span class="pill green">${saoTierLabel("green")} ≥ ${SAO.paliers.eleve}%</span>
         <span class="pill yellow">${saoTierLabel("yellow")} ${SAO.paliers.modere}–${SAO.paliers.eleve - 1}%</span>
         <span class="pill red">${saoTierLabel("red")} &lt; ${SAO.paliers.modere}%</span>
