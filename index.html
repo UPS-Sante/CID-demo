@@ -4558,16 +4558,6 @@
   /* Libelles ecrits en minuscules dans les donnees : majuscule initiale seulement */
   .fn-nec::first-letter, .cs2-lib::first-letter { text-transform:uppercase; }
 
-  /* ===== Commentaires et analyses redigees : non affiches =====
-     Ces blocs commentaient un jeu de donnees precis. Ils ne valent pas pour un autre
-     releve et sont retires de l'affichage. Les sorties calculees restent. */
-  .ap-band, .ap-ins, .dd-constats, .dd-encart, .pl-note, .palu-note, .qc-d-a, .cn-ins,
-  .dsr-ck .ck2-ins, .c10-fin-t, .c10-fin-s,
-  .card:has(.pd-act), .card:has(td.ac), .card-body > p,
-  .card:has(> .card-body > p):not(:has(> .card-body > :not(p))),
-  [data-vue="cousp-deepdive"] .card:has(.dd-lim), [data-vue="vacc-deepdive"] .card:has(.dd-lim),
-  [data-vue="dpsis-pev-qual"] .sc-note, [data-vue="dpsis-dsr-qual"] .sc-note,
-  [data-vue]:not([data-vue="econometrie"]):not([data-vue="inference"]) .dd-test-note { display:none !important; }
 </style>
 </head>
 <body>
@@ -5542,7 +5532,7 @@ function pevVueNonDisponible(crumbs, tag, titre) {
             La période <strong>${per}</strong> n'a pas encore de relevé transmis et validé, conformément au cycle de données M+5.
             Aucune valeur n'est reconduite d'une période antérieure : les indicateurs restent en ND jusqu'à réception du relevé correspondant.
           </div>`,
-          "Source : RIM PEV, DLMVSE. Mode strict : les périodes non couvertes sont signalées en ND et non estimées.")}
+          "Source : RIM PEV, DLMVSE.")}
       </div>`,
   };
 }
@@ -8024,7 +8014,7 @@ VIEWS["vacc-intrants"] = () => {
         "Source : "+PEVM.meta.source) : "")}
       ${card("Stocks de fin de mois par vaccin · "+periodLabel(),"Comparaison au mois précédent",
         `<table class="dt"><thead><tr><th>Vaccin</th><th style="text-align:right">${periodLabel()}</th><th style="text-align:right">Mois préc.</th><th style="text-align:right">Évolution</th></tr></thead><tbody>${rows}</tbody></table>`,
-        "Source : "+PEVM.meta.source+" · Les doses administrées ne sont reconstituables que pour les antigènes dont les doses reçues sont rapportées : Penta, BCG, MenA et Td. Les stocks restent disponibles pour les huit antigènes.")}
+        `Source : ${(PEVM.meta.source)}`)}
     </div>`};
 };
 
@@ -8114,7 +8104,7 @@ VIEWS["vacc-palu"] = () => {
                   <span class="palu-val">${v == null ? "ND" : v + "%"}</span>
                 </div>`).join("")}
             </div>
-            <div class="palu-note">La couverture passe de ${p1 != null ? p1 + "%" : "ND"} à la première dose à ${p4 != null ? p4 + "%" : "ND"} au schéma complet, soit ${chute != null ? chute + " points" : "un écart"} perdus en cours de route. La rétention entre doses est l'enjeu central de ce nouveau vaccin.</div>`,
+            `,
             "Source : RIM PEV, feuille vaccin antipaludique.")}
           ${card("Couverture par district", palu.length + " districts éligibles, triés par schéma complet",
             `<div class="sao-defile"><table class="tbl-s"><tr><th>District</th><th>Province</th><th class="num">Dose 1</th><th class="num">Dose 2</th><th class="num">Dose 3</th><th class="num">Dose 4</th></tr>${lignes}</table></div>`,
@@ -8226,15 +8216,15 @@ VIEWS["cousp-surv"] = () => {
         </div>` : ""}
         <div class="grid-2">
           ${card("Courbe épidémique", "Cas notifiés par semaine épidémiologique", `<div class="epi-chart">${courbe}</div>`,
-            "Deux vagues distinctes : pic en semaine 26 dans le foyer initial, reprise en semaine 30 sur un second foyer.")}
+            "")}
           ${card("Répartition géographique", "Cas notifiés et létalité par province",
             `<table class="tbl-s"><tr><th>Province</th><th class="num">Cas notifiés</th><th class="num">Décès</th><th class="num">Létalité</th></tr>${provRows}</table>`,
-            "Le taux de létalité est plus élevé à N'Djamena, ce qui oriente vers un délai de prise en charge plutôt que vers une gravité initiale supérieure.")}
+            "")}
         </div>
         <div class="grid-2">
           ${card("Structure démographique des cas", "Pyramide des âges, " + g.cas + " cas notifiés",
             CHOL_S ? pyramideAges(CHOL_S.pyramide) : `<div class="demo-liste">${ageRows}</div>`,
-            "Les moins de 15 ans concentrent la majorité des cas. Au-delà de 15 ans, les femmes sont plus représentées, ce qui suit l'exposition domestique à l'eau.")}
+            "")}
           ${card("Prise en charge", "Suivi des cas notifiés",
             `<table class="tbl-s">
               <tr><th>Indicateur</th><th class="num">Effectif</th><th class="num">Part</th></tr>
@@ -8245,7 +8235,7 @@ VIEWS["cousp-surv"] = () => {
               <tr><td>Décès</td><td class="num">${g.deces}</td><td class="num">${String(g.létalité).replace(".", ",")}%</td></tr>
               <tr><td>Issue non renseignée</td><td class="num">${g.sans_issue || 0}</td><td class="num">ND</td></tr>
             </table>`,
-            "Source : liste linéaire de surveillance du COUSP. Le taux de létalité est rapporté aux " + (g.cas_issue_connue == null ? "ND" : g.cas_issue_connue) + " cas dont l'issue est renseignée, et non au total notifié. Les résultats de laboratoire proviennent du rapport de situation n° " + (CHOL_P && CHOL_P.sitrep ? CHOL_P.sitrep.numero : "ND") + " : ils sont rapportés au nombre de prélèvements analysés, non au nombre de cas notifiés, la confirmation biologique portant sur un échantillon conformément aux recommandations en phase épidémique déclarée.")}
+            "Source : liste linéaire de surveillance du COUSP.")}
         </div>
       </div>
     `
@@ -8272,7 +8262,7 @@ VIEWS["cousp-alert"] = () => {
         ${critiques.length ? `<div class="chol-alerte"><span class="chol-alerte-ic">▲</span> <span>${critiques.map(d => nomPr(d.nom) + " (" + d.létalité + "% de létalité)").join(", ")} ${critiques.length > 1 ? "dépassent" : "dépasse"} nettement le seuil d'alerte. La prise en charge précoce et la réhydratation sont à renforcer en priorité.</span></div>` : ""}
         ${card("Districts affectés", CHOLERA.districts.length + " districts, classés par nombre de cas notifiés",
           `<table class="tbl-s"><tr><th class="sao-rang">Rang</th><th>District</th><th class="num">Cas notifiés</th><th class="num">Décès</th><th class="num">Létalité</th></tr>${rows}</table>`,
-          "Source : liste linéaire de surveillance. Le taux de létalité, plus que le nombre de cas notifiés, indique où la prise en charge doit être renforcée.")}
+          "Source : liste linéaire de surveillance.")}
       </div>
     `
   };
@@ -8400,7 +8390,7 @@ function renderAnalysePluie() {
       <div>
         <div class="dd-sous-titre">Corrélation entre cumul hebdomadaire et cas notifiés</div>
         <table class="tbl-s"><tr><th>Province</th><th class="num">Coefficient</th><th class="num">p</th><th>Conclusion</th></tr>${provRows}</table>
-        <div class="pl-note">Coefficient de Spearman sur ${A.n_semaines} semaines complètes. Avec un effectif aussi réduit, il faudrait un coefficient d'au moins ${nb(A.r_min_detectable.n7)} pour conclure : aucun ne l'atteint. À N'Djamena, la hausse conjointe s'explique surtout par la progression propre de l'épidémie, les cas suivant le temps avec un coefficient de 0,91.</div>
+        
       </div>
       <div>
         <div class="dd-sous-titre">Pluie et cas, semaine par semaine</div>
@@ -8410,7 +8400,7 @@ function renderAnalysePluie() {
     </div>
     <div class="dd-sous-titre" style="margin-top:18px;">Épreuve de falsification : les provinces les plus arrosées sont-elles les plus touchées ?</div>
     <div class="pl-classement">${barres}</div>
-    <div class="pl-note">Cumul de juin et juillet 2026 sur les ${cl.length} provinces. Les deux provinces en épidémie occupent les rangs ${A.falsification.rangs.join(" et ")}, au milieu du classement, tandis que les cinq provinces les plus arrosées ne rapportent aucun cas (test de Mann-Whitney, p = ${nb(A.falsification.p)}). La pluviométrie ne distingue donc pas les territoires atteints : d'autres déterminants, accès à l'eau potable, assainissement, densité urbaine, expliquent mieux la localisation des foyers.</div>
+    
   `;
 }
 
@@ -8641,8 +8631,7 @@ function cholCarteNationale() {
     d: `${vigilActif.map(nomProv).join(", ")} ${vigilActif.length > 1 ? "sont limitrophes" : "est limitrophe"} d'un foyer encore actif sans avoir notifié de cas.
         La surveillance y précède le premier cas ; l'absence de notification n'y vaut pas absence de circulation.` });
 
-  const insHTML = lecture.map(i => `<div class="cn-ins n-${i.n}">
-    <div class="cn-ins-t">${i.t}</div><div class="cn-ins-d">${i.d}</div></div>`).join("");
+  const insHTML = lecture.map(i => ``).join("");
 
   return `<div class="chol-nat-cadre">
     <div class="cn-tete">
@@ -9119,7 +9108,7 @@ VIEWS["cousp-sitrep"] = () => {
         <div class="grid-2 sr-large">
           ${card("Répartition par district sanitaire", "Cas notifiés et décès, cumul et période",
             `<table class="tbl-s tbl-dist"><tr><th>District</th><th class="num">Nouv.</th><th class="num">Cumul</th><th class="num">Décès</th><th class="num">Létal.</th><th>Confirmation</th></tr>${lignes}${tot}</table>${cholLegendeStatut()}`,
-            "Source : liste linéaire de surveillance du COUSP. Les nouveaux cas correspondent à la période sélectionnée dans la barre de contrôle. La colonne de confirmation porte le même codage couleur que les cartes et les graphiques.")}
+            "Source : liste linéaire de surveillance du COUSP.")}
           ${card("Profil des cas et confirmation biologique", "Caractéristiques démographiques et résultats de laboratoire",
             `<table class="tbl-s">
               <tr><td>Âge médian</td><td class="num"><strong>${nb(C.age_median)} ans</strong></td><td class="num">de ${nb(C.age_min)} à ${nb(C.age_max)} ans</td></tr>
@@ -9127,29 +9116,29 @@ VIEWS["cousp-sitrep"] = () => {
               <tr><td>Tests de diagnostic rapide</td><td class="num"><strong>${CHOL_P.sitrep.labo.tdr_total}</strong></td><td class="num">${CHOL_P.sitrep.labo.tdr_pos} positifs</td></tr>
               <tr><td>Cultures</td><td class="num"><strong>${CHOL_P.sitrep.labo.culture_total}</strong></td><td class="num">${CHOL_P.sitrep.labo.culture_pos} positifs (${Math.round(CHOL_P.sitrep.labo.culture_pos / CHOL_P.sitrep.labo.culture_total * 100)}%)</td></tr>
             </table>`,
-            "Les résultats de laboratoire proviennent du rapport de situation n° " + CHOL_P.sitrep.numero + " arrêté au " + CHOL_P.sitrep.arrete.split("-").reverse().join("/") + ", le champ correspondant de la liste linéaire présentant un codage hétérogène.")}
+            "")}
         </div>
         <div class="grid-2">
           ${card("Évolution hebdomadaire des cas et décès", "Semaines épidémiologiques " + hebdo[0].sem + " à " + hebdo[hebdo.length - 1].sem, courbe, "")}
           ${card("Courbe journalière par province", "Cas et décès notifiés chaque jour, cumul des deux provinces atteintes", cholCourbeProv("jour"),
-            "Le détail quotidien met en évidence les jours de forte notification, souvent liés à une équipe de recherche active plutôt qu'à une reprise de transmission.")}
+            "")}
           ${card("Courbe hebdomadaire par province", "Même série agrégée par semaine épidémiologique", cholCourbeProv("semaine"),
-            "L'agrégation hebdomadaire lisse l'effet des jours sans notification et sert de base au suivi de tendance.")}
+            "")}
           ${card("Cartographie de la zone épidémique", "Un indicateur à la fois, recadré sur le foyer", carteCholeraChoix(),
-            "Choisir l'indicateur à cartographier dans la barre. En statut, les foyers en transmission active confirmée sont signalés par une alerte rouge pulsée ; un foyer sans notification depuis dix jours est déclaré éteint.")}
+            "Choisir l'indicateur à cartographier dans la barre.")}
         </div>
         <div class="grid-2 sr-page-3">
           ${card("État de déshydratation, par semaine et par province", dTot + " cas documentés", cholDeshydratation(), "")}
           ${card("État de déshydratation à l'admission", dTot + " cas documentés", desh,
-            "Source : liste linéaire de surveillance du COUSP. La part des formes modérées et sévères mesure la précocité du recours aux soins.")}
+            "Source : liste linéaire de surveillance du COUSP.")}
           ${card("Évolution des cas", eTot + " cas suivis", evol, "")}
         </div>
         <div class="grid-2">
           ${card("Âge des cas rapporté à la structure du pays", "Sur-représentation par tranche, corrigée de l'effet de taille", cholPyramideNationale(), "")}
           ${card("Répartition par tranche d'âge et par sexe", C.cas + " cas notifiés", pyr,
-            "Source : liste linéaire de surveillance du COUSP. Les hommes prédominent chez les 5 à 14 ans, les femmes dans la tranche 15 à 44 ans.")}
+            "Source : liste linéaire de surveillance du COUSP.")}
           ${card("Taux d'attaque pour 100 000 habitants", "Rapporté aux populations de district", attaque,
-            "Populations de projection 2026 issues du rapport de situation. Celles de N'Djamena Centre et Est y étant reprises à l'identique, les taux de ces deux districts restent en attente de confirmation par le COUSP ; le taux d'ensemble est calculé sur la population totale de référence.")}
+            "")}
         </div>
         ${card("Analyse de la situation", libellePeriode(p.typ, p.cle),
           blocEditable("situation", "Situation épidémiologique", analyseSituation(p)) +
@@ -9171,17 +9160,7 @@ VIEWS["cousp-deepdive"] = () => {
   const actifs = A.districts.filter(d => d.actif && d.recents > 0);
   const eteints = A.districts.filter(d => !d.actif && d.cas > 20);
   const constats = `
-    <div class="dd-constats">
-      <div class="dd-constat dd-c1">
-        <div class="dd-txt"><strong>L'épidémie a changé de territoire.</strong> Le foyer de Karal, qui portait ${eteints.length ? eteints[0].cas : ""} cas, est éteint depuis la semaine ${eteints.length ? eteints[0].der : ""}. La transmission se poursuit désormais à N'Djamena, où ${actifs.reduce((s, d) => s + d.recents, 0)} cas sont survenus sur les deux dernières semaines.</div>
-      </div>
-      <div class="dd-constat dd-c2">
-        <div class="dd-txt"><strong>La surmortalité de N'Djamena ne s'explique pas par la gravité des cas.</strong> Hadjer Lamis reçoit une part de cas sévères plus forte (${A.mix[0].severe}% contre ${A.mix[1].severe}%) et enregistre pourtant moins de décès. À gravité égale, le risque de décès reste ${A.modele[2].OR} fois plus élevé à N'Djamena (${pFmt(A.modele[2].p)}).</div>
-      </div>
-      <div class="dd-constat dd-c3">
-        <div class="dd-txt"><strong>Deux signes cliniques concentrent le risque.</strong> La déshydratation sévère multiplie par ${A.modele[0].OR} le risque de décès et la fièvre par ${A.modele[1].OR}. Ces deux critères, relevés à l'admission, identifient les patients à surveiller en priorité.</div>
-      </div>
-    </div>`;
+    `;
 
   // --- Courbes par district (migration) ---
   const maxC = Math.max(...A.districts.map(d => Math.max(...d.courbe)));
@@ -9260,61 +9239,44 @@ VIEWS["cousp-deepdive"] = () => {
 
       <div class="grid-2">
         ${card("Indicateurs de riposte par grappe du foyer", "Un indicateur à la fois, recadré sur les deux grappes du foyer", carteCholeraChoix(),
-          "La même carte que le rapport de situation, pour que la lecture ne change pas d'une vue à l'autre. Le rouge signale une confirmation par culture et s'accompagne d'une alerte animée, l'orange un test rapide positif, le jaune des cas suspects, le vert un foyer sans notification depuis dix jours.")}
+          "")}
         ${card("Déplacement du foyer épidémique", "Cas par semaine et par district",
           `<div class="mig-bloc">${courbesHtml}<div class="mig-axe">${axeSem}</div></div>${cholLegendeStatut()}`,
-          "Le foyer initial de Karal s'est éteint après la semaine 30. Un second foyer, indépendant, s'est ouvert à N'Djamena à partir de la semaine 28.")}
+          "")}
       </div>
 
       <div class="grid-2">
         ${card("Létalité selon l'état de déshydratation", "Gradient dose-réponse",
           `<table class="tbl-s"><tr><th>Degré de déshydratation</th><th class="num">Cas</th><th class="num">Décès</th><th class="num">Taux de létalité</th></tr>${gradRows}</table>
-           <div class="dd-test-note">Test de tendance : ${grad.detail.replace("r=", "coefficient r = ").replace("p=", ", ").replace(".", ",")}. La relation est graduée, ce qui renforce l'hypothèse d'un lien causal plutôt que fortuit.</div>`, "")}
+           `, "")}
         ${card("Facteurs testés sur le risque de décès", "Comparaison des létalités et rapport de cotes",
           `<table class="tbl-s"><tr><th>Facteur</th><th class="num">Présent</th><th class="num">Absent</th><th class="num">OR</th><th class="num">Signification</th></tr>${autresTests}</table>
-           <div class="dd-test-note">Tests exacts de Fisher. Les lignes grisées ne montrent pas d'association décelable. L'astérisque marque le seuil de signification, sans préjuger de l'ampleur clinique.</div>`, "")}
+           `, "")}
       </div>
 
       <div class="grid-2">
         ${card("Létalité par territoire, à sévérité égale", "Létalité stratifiée sur la sévérité",
           `<table class="tbl-s"><tr><th>Déshydratation</th><th class="num">Hadjer Lamis</th><th class="num">N'Djamena</th></tr>${stratRows}</table>
-           <div class="dd-encart">
-             <div class="dd-encart-t">Lecture décisionnelle</div>
-             Dans chaque strate de gravité, la létalité est plus forte à N'Djamena. Trois décès y sont survenus parmi des cas seulement modérément déshydratés, situation évitable par une réhydratation conduite à temps. L'écart oriente vers la qualité de la prise en charge plutôt que vers le profil des malades.
-           </div>`, "")}
+           `, "")}
         ${card("Modèle multivarié du risque de décès", "Régression logistique, " + M.n_analyse + " cas et " + M.deces + " décès",
           `<table class="tbl-s"><tr><th>Variable</th><th class="num">OR ajusté</th><th class="num">IC 95%</th><th class="num">p</th></tr>${modRows}</table>
-           <div class="dd-test-note">Capacité de discrimination validée hors échantillon : aire sous la courbe ROC = ${String(A.auc).replace(".", ",")} (IC 95% ${String(A.auc_ic[0]).replace(".", ",")} – ${String(A.auc_ic[1]).replace(".", ",")}), validation croisée en cinq blocs. Avec ${M.deces} décès, le modèle reste limité à trois variables et ses intervalles sont larges : il hiérarchise les facteurs, il ne prédit pas un destin individuel.</div>`, "")}
+           `, "")}
       </div>
 
       <div class="grid-2">
         ${card("Localités à surveiller en priorité", "Score composite de risque, 2 dernières semaines",
           `<table class="tbl-s"><tr><th>Localité</th><th class="num">Cas notifiés</th><th class="num">2 dern. sem.</th><th class="num">Létalité lissée</th><th>Score</th></tr>${locRows}</table>
-           <div class="dd-test-note">La létalité est lissée par une pondération bayésienne pour éviter qu'une localité à un seul cas et un décès n'affiche 100%. Le score combine activité récente, excès de létalité, sévérité et volume.</div>`, "")}
+           `, "")}
         ${card("Profil des malades", "Répartition par âge et fréquence des signes",
           `<div class="dd-sous-titre">Âge des cas</div><div class="demo-liste">${profilHtml}</div>
            <div class="dd-sous-titre" style="margin-top:16px;">Signes cliniques relevés</div><div class="demo-liste">${symptHtml}</div>`,
-          "Les moins de quinze ans forment la majorité des cas, ce qui oriente la communication et la prise en charge vers les familles et les écoles.")}
+          "")}
       </div>
 
       ${card("Pluviométrie et incidence", "Analyse sur données satellitaires ERA5, " + (PLUIE_A ? PLUIE_A.periode : ""),
-        renderAnalysePluie(), "Source : réanalyse ERA5, cumuls journaliers agrégés par semaine épidémiologique. Une association temporelle ne démontrerait pas la causalité, et son absence ici ne l'exclut pas non plus : elle indique que les données disponibles ne permettent pas de trancher.")}
+        renderAnalysePluie(), "Source : réanalyse ERA5, cumuls journaliers agrégés par semaine épidémiologique.")}
 
-      ${card("Portée et limites de cette analyse", "Portée et limites des données",
-        `<div class="dd-limites">
-          <div class="dd-lim">
-            <div class="dd-lim-t">Résultats établis</div>
-            La sévérité de la déshydratation et la fièvre à l'admission sont associées au décès, avec une relation graduée pour la première. L'écart de létalité entre N'Djamena et Hadjer Lamis persiste après ajustement sur ces deux facteurs. Le foyer de Karal est éteint, celui de N'Djamena reste actif.
-          </div>
-          <div class="dd-lim">
-            <div class="dd-lim-t">Limites des conclusions</div>
-            La base recense uniquement des malades, sans groupe de comparaison issu de la population. Elle ne permet donc pas d'identifier les facteurs de risque d'attraper la maladie, notamment le rôle des sources d'eau ou l'effet protecteur du vaccin. Ces questions demanderaient une enquête cas-témoins.
-          </div>
-          <div class="dd-lim">
-            <div class="dd-lim-t">Précautions de lecture</div>
-            Avec ${M.deces} décès, les intervalles de confiance sont larges et les associations mesurées sur de petits effectifs restent fragiles. Le statut vaccinal n'est renseigné que pour une minorité de cas, la source d'eau pour un tiers, ce qui interdit toute conclusion sur ces variables.
-          </div>
-        </div>`, "")}
+      ${""}
     `
   };
 };
@@ -9400,7 +9362,7 @@ VIEWS["vacc-overview"] = (s) => {
         <div class="grid-2">
           ${card("Couverture par antigène", "National · 2026 comparé à 2025 · cible " + CIBLE + "%",
             `<table class="tbl-s"><tr><th>Antigène</th><th class="num">2026</th><th class="num">2025</th><th class="num">Évolution</th><th>Écart à la cible</th></tr>${lignes}</table>`,
-            "Source : RIM PEV. Plusieurs couvertures administratives dépassent 100%, signe de cibles démographiques à réviser ; lecture en repérage d'écarts.")}
+            "Source : RIM PEV.")}
           ${card("Provinces sous la cible du calendrier complet", scP3.prov + " provinces sous la cible sur Penta3",
             `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta3</th></tr>${bas}</table>
              <div class="mini-liens"><button class="lien-btn" onclick="selectSub('vacc','vacc-couv')">Voir la carte par antigène →</button>
@@ -9455,7 +9417,7 @@ VIEWS["vacc-couv"] = () => {
        <div style="font-size:11px;color:var(--muted);padding:2px 2px 0">Trait discontinu : cent pour cent. Échelle calée sur le maximum de la série${hMax>100?", "+Math.round(hMax)+" pour cent":""}.</div>
        <div style="padding:8px 2px;line-height:1.7;color:var(--body);font-size:13px">
        Doses RIM : ${dosesTxt}.<br>Population 0-11 mois (dénominateur officiel${pop?", "+mf(per<=mmax&&per>=mmin?per:mmax):""}) : ${pop?pop.toLocaleString("fr-FR"):"ND"}.</div>`,
-      "Source : "+PEVP.meta.source+". ND affiché pour toute valeur absente, aucune interpolation.");
+      `Source : ${(PEVP.meta.source)}.`);
   }
   return {crumbs,html:et+`<div class="ph-sub">${horsPer?`Aucun relevé pour ${periodLabel()}. Série disponible de ${mf(mmin)} à ${mf(mmax)} : la carte s'affiche en ND.`:`Couverture ${ant} · ${periodLabel()} · cliquer une province pour le détail, un second clic l'annule.`}</div></div>
   <div class="content">
@@ -9499,10 +9461,10 @@ VIEWS["vacc-zd"] = () => {
         </div>
         <div class="grid-2">
           ${card("Concentration géographique", "Première dose de Penta par province et district",
-            renderMap("couv-penta1"), "Plus la couverture est basse, plus la poche de zéro-dose est probable. Source : RIM PEV.")}
+            renderMap("couv-penta1"), "Source : RIM PEV.")}
           ${card("Provinces à surveiller", (provBas.length || "Aucune") + " provinces sous la cible d'accès",
             provBas.length ? `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta1</th><th class="num">Déficit</th></tr>${rows}</table>` : `<div class="attente-txt">Toutes les provinces atteignent la cible de première dose.</div>`,
-            "Le déficit approxime la part d'enfants non entrés dans le calendrier. Lecture prudente : les dénominateurs administratifs surestiment parfois la couverture.")}
+            "")}
         </div>
       </div>
     `
@@ -9849,7 +9811,7 @@ VIEWS["dsr-overview"] = () => {
       anomaliesPer.length + " valeur(s) hors plage attendue, affichée(s) sans correction",
       `<div style="padding:4px 2px;line-height:1.7;color:var(--body);">` + anomaliesPer.map(a =>
         `<div>· <strong>${DSRN.indicateurs[a.indicateur].libelle}</strong> : ${a.valeur}${DSRN.indicateurs[a.indicateur].unite === "%" ? "%" : ""} · ${a.type === "superieur_100" ? "valeur supérieure à 100%, dénominateur à vérifier avec la DSR" : "incohérence de cascade CPN1→CPN4, définition d'indicateur à vérifier"}</div>`).join("") + `</div>`,
-      "Mode strict : les anomalies sont signalées à la source, jamais masquées ni corrigées.") : "";
+      "") : "";
   return { crumbs, html: enTete + `
       <div class="ph-sub">Relevé mensuel national · ${periodLabel()} · série non cumulée, ${moisFr(mmin)} à ${moisFr(mmax)}.</div>
     </div>
@@ -9871,7 +9833,7 @@ VIEWS["dsr-overview"] = () => {
         ${card("Indicateurs traceurs · " + periodLabel(), "Comparaison au même mois de 2025", `
           <table class="dt"><thead><tr><th>Indicateur</th><th style="text-align:right">${per.slice(0, 4)}</th><th style="text-align:right">${n1.slice(0, 4)}</th><th style="text-align:right">Évolution</th><th>Écart cible</th></tr></thead><tbody>
           ${lignes([["cpn1", "CPN 1", 95], ["acc_qualifie", "Accouchements assistés", 70], ["partogramme", "Partogramme", 80], ["gatpa", "GATPA", 90], ["cpon", "CPoN 2e contact", 60], ["prev_contra", "Prévalence contraceptive", 30]])}
-          </tbody></table>`, n1 < "2025-01" || n1 > "2025-06" ? "Comparaison N-1 disponible de janvier à juin 2025 uniquement." : "")}
+          </tbody></table>`, n1 < "2025-01" || n1 > "2025-06" ? "" : "")}
       </div>
       ${noteAnom}
     </div>` };
@@ -9904,7 +9866,7 @@ function carteDomaine(dom, crumbs, tag, titre) {
       return `<div style="text-align:center;flex:1"><div style="height:130px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:${h2}px;background:${v==null?"#C5C7CA":col(v)};border-radius:3px 3px 0 0"></div></div><div style="font-size:11px;margin-top:4px">${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)}</div><div style="font-size:11px;font-weight:700">${v==null?"ND":Math.round(v)}</div></div>`;}).join("");
     pan=card(nm+" · "+ind,"Série mensuelle 2026 · "+(D.libelles[ind]||""),
       `<div style="display:flex;gap:4px;padding:6px 2px">${barres}</div>`,
-      "Source : "+PROGM.meta.source+". ND affiché pour toute valeur absente, aucune interpolation.");
+      `Source : ${(PROGM.meta.source)}.`);
   }
   return {crumbs,html:et+`<div class="ph-sub">${hors?`Aucun relevé pour ${periodLabel()}. Série disponible de ${mf(D.mois_min)} à ${mf(D.mois_max)} : la carte s'affiche en ND.`:`${ind} · ${periodLabel()} · cliquer une province pour le détail.`}</div></div>
   <div class="content">
@@ -11362,10 +11324,10 @@ VIEWS["dpsis-comp"] = () => {
       ${card("Rapportage par périmètre · " + cidMois(perAff), "Complétude, promptitude et provinces sous la cible de 95%", `
         <table class="dt"><thead><tr><th>Périmètre</th><th style="text-align:right">Complétude</th><th style="text-align:right">Promptitude</th><th style="text-align:right">Provinces &lt; 95%</th><th>État</th></tr></thead>
         <tbody>${lgnSys}</tbody></table>`,
-        "Le taux national provient de la ligne TCHAD du relevé DPSIS. La promptitude des sites VIH n'est pas suivie dans la source.")}
+        "")}
       ${anomP.length ? card("Signalements qualité · " + cidMois(perAff), anomP.length + " valeur(s) hors bornes, affichée(s) sans correction",
         `<div class="cid-anom-liste">` + anomP.slice(0, 8).map(a => `<div>· <strong>${a.unite}</strong> · ${a.systeme} : ${a.valeur}, ${a.detail}</div>`).join("") + (anomP.length > 8 ? `<div>… et ${anomP.length - 8} autres, visibles dans la vue Qualité des données.</div>` : "") + `</div>`,
-        "Mode strict : les anomalies sont signalées à la source, jamais masquées ni corrigées.") : ""}
+        "") : ""}
       ${card("Carte sanitaire de référence", "Dénominateurs du relevé DPSIS", `
         <div class="cid-strip">
           <div class="cid-strip-item"><div class="cid-strip-val">${cidFmtNb(sommeCS("districts"))}</div><div class="cid-strip-lib">districts</div></div>
@@ -11436,7 +11398,7 @@ VIEWS["dpsis-qual"] = () => {
         <div class="cid-table-defile"><table class="dt"><thead><tr><th>Jeu</th><th>Type</th><th>Période</th><th>Unité</th><th>Détail</th><th style="text-align:right">Valeur</th></tr></thead>
         <tbody>${lignesDetail || '<tr><td colspan="6" class="l">Aucun signalement.</td></tr>'}</tbody></table></div>
         <div style="margin-top:10px">${cidBoutonCSV("qualite", "signalements_qualite_cid.csv")}</div>`,
-        "Un signalement décrit une valeur suspecte dans la source. La valeur reste affichée à l'identique dans toutes les vues.")}
+        "")}
     </div>` };
 };
 
@@ -11724,19 +11686,8 @@ VIEWS["diem-cdf"] = function () {
           + kpi("Couverture du parc", d1(sel.couv_parc), " %", nb(sel.fosa) + " formations dotées sur " + nb(sel.parc), "—", "flat", "orange", true)
           + kpi("Âge moyen", d1(sel.age_moy), " ans", nb(sel.a_remplacer) + " appareils portés à remplacer", "—", "flat", "", true)
           + '</div>',
-          "Capacité installée : " + nb(sel.cap5) + " litres à +5 °C et " + nb(sel.cap20) + " litres à −20 °C. "
-          + "Coût annuel estimé par l'outil : " + nb(sel.maint) + " dollars de maintenance et " + nb(sel.cout_energie) + " dollars d'énergie.") : "")
-      + card("Couverture du parc et fréquence des pannes",
-          "Couverture du parc et fréquence de la panne, croisées sur les vingt-trois provinces",
-          '<p style="margin:0 0 10px">Sur les vingt-trois provinces, le rang de la couverture et celui de la panne '
-          + 'ne vont pas ensemble : le lien de rang entre les deux vaut 0,04, c\'est-à-dire rien. Une province bien '
-          + 'dotée n\'est pas pour autant une province dont les appareils marchent, et l\'inverse est vrai aussi. '
-          + 'Les deux manques appellent donc deux réponses distinctes, l\'une d\'investissement, l\'autre d\'entretien.</p>'
-          + '<p style="margin:0">' + (critiques.length
-            ? 'Les ' + critiques.length + ' provinces qui cumulent les deux : '
-              + critiques.map(p => cidProvNom(p.id)).sort().join(", ") + '.'
-            : 'Aucune province ne cumule les deux manques.') + '</p>',
-          "Lien de rang calculé sur les vingt-trois provinces. La valeur est donnée telle quelle, sans test.")
+          "") : "")
+      + ""
       + '</div>'
   };
 };
@@ -11810,11 +11761,7 @@ VIEWS["diem-cdf-renouv"] = function () {
           '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + barres + '</svg>'
           + '<div class="fn-lg"><span><i style="background:#B3372F"></i>échéance déjà atteinte</span>'
           + '<span><i style="background:#4B6A8A"></i>échéance à venir</span></div>',
-          "Le pic tombe en " + pic.annee + " : " + nb(pic.n) + " appareils, soit " + d1(pic.n / M.n_equipements * 100)
-          + " % du parc, atteignent leur échéance la même année. Il tient à la vague d'installations solaires dont "
-          + "la médiane est 2022, portée par une durée de vie technique de quinze ans. Le besoin de renouvellement "
-          + "n'est pas linéaire : deux années concentrent davantage d'échéances que les dix précédentes réunies, "
-          + "et la programmation budgétaire doit être construite sur cette forme, non sur une moyenne annuelle.")
+          "")
       + card("Âge des appareils selon l'état de fonctionnement",
           "Âge moyen selon l'état de fonctionnement",
           '<div class="si-mx-wrap"><table class="ec-tbl"><thead><tr>'
@@ -11825,15 +11772,10 @@ VIEWS["diem-cdf-renouv"] = function () {
                 + '<td>' + d1(a.part_plus10) + ' %</td></tr>';
             }).join("")
           + '</tbody></table></div>'
-          + '<p style="margin:12px 0 0">Un appareil en panne a en moyenne ' + d1(ecart) + ' ans de plus qu\'un appareil '
-          + 'qui marche, et un sur cinq dépasse dix ans contre un sur cinquante parmi les appareils sains. À l\'échelle '
-          + 'de l\'appareil, la vétusté pèse donc clairement. À l\'échelle de la province, elle ne dit plus rien : le lien '
-          + 'de rang entre l\'âge moyen provincial et la part hors service vaut −0,09. Ce que la province ajoute n\'est '
-          + 'pas l\'âge du parc mais la capacité à le réparer.</p>',
-          "Lecture à deux échelles. La première tient sur 2 757 appareils, la seconde sur 23 provinces.")
+          + '',
+          "")
       + card("Financement du parc en place", "Source de financement déclarée à l'inventaire", barreFin,
-          "Une ligne sur trois ne porte aucune source de financement. La part des bailleurs est donc un minorant, "
-          + "et la capacité de l'État à programmer un renouvellement dépend d'abord de la complétion de ce champ.")
+          "")
       + '</div>'
   };
 };
@@ -11937,17 +11879,7 @@ VIEWS["c10-traj"] = function () {
       + '<div class="c10-src">Provinces ayant reçu au moins un ouvrage · source : classeur de détail du Chantier 10</div>'
       + '</div></div>'
       + curseur
-      + card("Présence des ouvrages par province",
-          "Présence d'au moins un ouvrage au classeur de détail",
-          '<p style="margin:0">' + M.n_provinces_servies + ' entités sur les 23 du découpage sanitaire ont reçu au moins '
-          + 'un ouvrage, N\'Djamena comprise. '
-          + (sans.length ? 'La présentation annonce qu\'aucune province ne reste sans ouvrage à horizon 2026 ; le '
-              + 'classeur de détail, lui, n\'en porte aucun pour ' + sans.join(" et ") + '. '
-              + 'L\'écart est signalé et non tranché : soit le classeur est incomplet, soit l\'ouvrage annoncé n\'y '
-              + 'est pas encore enregistré.'
-            : 'Le classeur et la présentation concordent.') + '</p>',
-          "La carte indique une présence et ne donne pas de comptage. Le nombre d'ouvrages par province n'est pas repris : "
-          + "le classeur mélange, dans une même colonne, des lots d'ouvrages et des lots de machines.")
+      + ""
       + '</div></div>'
   };
 };
@@ -12005,18 +11937,13 @@ VIEWS["c10-compo"] = function () {
           + '</div>', P.note)
       + card("Ouvrages par source de financement",
           "Nombre d'ouvrages par source de financement",
-          '<p style="margin:0 0 14px">L\'État porte lui-même ' + nat + ' ouvrages sur ressources nationales, dont '
-          + F.filter(f => f.lib.indexOf("Présidence") > 0)[0].n + ' sur fonds propres de la Présidence et '
-          + F.filter(f => f.lib.indexOf("Budget") === 0)[0].n + ' sur budget de l\'État, et en a mobilisé '
-          + (M.total - nat) + ' auprès de ses partenaires. Le programme reste piloté de bout en bout par le ministère.</p>'
+          ''
           + finBar,
-          "Ressources nationales en ocre. Somme des sources : " + M.total + " ouvrages, égale au total publié.")
+          "")
       + card("Les deux récapitulatifs du classeur",
           "Totaux du classeur de détail, ligne à ligne",
           '<div class="c10-grid2">' + recapTbl + '</div>',
-          "121 et 51 somment à 172 et recoupent la présentation. La ventilation ligne à ligne du classeur, elle, "
-          + "n'est pas reprise : le nombre entre parenthèses y désigne tantôt des ouvrages, tantôt des machines, "
-          + "et une lecture mécanique donne 190 ouvrages au lieu de 172.")
+          "")
       + ((typeof CCE !== "undefined" && CCE) ? card(
           "Parc froid : présentation et inventaire",
           "Grandeurs communes aux deux sources, posées côte à côte",
@@ -12031,8 +11958,7 @@ VIEWS["c10-compo"] = function () {
              "Même numérateur ou presque, dénominateur différent : les formations inventoriées d'un côté, "
              + "le parc de structures de l'autre. Les deux taux sont justes et ne répondent pas à la même question."]
           ]),
-          "L'inventaire est instruit sous Chaîne du froid, dans cette même section. Aucune valeur n'est corrigée "
-          + "par l'autre : les écarts de dénominateur sont explicités plutôt que lissés.") : "")
+          "") : "")
       + aiBox("Un poste hors décompte",
           C10.hors_decompte.n + " " + C10.hors_decompte.lib.toLowerCase() + " figurent au classeur sur une ligne "
           + "multiprovinciale, en " + C10.hors_decompte.annee + ", sur " + C10.hors_decompte.fin.toLowerCase()
@@ -12083,19 +12009,18 @@ VIEWS["c10-moyens"] = function () {
       + c10Nb(R.depuis_chantier) + ' depuis le lancement du chantier</b></div></div>'
       + card("Trois vagues d'intégration", "Agents intégrés à la fonction publique",
           vagues,
-          "La vague de 2025 est la plus large des trois, " + R.hausse_2025 + " % de plus qu'en 2022. "
-          + "Ses 1 724 agents correspondent au relevé de répartition provinciale de la même année. " + R.note)
+          `${(R.note)}`)
       + (recTbl ? card("Comparaison de la présentation et des relevés",
           "Grandeurs communes aux deux sources, posées côte à côte", recTbl,
-          "Aucune valeur n'est corrigée par l'autre. Les écarts de dénominateur sont explicités plutôt que lissés.") : "")
+          "") : "")
       + '<div class="c10-fin-bloc">'
       + '<div class="c10-fin3">'
       + '<div><span style="color:' + C10_COUL.or + '">172</span><em>ouvrages livrés</em></div>'
       + '<div><span style="color:' + C10_COUL.navy + '">' + c10Nb(R.total) + '</span><em>agents intégrés</em></div>'
       + '<div><span style="color:' + C10_COUL.vert + '">91 %</span><em>de la chaîne du froid en bon état</em></div>'
       + '</div>'
-      + '<div class="c10-fin-t">Le chantier continue.</div>'
-      + '<div class="c10-fin-s">Les ouvrages prévus ont été livrés et ceux qui restent sont engagés.</div>'
+      + ''
+      + ''
       + '</div>'
       + '</div></div>'
   };
@@ -12146,7 +12071,7 @@ VIEWS["dpml-dispo"] = () => {
         ${card("Série nationale · 2026 contre 2025", prod.libelle + " · stock de fin de mois", renderLineChart([
           { name: "2026", data: cidAnnee(natS, 2026), color: "#1F3864", style: "solid" },
           { name: "2025", data: cidAnnee(natS, 2025), color: "#989A9D", style: "dash" },
-        ]), "La ligne TCHAD de l'export est portée en national, sans recalcul.")}
+        ]), "")}
       </div>
     </div>` };
 };
@@ -12281,7 +12206,7 @@ VIEWS["vacc-surv"] = () => {
       ${card("Tableau des MEV · dernier relevé", "Taux d'attaque national, létalité et période du dernier relevé", `
         <table class="dt"><thead><tr><th>Maladie</th><th style="text-align:right">Taux d'attaque /100k</th><th style="text-align:right">Létalité</th><th>Relevé</th><th>Lecture</th></tr></thead>
         <tbody>${lgnMDO}</tbody></table>`,
-        "La létalité rapportée aux seuls cas notifiés du mois est volatile sur de petits effectifs et se lit avec prudence.")}
+        "")}
     </div>` };
 };
 
@@ -12624,7 +12549,7 @@ VIEWS["dsr-mat"] = () => {
           ${dsrKpiAttente("Femmes enceintes positives au VIH mises sous traitement", "%", "PNPTME")}
           ${dsrKpiAttente("Charge virale supprimée chez les femmes enceintes traitées", "%", "PNPTME")}
         </div>`,
-        "Ces indicateurs partagent le même contact que la consultation prénatale et sont placés à sa suite, comme demandé. Le TD2+ et le dépistage de la syphilis proviennent du relevé provincial de la DSR ; les quatre autres relèvent du PNLP et du PNPTME, dont les extractions ne sont pas encore versées au dépôt. Une proportion ne s'additionnant pas entre provinces sans son dénominateur, la médiane provinciale est retenue plutôt qu'une moyenne nationale reconstituée. Les niveaux relevés pour le TD2+ et la syphilis, inférieurs à 7% dans toutes les provinces, sont hors de proportion avec les couvertures attendues sur un contact prénatal : la valeur est affichée telle que transmise et l'écart signalé à la DPSIS, sans correction ni redressement.")}
+        "")}
       ${cidChips([["mort_mat_hosp", "Mortalité maternelle"], ["cpn1", "CPN 1"], ["acc_qualifie", "Accouchements assistés"], ["gatpa", "GATPA"]].map(([v, l]) => ({ v, l })), "__dsrMatCarte", carteInd)}
       <div class="g-2-1">
         ${card(libCarte + " par province · " + (derPProv ? cidMois(derPProv) : "ND"), inverse ? "Vert bas · rouge élevé · gris ND" : "Vert au dessus de la cible · rouge en deçà · gris ND",
@@ -12633,7 +12558,7 @@ VIEWS["dsr-mat"] = () => {
           label: cidProvNom(id), val: valProv[id], target: inverse ? null : seuil[0],
           rag: (c => { const v = valProv[id]; return v == null ? "na" : inverse ? (v <= seuil[0] ? "green" : v <= seuil[1] ? "yellow" : v <= seuil[2] ? "orange" : "red") : (v >= seuil[0] ? "green" : v >= seuil[1] ? "yellow" : v >= seuil[2] ? "orange" : "red"); })(),
           showVal: valProv[id] + (uniteCarte === "%" ? "%" : "")
-        }))), "Un ratio hospitalier élevé peut aussi refléter un faible volume d'accouchements institutionnels : lecture conjointe avec la couverture recommandée.")}
+        }))), "")}
       </div>
       ${card("Complications obstétricales", "Référence, prise en charge et issue des complications", `
         <div class="kpi-grid">
@@ -12645,7 +12570,7 @@ VIEWS["dsr-mat"] = () => {
           ${dsrKpiAttente("Femmes référées pour complications obstétricales", "%", "registre de référence et contre-référence")}
           ${dsrKpiAttente("Létalité des complications obstétricales", "%", "décès maternels rapportés aux complications prises en charge")}
         </div>`,
-        "La proportion d'accouchements avec complication mesure la survenue et ne dit rien de la référence : elle ne remplace pas les deux indicateurs retenus par la DSR, qui portent sur la fonctionnalité du système de référence et sur la performance des soins obstétricaux d'urgence. Le couple de variables correspondant reste à ouvrir dans le DHIS2.")}
+        "")}
     </div>` };
 };
 
@@ -12715,7 +12640,7 @@ VIEWS["dsr-neonat"] = () => {
           label: cidProvNom(id), val: valProv[id], target: null,
           rag: valProv[id] <= bornes[0] ? "green" : valProv[id] <= bornes[1] ? "yellow" : valProv[id] <= bornes[2] ? "orange" : "red",
           showVal: valProv[id] + " " + uniteCarte
-        }))), "Un taux bas peut refléter un défaut de notification des décès néonatals autant qu'une bonne prise en charge : la lecture se fait avec le volume d'accouchements institutionnels de la province.")}
+        }))), "")}
       </div>
     </div>` };
 };
@@ -12777,7 +12702,7 @@ VIEWS["dsr-pf"] = () => {
           ${dsrKpiAttente("Prévalence contraceptive moderne", "%", "ventilation par méthode de la prévalence contraceptive")}
           ${dsrKpiAttente("Formations sanitaires sans rupture d'une méthode traceuse", "%", "SIGL, dénombrement des formations déclarantes et en rupture")}
         </div>`,
-        "L'acceptation du post-partum immédiat est disponible dans le relevé provincial et prend place ici comme indicateur d'intégration entre planification familiale et santé maternelle. Une province dépasse 100%, ce qui signale un dénominateur mal apparié entre accouchements et acceptantes : la valeur est conservée telle quelle et l'anomalie remontée. La prévalence moderne demande une ventilation par méthode que le relevé actuel n'apporte pas : la prévalence toutes méthodes affichée plus haut en constitue le plafond, pas l'équivalent. La part de formations sans rupture suppose de connaître le nombre de formations déclarantes, dénominateur absent des volumes de stock aujourd'hui suivis.")}
+        "")}
       <div class="g-2-1">
         ${card("Nouvelles acceptantes par mois · national", "Somme des 23 provinces · méthodes longues et courtes", renderLineChart([
           { name: "Implants et DIU", data: cidAnnee(longues, 2026), color: "#1F3864", style: "solid" },
@@ -12837,7 +12762,7 @@ VIEWS["dsr-sraj"] = () => {
         ${card("Recrutement des moins de 19 ans en planification familiale", "Effectif mensuel et part dans le total des nouvelles acceptantes", renderLineChart([
           { name: "Moins de 19 ans", data: cidAnnee(jeunes, 2026), color: "#8C4A5E", style: "solid" },
           { name: "20 ans et plus", data: cidAnnee(adultes, 2026), color: "#989A9D", style: "solid" },
-        ]), "Source : " + DSRP.meta.source + ". Dernier relevé : " + cidFmtNb(dV.v) + " nouvelles acceptantes de moins de 19 ans, soit " + (dJ.v == null ? "ND" : String(dJ.v).replace(".", ",") + "%") + " du total.")}
+        ]), `Source : ${(DSRP.meta.source)}.`)}
         ${card("Portée de l'indicateur", "Portée de la seule série disponible", `
           <div class="cid-res-note">La part des moins de dix-neuf ans porte sur les femmes qui se présentent pour une première contraception. Elle décrit la composition du recrutement, elle ne dit rien du nombre d'adolescentes couvertes rapporté à leur effectif dans la population. Une part élevée peut signaler un bon accès des jeunes comme un faible recours des femmes plus âgées.</div>
           <div class="cid-res-note" style="margin-top:10px;">Les trois indicateurs retenus par la direction supposent tous une variable ventilée par tranche d'âge : grossesses de dix à dix-neuf ans, accouchements de dix à dix-neuf ans, utilisatrices de dix à vingt-quatre ans. La demande est à porter auprès de la DPSIS pour que ces désagrégations soient ouvertes dans le rapportage, faute de quoi la composante restera en ND.</div>`,
@@ -12846,7 +12771,7 @@ VIEWS["dsr-sraj"] = () => {
       <div class="g-2-1">
         ${card("Part des moins de 19 ans par province · " + (derP ? cidMois(derP) : "ND"), "Parmi les nouvelles acceptantes · gris ND",
           cidCarte(partProv, { couleur: v => v == null ? "#C5C7CA" : v >= 30 ? "#1F3864" : v >= 20 ? "#4A6B9A" : v >= 10 ? "#8FA6C4" : "#CBD5E2" }),
-          "L'échelle est neutre : aucune valeur cible n'est fixée pour la composition par âge du recrutement.")}
+          "")}
         ${card("Provinces où les jeunes pèsent le plus dans le recrutement", "Part des moins de 19 ans", renderBars(hauts.map(id => ({
           label: cidProvNom(id), val: partProv[id], target: null, rag: "na", showVal: String(partProv[id]).replace(".", ",") + "%"
         }))), "")}
@@ -12916,7 +12841,7 @@ VIEWS["dsr-stock"] = () => {
         ${card("Somme des provinces · 2026 contre 2025", lib, renderLineChart([
           { name: "2026", data: cidAnnee(natSerie, 2026), color: "#1F3864", style: "solid" },
           { name: "2025", data: cidAnnee(natSerie, 2025), color: "#989A9D", style: "dash" },
-        ]), "Somme des stocks provinciaux déclarés, sensible aux provinces manquantes du mois.")}
+        ]), "")}
       </div>
     </div>` };
 };
@@ -13233,10 +13158,8 @@ VIEWS["explor-mdo"] = () => {
             </div>
             <div class="cn-bloc cn-bloc-ins">
               <div class="cn-bloc-t">Résumé de la carte</div>
-              <div class="cn-ins n-orange"><div class="cn-ins-t">${M.l}</div>
-                <div class="cn-ins-d">${M.det}. ${touch.length} province${touch.length > 1 ? "s ont" : " a"} notifié des cas en ${cidMois(per)}${touch.length ? `, la plus atteinte étant ${touch[0].nom} à ${d1(touch[0].att)} pour 100 000` : ""}.${abs.length ? ` ${abs.map(x => x.nom).join(", ")} ${abs.length > 1 ? "ne figurent pas" : "ne figure pas"} dans l'export : l'absence de relevé n'est pas une absence de cas.` : ""}</div></div>
-              <div class="cn-ins n-red"><div class="cn-ins-t">Mesure d'intensité</div>
-                <div class="cn-ins-d">L'export ne porte que des taux. Une province peu peuplée et fortement colorée peut compter moins de cas qu'une province vaste au taux modéré. Le relevé hebdomadaire du comité technique porte les effectifs et n'est pas versé au dépôt.</div></div>
+              
+              
             </div>
           </div>
         </div>
@@ -13381,13 +13304,13 @@ VIEWS["explor-dd"] = () => {
         <table class="dt"><thead><tr><th>Nature</th><th style="text-align:right">Alertes</th><th style="text-align:right">Part</th></tr></thead>
         <tbody>${ligneNature}</tbody></table>`,
         nQual > nPerf
-          ? "La majorité des alertes porte sur la donnée elle-même et non sur la santé des populations. Tant que cette proportion ne s'inverse pas, le tableau de bord mesure surtout l'état de son propre approvisionnement, et les écarts de performance restent en partie invisibles derrière les trous de rapportage."
-          : "La majorité des alertes porte sur des écarts à une cible, donc sur des décisions de programme. Les alertes de qualité restent minoritaires, ce qui rend les écarts mesurés interprétables.")}
+          ? ""
+          : "")}
 
       ${card("Niveau de traitement des alertes", "Niveau auquel chaque alerte peut être traitée", `
         <table class="dt"><thead><tr><th>Niveau</th><th style="text-align:right">Alertes</th><th style="text-align:right">Part</th></tr></thead>
         <tbody>${ligneRep}</tbody></table>`,
-        "Le classement suit l'objet de l'alerte, pas sa gravité. Une alerte rouge sur un stock central se traite avec la direction qui tient l'entrepôt ; une alerte orange nommant des provinces se traite avec elles. Adresser une alerte au mauvais niveau est la cause la plus fréquente d'une alerte qui reste ouverte.")}
+        "")}
 
       ${card("Alertes par domaine", "Alertes par domaine, empilées par niveau de gravité", `
         <div class="ddx-doms">${barreDom}</div>
@@ -13396,10 +13319,10 @@ VIEWS["explor-dd"] = () => {
           <span class="chol-st-lib"><span class="chol-st-pastille" style="background:#D97B29"></span>Écart marqué à la cible</span>
           <span class="chol-st-lib"><span class="chol-st-pastille" style="background:#C9A227"></span>Qualité ou continuité des données</span>
         </div>`,
-        `${domTri.length ? domTri[0] + " concentre le plus d'alertes. " : ""}Un domaine qui n'apparaît pas ici n'est pas pour autant au vert : il peut n'avoir aucune règle évaluable faute de source branchée. La lecture de ce graphique se fait avec le cadre d'indicateurs, qui dit ce qui manque.`)}
+        `${(domTri.length ? domTri[0] + " concentre le plus d'alertes. " : "")}Un domaine qui n'apparaît pas ici n'est pas pour autant au vert : il peut n'avoir aucune règle évaluable faute de source branchée.`)}
 
       ${card("Fraîcheur des relevés", "Fraîcheur des relevés qui fondent les alertes", fraicheur,
-        "Une alerte n'est valable que si le relevé qui la fonde l'est. Celles qui reposent sur un relevé de trois mois ou plus décrivent une situation qui peut avoir changé, sans qu'on puisse le savoir.")}
+        "")}
 
       <div class="cid-outils" style="margin-top:6px">
         <select class="cid-select" onchange="setExplDdInd(this.value)">${sel}</select>
@@ -13546,25 +13469,7 @@ VIEWS["vacc-deepdive"] = () => {
   let c = 0, n80 = 0; for (const q of par) { c += q.deficit; n80++; if (c >= 0.8 * M.total_deficit) break; }
   const casMax = D.cascade.slice().sort((a, b) => b.perte - a.perte)[0];
 
-  const constats = `<div class="dd-constats">
-    <div class="dd-constat dd-c1"><div class="dd-txt">
-      <strong>Le vaccin est là où l'on ne vaccine pas.</strong> La corrélation entre couverture Penta3 et mois de
-      stock est de ${String(M.correlation_couv_mos).replace(".", ",")} sur ${M.n_prov} provinces : plus une province
-      vaccine, moins elle garde de tampon. ${abond.length ? `${abond[0].nom} conserve ${d1(abond[0].mos)} mois de
-      Penta pour une couverture de ${d1(abond[0].couv)}%` : "Le contraste est net"}, quand
-      ${tendu.length ? `${tendu[0].nom} tourne à ${d1(tendu[0].mos)} mois` : "les meilleures provinces tournent sous un demi-mois"}.
-      Le déficit de couverture ne vient pas d'un manque de doses.
-    </div></div>
-    <div class="dd-constat dd-c2"><div class="dd-txt">
-      <strong>${n80} provinces sur ${D.quadrant.length} portent quatre cinquièmes du déficit.</strong>
-      ${nb(M.total_deficit)} enfants n'ont pas reçu leur Penta3 sur le semestre. ${par[0].nom} en concentre
-      ${d1(par[0].part)}% à elle seule. Une action nationale uniforme dépense l'essentiel de son effort là où
-      l'écart est déjà refermé.
-    </div></div>
-    <div class="dd-constat dd-c3"><div class="dd-txt">
-      <strong>Le système capte les enfants, il ne les retient pas.</strong> Le premier contact dépasse la cible,
-      la perte se joue aux doses suivantes : ${casMax.paire} coûte ${d1(casMax.perte)} points. La couverture complète dépend de la rétention entre contacts.
-    </div></div></div>`;
+  const constats = ``;
 
   /* ---------- nuage couverture x mois de stock ---------- */
   /* Echelle logarithmique en ordonnee : les mois de stock s'etalent de 0,3 a 3,9
@@ -13692,13 +13597,7 @@ VIEWS["vacc-deepdive"] = () => {
   const saison = `<svg viewBox="0 0 ${sW} ${sH}" style="width:100%;height:auto;display:block">${sg}</svg>
     <div class="pd-leg"><span><i style="background:#8C5A2E"></i>2023</span><span><i style="background:#1F3864"></i>2025</span>
       <span><i style="background:#CFE7EE"></i>Saison des pluies, juin à septembre</span></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      <strong>Aucune saisonnalité détectable.</strong> La concordance des profils mensuels entre 2023 et 2025 est
-      nulle sur les ${S.mois_communs.length} mois communs (rho = ${vg(S.rho_saison)}, p = ${vg(S.p_saison)}, test de permutation).
-      L'écart entre saison des pluies et reste de l'année est de ${vg(S.ecart)} point (p = ${vg(S.p_pluie)}).
-      Les pics tombent en juin 2023 et en octobre 2025, à cinq mois d'intervalle dans le calendrier.
-      <strong>Conséquence pratique :</strong> une rupture ne s'anticipe pas par un stock de précaution saisonnier.
-      Elle se détecte, ce qui appelle un seuil d'alerte et non un calendrier.</div>`;
+    `;
 
   /* ---------- inference ---------- */
   const iW = 660, iH = 62;
@@ -13716,17 +13615,7 @@ VIEWS["vacc-deepdive"] = () => {
       </svg></div>`; };
   const infer = bar(I.r_brut, "Corrélation brute, stock et doses sur la même période", "#A02233", "lecture trompeuse")
     + bar(I.r, "Effet du tampon du mois précédent, écarts intra-province", "#2E6B3F", `p = ${vg(I.p)} · non significatif`)
-    + `<div class="dd-test-note">
-      Le solde de fin de mois obéit à une identité comptable : stock initial plus réceptions moins doses administrées.
-      Une province qui vaccine davantage voit mécaniquement son solde baisser. La corrélation brute de ${vg(I.r_brut)}
-      mesure d'abord cette identité et ne démontre aucun effet.
-      <br><br>En décalant d'un mois et en raisonnant sur les écarts de chaque province à sa propre moyenne, l'association
-      tombe à ${vg(I.r)} sur ${I.n} observations province-mois (${I.n_prov} provinces), non significative
-      (p = ${vg(I.p)}). L'échantillon permettait de détecter une association à partir de ${vg(I.rmin)}.
-      <strong>Le tampon logistique disponible n'explique pas l'activité vaccinale du mois suivant.</strong>
-      <br><br>Cette lecture corrige celle du nuage : la pente négative visible entre couverture et mois de stock est
-      pour l'essentiel une conséquence arithmétique de la consommation et ne traduit pas une contrainte d'approvisionnement. Elle n'établit pas non plus l'absence d'effet en situation de rupture franche, que ce
-      test ne mesure pas.</div>`;
+    + ``;
 
   /* ---------- equite ---------- */
   const Qi = I.quintiles;
@@ -13735,12 +13624,7 @@ VIEWS["vacc-deepdive"] = () => {
       return `<div class="pd-par"><span class="pd-par-n">Quintile ${i + 1}${i === 0 ? " · le plus bas" : i === 4 ? " · le plus haut" : ""}</span>
         <span class="pd-par-t"><span class="pd-par-f" style="width:${Math.min(100, 100 * v / 150).toFixed(1)}%;background:${col}"></span></span>
         <span class="pd-par-v"><b>${vg(v)}%</b></span></div>`; }).join("")}<div style="font-size:10.5px;color:var(--muted);margin-top:6px">Échelle commune de 0 à 150%. La cible nationale est de 90%.</div></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      L'écart entre le cinquième le plus bas et le plus haut est d'un facteur ${vg(Math.round(Qi[4] / Qi[0] * 10) / 10)}.
-      ${I.sous50.length} districts restent sous 50% de couverture Penta3 :
-      ${I.sous50.map(x => x.nom.charAt(0) + x.nom.slice(1).toLowerCase()).join(", ")}. Tous se situent dans les
-      provinces du nord-est, celles-là mêmes qui détiennent le plus de stock dormant. La géographie du déficit et
-      celle du stock inutilisé se superposent.</div>`;
+    `;
 
   /* ---------- lecture delivrologie ---------- */
   const sousCible = Q.filter(q => q.couv < 90);
@@ -13750,52 +13634,20 @@ VIEWS["vacc-deepdive"] = () => {
   const nomsComb = etJoin(combine.map(q => q.nom));
   const cible = par.slice(0, n80).map(q => q.nom).join(", ");
   const actions = `
-    <div class="pd-act p1"><div class="pd-act-t">${nomsAbond} : ouvrir l'accès au service</div>
-      <div class="pd-act-c">${etJoin(abond.map(q => `${q.nom} détient ${d1(q.mos)} mois de Penta pour ${d1(q.couv)}% de couverture`))}. Le stock est là, la
-      vaccination ne se fait pas. Une dotation supplémentaire ne déplacera aucun indicateur. L'action à mener est la tenue effective des séances avancées dans les aires sans passage mensuel. Mesure de suivi : séances avancées réalisées
-      sur planifiées, relevé chaque mois.</div>
-      <div class="pd-act-m"><span>Priorité 1</span><span>DLMVSE et délégations sanitaires</span><span>Revue mensuelle</span></div></div>
-    <div class="pd-act p1"><div class="pd-act-t">${nomsComb} : contrainte double, traiter les deux bouts</div>
-      <div class="pd-act-c">Sous la cible et sous un mois de tampon, ces provinces cumulent un problème de service et
-      un problème d'approvisionnement. ${combine[0].nom} porte à elle seule ${d1(combine[0].part)}% du déficit national
-      avec ${d1(combine[0].mos)} mois de stock. Agir sur la seule logistique ne suffira pas, agir sur la seule offre se
-      heurtera à la rupture.</div>
-      <div class="pd-act-m"><span>Priorité 1</span><span>DLMVSE et DGPML conjointement</span><span>Revue mensuelle</span></div></div>
-    <div class="pd-act p1"><div class="pd-act-t">Concentrer la trajectoire sur ${n80} provinces</div>
-      <div class="pd-act-c">${cible} portent quatre cinquièmes des ${nb(M.total_deficit)} enfants non couverts.
-      La moyenne nationale dépasse la cible et masque cette concentration. Fixer une trajectoire par province avec
-      point de passage mensuel, plutôt qu'une cible nationale unique déjà atteinte.</div>
-      <div class="pd-act-m"><span>Priorité 1</span><span>UPS-Santé et DLMVSE</span><span>Trajectoire trimestrielle</span></div></div>
-    <div class="pd-act p2"><div class="pd-act-t">Reconstituer le tampon sur Penta et VPO avant qu'il ne casse</div>
-      <div class="pd-act-c">Les deux antigènes les plus consommés tiennent sous un demi-mois de couverture depuis
-      janvier, quand BCG, MenA et VAA disposent d'une fois et demie à deux mois. Le tampon est alloué à l'inverse des
-      volumes. Les provinces les plus performantes sont les plus exposées : ${tendu.length ? `${tendu[0].nom} vaccine
-      ${d1(tendu[0].couv)}% de sa cohorte avec ${d1(tendu[0].mos)} mois d'avance` : "une livraison retardée"} suffit à
-      convertir une bonne performance en rupture.</div>
-      <div class="pd-act-m"><span>Priorité 2</span><span>DGPML</span><span>Plan de réapprovisionnement</span></div></div>
-    <div class="pd-act p2"><div class="pd-act-t">Porter l'effort sur la rétention entre doses</div>
-      <div class="pd-act-c">Le premier contact dépasse la cible sur tous les antigènes. Les pertes se concentrent sur
-      les doses suivantes, jusqu'à ${d1(casMax.perte)} points sur ${casMax.paire}. Un rappel actif des rendez-vous
-      manqués agit sur un vivier d'enfants que le système a déjà identifiés et enregistrés.</div>
-      <div class="pd-act-m"><span>Priorité 2</span><span>DLMVSE</span><span>Suivi des perdus de vue</span></div></div>`;
+    
+    
+    
+    
+    `;
 
   /* ---------- reserves ---------- */
   const sup100 = D.quadrant.filter(q => q.couv > 110).map(q => q.nom);
   const ndAnt = Object.entries(D.mos_antigene).filter(([, v]) => v.every(x => x == null)).map(([a]) => a);
   const reserves = `<div class="dd-limites">
-    <div class="dd-lim"><div class="dd-lim-t">Dénominateurs</div>
-      ${sup100.length} provinces dépassent 110% de couverture Penta3 (${sup100.join(", ")}). L'écart tient aux
-      projections de population. Les valeurs sont affichées telles quelles et signalées
-      à la DPSIS ; aucune n'est plafonnée.</div>
-    <div class="dd-lim"><div class="dd-lim-t">Stock ${ndAnt.length ? ndAnt.join(" et ") : "VPI"}</div>
-      Aucun solde de fin de mois n'est remonté pour ${ndAnt.length ? ndAnt.join(" et ") : "cet antigène"} sur le semestre.
-      La ligne reste en ND ; elle n'est ni interpolée, ni reportée depuis le mois précédent.</div>
-    <div class="dd-lim"><div class="dd-lim-t">Périmètre</div>
-      Le croisement porte sur ${M.n_prov} provinces disposant à la fois du relevé de couverture et du solde de stock.
-      Les provinces absentes de l'un des deux exports sont exclues du nuage et restent dans le décompte du déficit.</div>
-    <div class="dd-lim"><div class="dd-lim-t">Mois de stock</div>
-      Rapport entre le solde de fin de mois et les doses administrées le même mois. La mesure suppose une
-      consommation stable ; elle surestime le tampon dans les provinces où l'activité remonte.</div></div>`;
+    
+    
+    
+    </div>`;
 
   return { crumbs, html: et +
     `<div class="ph-sub">Croisement des variables programmatiques et logistiques sur ${M.periode}.
@@ -13815,7 +13667,7 @@ VIEWS["vacc-deepdive"] = () => {
       ${card("Saisonnalité des ruptures", "Vingt mois de relevés district réels, 2023 et 2025", saison)}
       ${card("Tampon logistique et activité du mois suivant", "Test d'association intra-province, doses du mois contre tampon du mois précédent", infer)}
       ${card("Équité entre districts", "Couverture Penta3 par quintile de districts, cumul du semestre", equite + cidTestClassement("pev:Penta3"))}
-      ${card("Priorités d'action", "Actions par ordre de priorité", actions)}
+      ${""}
       ${(() => {
         /* Trajectoire d'une annee sur l'autre. Le releve RIM porte les memes
            sept mois en 2025 et en 2026 : la comparaison est a perimetre
@@ -13849,15 +13701,11 @@ VIEWS["vacc-deepdive"] = () => {
           `<div class="rim-tr rim-tr-h"><div class="rim-tr-l">Indicateur</div><div class="rim-tr-b"></div>
              <div class="rim-tr-v">2025 → 2026</div><div class="rim-tr-o">Cible</div><div class="rim-tr-e">Écart</div></div>
            ${tri.map(barre).join("")}`,
-          `${recule.length} des ${T.length} indicateurs reculent d'une année sur l'autre, ${pire.lib.toLowerCase()} en tête avec
-           ${dd(Math.abs(ecart(pire)))} points perdus, quand ${best.lib.toLowerCase()} en gagne ${dd(Math.abs(ecart(best)))}.
-           Les gains se concentrent sur les antigènes récemment introduits, dont le rapportage se met en place, et les pertes sur
-           des antigènes anciens dont la mesure était réputée stable : le mouvement porte donc autant sur la remontée que sur la
-           vaccination, et les deux ne se démêlent pas dans ce tableau.
-           ${hb.length ? ` ${hb.length} indicateurs dépassent cent pour cent en 2026 : leur progression ne se lit pas tant qu'un dénominateur vraisemblable n'est pas arrêté.` : ""}
-           ${atteint.length ? ` ${atteint.length} indicateurs atteignent leur cible.` : " Aucun indicateur n'atteint sa cible sans dépasser la borne des cent pour cent."}`);
+          `${(recule.length)} des ${(T.length)} indicateurs reculent d'une année sur l'autre, ${(pire.lib.toLowerCase())} en tête avec
+           ${(dd(Math.abs(ecart(pire))))} points perdus, quand ${(best.lib.toLowerCase())} en gagne ${(dd(Math.abs(ecart(best))))}. ${(hb.length ? ` ${hb.length} indicateurs dépassent cent pour cent en 2026 : leur progression ne se lit pas tant qu'un dénominateur vraisemblable n'est pas arrêté.` : "")}
+           ${(atteint.length ? ` ${atteint.length} indicateurs atteignent leur cible.` : " Aucun indicateur n'atteint sa cible sans dépasser la borne des cent pour cent.")}`);
       })()}
-      ${card("Limites de l'analyse", "Limites de l'analyse", reserves)}
+      ${""}
     </div>` };
 };
 
@@ -13918,67 +13766,25 @@ VIEWS["vacc-apercu"] = () => {
   const abond = Q.filter(q => q.mos >= 1.5 && q.couv < 90).sort((a, b) => b.mos - a.mos);
   const casMax = D.cascade.slice().sort((a, b) => b.perte - a.perte)[0];
   const insights = `
-    <div class="ap-i alerte"><div class="ap-i-k">Décision attendue</div>
-      <div class="ap-i-h">Le déficit se concentre dans ${SC.n_prov} provinces</div>
-      <div class="ap-i-c">La moyenne nationale dépasse la cible sur tous les antigènes de première dose et masque
-      ${nb(M.total_deficit)} enfants sans Penta3. ${SC.provinces.slice(0, 3).join(", ")} en concentrent l'essentiel.
-      Amener ces ${SC.n_prov} provinces à 90% récupère ${nb(SC.enfants)} enfants, soit ${d1(SC.part)}% du déficit.</div></div>
-    <div class="ap-i alerte"><div class="ap-i-k">Diagnostic</div>
-      <div class="ap-i-h">Le stock de vaccins n'explique pas le déficit</div>
-      <div class="ap-i-c">${abond.length ? `${abond[0].nom} détient ${d1(abond[0].mos)} mois de Penta pour ${d1(abond[0].couv)}% de couverture.` : ""}
-      Une fois retirée l'identité comptable qui lie stock et consommation, le tampon logistique du mois précédent
-      n'explique pas les doses du mois suivant (r = ${vg(I.r)}, p = ${vg(I.p)}, n = ${I.n}). L'action à mener porte sur l'accès au service.</div></div>
-    <div class="ap-i attention"><div class="ap-i-k">Point de vigilance</div>
-      <div class="ap-i-h">Les pertes se situent entre la première dose et les suivantes</div>
-      <div class="ap-i-c">Le premier contact dépasse la cible partout. La perte se concentre sur les doses
-      ultérieures, jusqu'à ${d1(casMax.perte)} points sur ${casMax.paire}. Ces enfants sont déjà enregistrés :
-      le rappel actif s'adresse à des enfants déjà identifiés.</div></div>`;
+    
+    
+    `;
 
   /* --- plan d'action --- */
-  const plan = [
-    ["p1", "Plan de rattrapage ciblé sur " + SC.n_prov + " provinces",
-     "Trajectoire mensuelle par province plutôt qu'une cible nationale. Séances avancées dans les aires sans passage.",
-     "DLMVSE et délégations", "Enfants Penta3 récupérés", nb(SC.enfants) + " sur le semestre", "Revue mensuelle"],
-    ["p1", "Traiter " + (abond.length ? abond.map(q => q.nom).join(" et ") : "les provinces à stock dormant") + " comme un problème d'accès",
-     "Stock disponible, couverture effondrée. Ne pas réapprovisionner, ouvrir le service.",
-     "DLMVSE", "Séances avancées réalisées sur planifiées", "90%", "Revue mensuelle"],
-    ["p2", "Rappel actif des rendez-vous manqués",
-     "Cibler les enfants ayant reçu la première dose et manqué la suivante, à partir des registres existants.",
-     "DLMVSE", "Écart entre première et dernière dose", "Moins de 10 points", "Trimestriel"],
-    ["p2", "Reconstituer le tampon sur Penta et VPO",
-     "Les deux antigènes les plus consommés tiennent sous un demi-mois depuis janvier, à l'inverse des volumes.",
-     "DGPML", "Mois de stock au niveau central", "Deux mois", "Trimestriel"],
-    ["p3", "Dispositif de détection des ruptures",
-     "Les ruptures ne suivent aucun rythme saisonnier détectable, elles surviennent par épisodes. Un seuil d'alerte remplace le stock de précaution saisonnier.",
-     "DGPML et DPSIS", "Délai entre rupture et signalement", "Sept jours", "Mise en place T4"],
-    ["p3", "Fiabiliser les dénominateurs de population",
-     "Plusieurs provinces dépassent 110% de couverture. Tant que le dénominateur est faux, la cible nationale n'est pas pilotable.",
-     "DPSIS et INSEED", "Provinces au-dessus de 110%", "Zéro", "Semestriel"],
-  ].map(r => `<tr>
-      <td><span class="ap-pr ${r[0]}">${r[0] === "p1" ? "Priorité 1" : r[0] === "p2" ? "Priorité 2" : "Priorité 3"}</span></td>
-      <td class="ac">${r[1]}<small>${r[2]}</small></td>
-      <td>${r[3]}</td><td>${r[4]}</td><td class="ap-me">${r[5]}</td><td>${r[6]}</td></tr>`).join("");
+  const plan = "";
 
   return { crumbs, html: et +
     `<div class="ph-sub">État du programme sur ${M.periode}, lecture pour le Cabinet. Sources réelles :
       ${M.source_prog} ; ${M.source_log}.${fenetreFixe(M.periode)}</div></div>
     <div class="content">
-      <div class="ap-band">
-        <div class="ap-band-t">Synthèse</div>
-        <div class="ap-band-h">Le programme dépasse ses cibles nationales et laisse ${nb(M.total_deficit)} enfants sans Penta3, concentrés dans ${SC.n_prov} provinces</div>
-        <div class="ap-band-s">La couverture de première dose est au-dessus de la cible sur tous les antigènes.
-        L'écart se loge dans les doses suivantes et dans un petit nombre de territoires. L'analyse ne détecte pas
-        d'effet du tampon logistique sur l'activité du mois suivant, ni de rythme saisonnier des ruptures : le
-        déficit relève de l'accès au service et de la rétention entre contacts, non de l'approvisionnement.</div>
-      </div>
+      
       <div class="kpi-grid g6">${veille}</div>
       ${cidTestCible("pev:Penta3", 90)}
-      <div class="ap-ins">${insights}</div>
+      
       ${(() => { try { const v = VIEWS["vacc-overview"](state);
           return v.html.replace(/^[\s\S]*?<div class="content">/, "").replace(/<\/div>\s*$/, "");
         } catch (e) { return ""; } })()}
-      ${card("Plan d'action", "Décisions proposées au Cabinet, avec porteur, mesure de suivi et fréquence de revue",
-        `<table class="ap-pl"><thead><tr><th>Rang</th><th>Action</th><th>Porteur</th><th>Mesure de suivi</th><th>Cible</th><th>Revue</th></tr></thead><tbody>${plan}</tbody></table>`)}
+      ${""}
     </div>` };
 };
 
@@ -14288,39 +14094,29 @@ VIEWS["simu-dd"] = () => {
           <th style="text-align:right">Demandé /mois</th><th style="text-align:right">Observé /mois</th><th>Verdict</th></tr></thead>
         <tbody>${tblAtt}</tbody></table>
         <div class="chol-st-legende">${etatsTri.map(k => `<span class="chol-st-lib"><span class="chol-st-pastille" style="background:${colEtat[k]}"></span>${libEtat[k]} · ${parEtat[k].length}</span>`).join("")}</div>`,
-        `${nAtt + nTen} des ${C.length} cibles sont hors de portée d'un effort supplémentaire au sens strict :
-         ${nAtt} sont déjà franchies au national et ${nTen} le seront au rythme actuel.
-         ${nDur} ${nDur > 1 ? "demandent" : "demande"} une rupture de rythme ou une inversion de tendance, donc un changement de dispositif plutôt qu'un effort accru.
-         ${nNE} ${nNE > 1 ? "reposent" : "repose"} sur une série dont la pente n'est pas mesurable : fixer une cible chiffrée y revient à s'engager sans référence.
+        `${(nAtt + nTen)} des ${(C.length)} cibles sont hors de portée d'un effort supplémentaire au sens strict :
+         ${(nAtt)} sont déjà franchies au national et ${(nTen)} le seront au rythme actuel. ${(nDur)} ${(nDur > 1 ? "demandent" : "demande")} une rupture de rythme ou une inversion de tendance, donc un changement de dispositif plutôt qu'un effort accru. ${(nNE)} ${(nNE > 1 ? "reposent" : "repose")} sur une série dont la pente n'est pas mesurable : fixer une cible chiffrée y revient à s'engager sans référence.
 `)}
 
       ${card("Concentration du déficit par province", "Provinces nécessaires pour couvrir quatre cinquièmes de l'écart à la cible", `
         <table class="dt"><thead><tr><th>Indicateur</th><th style="text-align:right">Écart total</th>
           <th style="text-align:right">Provinces pour 80%</th><th style="text-align:right">Part des 5 premières</th><th>Trois premières</th></tr></thead>
         <tbody>${tblConc}</tbody></table>`,
-        `En moyenne ${d1(concMoy)} provinces portent quatre cinquièmes de l'écart, sur vingt-trois.
-         Plus ce nombre est bas, plus un ciblage géographique est efficace ; plus il est haut, plus l'écart est
-         structurel et appelle une mesure nationale. Le curseur du simulateur qui règle le nombre de provinces
-         ciblées trouve ici son point d'arrêt : au-delà de la colonne « provinces pour 80% », chaque province
-         ajoutée coûte autant et rapporte beaucoup moins.`)}
+        "")}
 
       ${masque.length ? card("Provinces sous la cible malgré la moyenne nationale", "Indicateurs à la cible au national, avec des provinces en dessous", `
         <table class="dt"><thead><tr><th>Indicateur</th><th style="text-align:right">Niveau national</th>
           <th style="text-align:right">Provinces sous la cible</th><th style="text-align:right">Écart à combler</th><th>Province la plus basse</th></tr></thead>
         <tbody>${tblMasque}</tbody></table>`,
-        `Ces ${masque.length} indicateurs apparaissent au vert dans toute lecture nationale et concentrent pourtant
-         un écart réel. Y renoncer parce que la moyenne est atteinte revient à laisser les provinces les plus
-         basses hors de tout dispositif. Le compteur d'effort national les déclare sans objet, à raison : leur
-         pilotage est provincial.`) : ""}
+        "") : ""}
 
       ${card("Solidité des séries", "Solidité du socle statistique de chaque indicateur", `
         <table class="dt"><thead><tr><th>Indicateur</th><th style="text-align:right">Mois observés</th>
           <th style="text-align:right">Variance expliquée</th><th style="text-align:right">Écart-type résiduel</th><th>Statut</th></tr></thead>
         <tbody>${socle}</tbody></table>`,
-        `${nSain} indicateurs sur ${C.length} réunissent les conditions d'une projection : dénominateur plausible et
-         tendance informative. ${nSuspect} portent une anomalie de source, ${nFaible} une tendance qui explique moins
-         d'un dixième de la variance. Une cible fixée sur ces séries engage sur un chiffre que la donnée ne
-         permet pas de suivre. Un pilotage par cible suppose d'abord une série qui mesure ce qu'elle prétend mesurer.`)}
+        `${(nSain)} indicateurs sur ${(C.length)} réunissent les conditions d'une projection : dénominateur plausible et
+         tendance informative. ${(nSuspect)} portent une anomalie de source, ${(nFaible)} une tendance qui explique moins
+         d'un dixième de la variance.`)}
     </div>` };
 };
 
@@ -14419,25 +14215,16 @@ VIEWS["rh-qualif"] = function () {
           + '<div class="fn-lg">' + F.map(function (f, i) {
               return '<span><i style="background:' + RHQ_PAL[i] + '"></i>' + f.nom + ' · ' + nb(f.n) + '</span>';
             }).join("") + '</div>',
-          "Le rattachement d'une qualification à une famille est un choix de lecture, explicite et révisable. "
-          + "Il ne figure pas dans le relevé.")
+          "")
       + card(sel ? sel.nom : "Les trente-huit qualifications",
           sel ? nb(sel.n) + " agents, " + d1(sel.n / M.total * 100) + " % de l'effectif" : "Classées par effectif décroissant",
           tableau,
-          "Trois qualifications portent la moitié du corps : infirmiers ATS et IB, médecins, infirmiers diplômés d'État.")
+          "")
       + card("Comparaison des deux relevés d'effectifs",
           "Effectif par province · DONNEES_RH contre relevé DRHFP 2026",
-          '<p style="margin:0 0 12px">Sur les ' + C.n_apparies + ' provinces appariées, le total passe de '
-          + nb(C.total_donnees_rh) + ' à ' + nb(C.total_drhfp) + ' agents, soit ' + d1(C.ecart_pct) + ' %. '
-          + 'Ce total masque l\'essentiel : l\'écart change de sens selon la province. '
-          + C.n_sup + ' provinces sont plus dotées dans le relevé DRHFP, ' + C.n_inf + ' le sont moins, '
-          + 'et l\'écart médian atteint ' + d1(C.ecart_median) + ' % en valeur absolue, jusqu\'à '
-          + d1(C.ecart_max) + ' %. Une baisse de périmètre produirait un écart de même sens partout. '
-          + 'Ce qui est observé ressemble à deux règles d\'affectation différentes, ou à une réaffectation '
-          + 'entre les deux dates de relevé.</p>'
+          ''
           + cmpTbl,
-          "Aucun des deux relevés n'est corrigé par l'autre. La question est à porter à la direction : "
-          + "quelle date d'observation, quel périmètre, et quelle règle rattache un agent à une province.")
+          "")
       + aiBox("Ce que le relevé ne permet pas",
           "Le croisement d'une qualification avec une province n'est pas disponible. Le tableau source le porte, "
           + "mais c'est un document scanné : seuls les totaux de ligne et de colonne sont repris ici, parce qu'ils "
@@ -14595,9 +14382,7 @@ VIEWS["diem-apercu"] = () => {
           <td class="num"><span class="pill ${infraRag(infraPart(p, "cs"))}">${d1(infraPart(p, "cs"))} %</span></td>
           <td class="num">${p.cs_mauvais}</td>
           <td>${p.hp_nom} · ${p.hp_etat === "bon" ? "bon état" : "partiellement endommagé"}</td></tr>`).join("")}</tbody></table>`,
-        `À l'autre extrémité, ${haut.map(p => p.nom + " (" + d1(infraPart(p, "cs")) + " %)").join(", ")}.
-         L'écart entre la province la mieux dotée et la moins bien dotée est de
-         ${d1(infraPart(prov[prov.length - 1], "cs") - infraPart(prov[0], "cs"))} points.`)}
+        "")}
     </div>` };
 };
 
@@ -14720,7 +14505,7 @@ VIEWS["diem-equip"] = () => {
             <td>par hôpital de district : bloc opératoire, maternité, laboratoire, imagerie, banque de sang, oxygène</td>
             <td>hôpital de district</td><td>DIEM et DOSS</td></tr>
         </tbody></table>`,
-        "Un seul fichier par objet suffit, à la maille indiquée. La structure d'accueil est en place : chaque champ transmis remplit sa colonne sans développement supplémentaire.")}
+        "")}
     </div>` };
 };
 
@@ -14779,16 +14564,13 @@ VIEWS["diem-fonct"] = () => {
         <table class="dt"><thead><tr><th>Service</th><th>Ce qu'il conditionne</th><th style="text-align:right">Hôpitaux couverts</th></tr></thead>
         <tbody>${INFRA_SERVICES.map(sv => `<tr><td class="l"><strong>${sv.lib}</strong></td><td>${sv.det}</td>
           <td class="num"><span class="dsr-o">ND</span></td></tr>`).join("")}</tbody></table>`,
-        "La fonctionnalité se relève service par service et non par un jugement global : un hôpital dont le bloc opératoire est à l'arrêt n'assure pas la césarienne, quel que soit l'état de ses murs. C'est cette distinction qui rend le relevé nécessaire, l'état du bâti ne s'y substituant pas.")}
+        "")}
       ${card("Grille par province", "État du bâti relevé, fonctionnalité en attente", `
         <div class="cid-table-defile"><table class="dt"><thead><tr>
           <th>Province</th><th style="text-align:right">HD</th><th style="text-align:right">Bâti en bon état</th>
           ${INFRA_SERVICES.map(sv => `<th style="text-align:right">${sv.lib}</th>`).join("")}</tr></thead>
         <tbody>${lignes}</tbody></table></div>`,
-        `La colonne du bâti est servie par le relevé DIEM. Les six colonnes de service attendent un relevé à la maille
-         de l'hôpital, portant pour chacun la présence de l'équipement, son état de marche et la disponibilité du
-         personnel qualifié qui le met en œuvre : un bloc équipé sans chirurgien ne rend pas le service.
-         ${M.hd.mauvais} hôpitaux sont en mauvais état, ce qui donne une borne haute au nombre d'hôpitaux
+        `${(M.hd.mauvais)} hôpitaux sont en mauvais état, ce qui donne une borne haute au nombre d'hôpitaux
          pleinement fonctionnels sans en donner la valeur.`)}
     </div>` };
 };
@@ -14895,21 +14677,18 @@ VIEWS["diem-dd"] = () => {
           <th style="text-align:right">Hôpitaux de district</th><th style="text-align:right">Écart</th>
           <th>Hôpital de province</th><th>Lecture</th></tr></thead>
         <tbody>${tblCoh}</tbody></table>`,
-        `La corrélation de rang entre les deux échelons est de ${d1(rho)} sur les vingt-trois provinces, pour un écart
-         absolu moyen de ${d1(cohMoy)} points.
-         ${rho > 0.5 ? "Les deux échelons se dégradent ensemble : le problème est provincial, il tient à la maintenance et au financement du parc dans son ensemble, et un plan par échelon manquerait sa cible."
+        `${(rho > 0.5 ? "Les deux échelons se dégradent ensemble : le problème est provincial, il tient à la maintenance et au financement du parc dans son ensemble, et un plan par échelon manquerait sa cible."
            : rho > 0.2 ? "Le lien entre les deux échelons est faible : une province peut avoir un réseau de proximité correct et des hôpitaux de district dégradés, ou l'inverse. Le ciblage doit se faire par échelon et par province."
-           : "Les deux échelons sont indépendants : l'état d'un réseau de proximité ne dit rien de celui des hôpitaux de district de la même province. Chaque échelon appelle son propre diagnostic."}
+           : "Les deux échelons sont indépendants : l'état d'un réseau de proximité ne dit rien de celui des hôpitaux de district de la même province. Chaque échelon appelle son propre diagnostic.")}
          Les provinces listées ici sont celles où un plan calé sur un seul échelon manquerait l'essentiel du besoin.`)}
 
       ${card("Concentration du besoin de réhabilitation", "Structures à réhabiliter, tous échelons confondus, dix provinces les plus concernées", `
         <table class="dt"><thead><tr><th>Province</th><th style="text-align:right">CS</th><th style="text-align:right">HD</th>
           <th style="text-align:right">HP</th><th style="text-align:right">Total</th><th style="text-align:right">Part du besoin</th></tr></thead>
         <tbody>${tblBes}</tbody></table>`,
-        `${nb(totBes)} structures à réhabiliter sur l'ensemble du pays. ${n80} provinces sur vingt-trois en portent
-         quatre cinquièmes, les cinq premières en portent ${d1(part5)} %.
-         ${n80 <= 8 ? "La concentration est forte : un programme adressé à ces provinces couvrirait l'essentiel du besoin national."
-           : "La concentration est modérée : le besoin est réparti, un programme géographiquement ciblé n'en couvrirait qu'une part."}
+        `${(nb(totBes))} structures à réhabiliter sur l'ensemble du pays. ${(n80)} provinces sur vingt-trois en portent
+         quatre cinquièmes, les cinq premières en portent ${(d1(part5))} %. ${(n80 <= 8 ? "La concentration est forte : un programme adressé à ces provinces couvrirait l'essentiel du besoin national."
+           : "La concentration est modérée : le besoin est réparti, un programme géographiquement ciblé n'en couvrirait qu'une part.")}
          Le classement mêle des structures de coût très différent, un hôpital de district et un centre de santé ne se
          réhabilitant pas au même prix : il donne un ordre de grandeur du besoin et ne vaut pas enveloppe budgétaire.`)}
 
@@ -14925,12 +14704,11 @@ VIEWS["diem-dd"] = () => {
             <div class="ddx-l-b"><span style="width:${Math.max(2, Math.round(x.cs / dens[0].cs * 100))}%;background:${infraCoul(x.part)}"></span></div>
             <div class="ddx-l-v">${x.cs}</div></div>`).join("")}
         </div>`,
-        `La longueur de la barre donne la taille du réseau, sa couleur l'état du parc.
-         ${Math.abs(partGros - partPetits) < 5
+        `${(Math.abs(partGros - partPetits) < 5
            ? "Les deux groupes se tiennent : la taille du réseau n'explique pas son état, l'entretien ne suit ni la densité ni la dispersion."
            : partGros > partPetits
              ? "Les grands réseaux sont mieux entretenus que les petits, ce qui laisse les provinces les moins dotées avec un parc à la fois restreint et dégradé : le déficit s'y cumule."
-             : "Les petits réseaux sont mieux entretenus, la charge d'entretien croissant plus vite que la capacité à la porter dans les provinces au réseau dense."}`)}
+             : "Les petits réseaux sont mieux entretenus, la charge d'entretien croissant plus vite que la capacité à la porter dans les provinces au réseau dense.")}`)}
 
       ${card("Hôpital de district et réseau de centres de santé", "Croisement de l'état de l'hôpital de district et de celui de son réseau de centres de santé", `
         <div class="ddx-stats">
@@ -14946,18 +14724,7 @@ VIEWS["diem-dd"] = () => {
           <td class="num">${x.b} / ${x.t}</td>
           <td class="num"><span class="pill ${infraRag(partCs(x))}">${d1(partCs(x))} %</span></td>
           <td><span class="pill red">mauvais état</span></td></tr>`).join("")}</tbody></table>`,
-        `Le croisement porte sur ${dsAp.length} districts, la médiane du réseau s'établissant à ${d1(medCs)} % de centres de santé en bon état.
-         Le coefficient de liaison entre les deux échelons vaut ${d1(phi)} :
-         ${Math.abs(phi) < 0.20
-           ? "une liaison négligeable. L'état de l'hôpital ne permet pas de préjuger de celui de son réseau : un district peut avoir un hôpital debout et un réseau effondré, ou l'inverse, ce qui interdit de déduire l'un de l'autre et impose de relever les deux."
-           : Math.abs(phi) < 0.40
-             ? (phi > 0 ? "une liaison faible, dans le sens d'une dégradation conjointe. Elle ne suffit pas à fonder un ciblage sur le seul état de l'hôpital."
-                        : "une liaison faible, en sens inverse. Elle ne suffit pas à conclure à un arbitrage entre les deux échelons.")
-             : (phi > 0 ? "une liaison marquée : les deux échelons d'un même district se dégradent ensemble, ce qui oriente vers une cause commune, budget de maintenance ou éloignement."
-                        : "une liaison marquée en sens inverse, ce qui oriente vers un arbitrage de l'investissement entre hôpital et réseau.")}
-         Les ${a00} districts où les deux échelons sont atteints n'ont ni premier contact utilisable ni référence : ils forment la priorité,
-         le tableau en donne les huit plus dégradés.
-         ${a01 ? `À l'inverse, ${a01} districts ont un réseau au-dessus de la médiane et un hôpital en mauvais état : le patient y est identifié puis référé vers une structure qui ne peut pas le prendre.` : ""}`)}
+        `${(a01 ? `À l'inverse, ${a01} districts ont un réseau au-dessus de la médiane et un hôpital en mauvais état : le patient y est identifié puis référé vers une structure qui ne peut pas le prendre.` : "")}`)}
 
       ${card("Périmètre et limites du relevé", "Périmètre et limites du relevé DIEM", `
         <div class="ddx-stats">
@@ -14977,11 +14744,7 @@ VIEWS["diem-dd"] = () => {
           ${AN2.cs_nommes.mauvais} pour ${AN2.cs_nommes.mauvais_compte} en mauvais état.
           ${CR.ndj_ecarte ? `Les ${CR.ndj_ecarte} districts de N'Djamena ne sont pas croisés : la liste des centres de santé les désigne par leur numéro d'arrondissement, le relevé des hôpitaux par des noms de quartier. Les deux nomenclatures ne se recouvrent pas et un rapprochement automatique y produirait des correspondances fausses.` : ""}
         </div>`,
-        `L'écart d'une unité entre les deux relevés s'explique par le doublon signalé plus haut : hors ce doublon,
-         les deux sources décrivent le même nombre de districts. L'état est relevé en deux modalités sans degré de gravité ni
-         estimation de coût : le relevé permet de dire combien de structures sont à reprendre, sans indiquer le coût de la reprise ni l'ordre de priorité. Les hôpitaux de province sont classés en bon état ou partiellement
-         endommagés, les autres échelons en bon ou mauvais état : les deux échelles ne se superposent pas et sont
-         tenues séparées ici plutôt que fondues en une seule.`)}
+        "")}
       ${diemRecoupement()}
     </div>` };
 };
@@ -15017,11 +14780,8 @@ function diemRecoupement() {
           + '<td style="text-align:left;color:var(--muted)">' + l[3] + '</td></tr>';
       }).join("")
     + '</tbody></table></div>'
-    + '<p style="margin:12px 0 0">Sur les vingt-trois provinces, la part de bâtiments en bon état et la part '
-    + 'd\'appareils hors service ne vont pas ensemble : le lien de rang vaut 0,02. L\'état du bâti ne dit donc rien '
-    + 'de l\'état du froid qu\'il abrite. Les deux relevés doivent être tenus, aucun ne remplace l\'autre.</p>',
-    "Aucune valeur n'est redressée pour rapprocher les deux sources. Les écarts de découpage et de date sont "
-    + "signalés et laissés visibles.");
+    + '',
+    "");
 }
 
 VIEWS["diem-prov"] = () => {
@@ -15068,7 +14828,7 @@ VIEWS["diem-prov"] = () => {
         <tbody>${ds.map(x => `<tr><td class="l"><strong>${x.d}</strong></td><td>${nomP[x.p]}</td>
           <td class="num">${x.b}</td><td class="num">${x.t}</td>
           <td class="num"><span class="pill ${infraRag(x.t ? x.b / x.t * 100 : null)}">${d1(x.t ? x.b / x.t * 100 : null)} %</span></td></tr>`).join("")}</tbody></table>`,
-        "Le relevé descend au district pour les centres de santé, ce qui permet un ciblage à cette maille. Les deux autres échelons ne sont tenus qu'au niveau provincial.") : ""}
+        "") : ""}
     </div>` };
 };
 
@@ -15143,20 +14903,17 @@ VIEWS["dpsis-pev-qual"] = () => {
       <div class="qc-d-c">Couvertures au-dessus de 110%, dont ${nb(Q.par_type.sup150)} au-dessus de 150%. L'écart tient
       aux projections de population, non à une sur-vaccination : le numérateur est plausible, le dénominateur ne l'est pas.
       Concentré sur ${topProv}.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Recaler les projections 0-11 mois sur le fichier Population
-      du dépôt, puis rejouer la série sur les 42 mois pour mesurer l'effet du recalage avant publication.</div></div>
+      </div>
     <div class="qc-d b"><div class="qc-d-h"><span class="qc-d-t">DLMVSE</span><span class="qc-d-n">${nb(sai)}</span></div>
       <div class="qc-d-c">Ruptures de série d'un mois sur l'autre et ${Q.par_type.negatif || 0} soldes négatifs.
       Une variation de plus de 150% en un mois relève le plus souvent d'une saisie décalée ou d'un rattrapage
       imputé au mauvais mois, non d'une variation d'activité.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Contrôle de vraisemblance à la saisie dans DHIS2 : alerte
-      dès qu'une valeur s'écarte de plus de moitié du mois précédent, avec commentaire obligatoire.</div></div>
+      </div>
     <div class="qc-d c"><div class="qc-d-h"><span class="qc-d-t">DGPML</span><span class="qc-d-n">${nb(rup)}</span></div>
       <div class="qc-d-c">Aucune rupture détectable dans cet export. Les colonnes de rupture au niveau centre de
       santé sont à zéro sur les 42 mois, les 23 provinces et les sept antigènes : l'indicateur n'est pas saisi,
       il n'est pas nul.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Ouvrir la saisie de cet indicateur ou le retirer du
-      formulaire. Un champ vide en permanence coûte du temps de saisie et fabrique une fausse assurance.</div></div>
+      </div>
   </div>`;
 
   /* ---------- ND documentes ---------- */
@@ -15177,9 +14934,7 @@ VIEWS["dpsis-pev-qual"] = () => {
     ech.map(a => `<tr><td><span class="qc-tag ${a.t}">${lib[a.t] || a.t}</span></td><td><b>${a.pr}</b></td>
       <td>${a.i}</td><td>${a.p}</td><td>${d1(a.v)}${a.t.startsWith("sup") ? "%" : ""}</td><td>${a.d}</td></tr>`).join("")}
     </tbody></table>
-    <div class="sc-note">Échantillon des douze écarts les plus marqués sur ${nb(Q.anomalies.length)} relevés.
-    Aucune valeur n'est plafonnée, lissée ni retirée. Le tableau de bord affiche ce que les systèmes produisent,
-    et signale l'écart à la direction qui peut le corriger à la source.</div>`;
+    `;
 
   return { crumbs, html: et +
     `<div class="ph-sub">Contrôle systématique des séries PEV sur 42 mois et 23 provinces. Le CID ne corrige pas les
@@ -15222,25 +14977,7 @@ VIEWS["dsr-deepdive"] = () => {
   const susp = D.cascade.filter(x => x.v == null || x.v > 110 || x.v < 10);
 
   /* ---------- constats ---------- */
-  const constats = `<div class="dd-constats">
-    <div class="dd-constat dd-c1"><div class="dd-txt">
-      <strong>La rupture se joue entre la grossesse et la naissance.</strong> ${d1(D.cascade[0].v)}% des femmes
-      entrent en consultation prénatale, ${d1(D.cascade[2].v)}% accouchent avec un personnel qualifié :
-      ${d1(D.cascade[0].v - D.cascade[2].v)} points se perdent entre le moment où le système identifie la femme et
-      celui où il l'accompagne à l'accouchement, alors que le premier contact a déjà eu lieu.
-    </div></div>
-    <div class="dd-constat dd-c2"><div class="dd-txt">
-      <strong>N'Djamena porte le premier déficit du pays.</strong> La capitale, la mieux dotée en plateaux
-      techniques, plafonne à ${d1(par[0].couv)}% d'accouchements assistés et concentre ${d1(par[0].part)}% des
-      ${nb(M.total_deficit)} naissances non couvertes. ${n80} provinces sur ${D.quadrant.length} en portent quatre
-      cinquièmes. Le déficit se concentre dans la capitale.
-    </div></div>
-    <div class="dd-constat dd-c3"><div class="dd-txt">
-      <strong>L'écart entre provinces est plus large qu'en vaccination.</strong> Du cinquième le plus bas au plus
-      haut, la couverture passe de ${d1(D.quintiles[0])}% à ${d1(D.quintiles[4])}%, un facteur
-      ${d1(D.quintiles[4] / D.quintiles[0])}. La vaccination, sur le même territoire et les mêmes structures,
-      tient dans un facteur deux.
-    </div></div></div>`;
+  const constats = ``;
 
   /* ---------- cascade du continuum ---------- */
   const mxc = 100;
@@ -15253,12 +14990,7 @@ VIEWS["dsr-deepdive"] = () => {
           x.v >= 80 ? "#2E6B3F" : x.v >= 60 ? "#B4913C" : "#A02233"}">${d1(x.v)}%</span>
         ${perte != null && perte > 0 ? `<span class="pd-c-perte">− ${d1(perte)} pts</span>` : ""}
       </div></div>`; }).join("");
-  const cascNote = `<div class="dd-test-note" style="margin-top:12px">
-    ${susp.length ? `<strong>Deux étapes sont écartées de la lecture.</strong> ${
-      susp.map(x => `${x.etape} ressort à ${d1(x.v)}%`).join(" et ")}, valeurs incompatibles avec un taux de
-      couverture. L'anomalie porte sur le numérateur ou le dénominateur de l'export, non sur la performance,
-      et elle est signalée à la DSR plutôt que corrigée ici.` : ""}
-    La cible retenue pour l'accouchement assisté est de ${d1(M.cible_acc)}%.</div>`;
+  const cascNote = ``;
 
   /* ---------- nuage couverture x stock ---------- */
   const W = 680, H = 400, PL = 58, PR = 112, PT = 24, PB = 46;
@@ -15321,15 +15053,7 @@ VIEWS["dsr-deepdive"] = () => {
       </svg></div>`; };
   const infer = bar(I.r_brut, "Corrélation brute entre provinces, stock et couverture", "#A02233", "lecture trompeuse")
     + bar(I.r, "Effet du stock du mois précédent, écarts intra-province", "#2E6B3F", `p = ${vg(I.p)} · non significatif`)
-    + `<div class="dd-test-note">
-      Entre provinces, stock d'oxytocine et accouchements assistés varient dans le même sens (r = ${vg(I.r_brut)}).
-      Cette association mesure d'abord la taille : une province qui accouche davantage stocke davantage. Elle ne dit
-      rien d'un effet.
-      <br><br>En décalant d'un mois et en raisonnant sur les écarts de chaque province à sa propre moyenne,
-      l'association tombe à ${vg(I.r)} sur ${I.n} observations province-mois, non significative (p = ${vg(I.p)}),
-      alors que l'échantillon permettait de détecter une association dès ${vg(I.rmin)}.
-      <strong>Le niveau de stock d'oxytocine ne prédit pas l'activité d'accouchement du mois suivant.</strong>
-      Comme en vaccination, le goulot n'est pas l'intrant.</div>`;
+    + ``;
 
   /* ---------- saisonnalite ---------- */
   const mois = ["", "Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
@@ -15351,13 +15075,7 @@ VIEWS["dsr-deepdive"] = () => {
   });
   const saison = `<svg viewBox="0 0 ${sW} ${sH}" style="width:100%;height:auto;display:block">${sg}</svg>
     <div class="pd-leg"><span><i style="background:#8C5A2E"></i>2025</span><span><i style="background:#1F3864"></i>2026</span></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      <strong>Aucun profil saisonnier stable.</strong> Sur les ${S.n} mois communs aux deux années, les profils
-      mensuels sont inversés plutôt que concordants (rho = ${vg(S.rho)}, p = ${vg(S.p)}). Un profil saisonnier réel
-      se répéterait d'une année sur l'autre. Une inversion sur six points relève plus vraisemblablement d'un
-      changement de périmètre de rapportage entre 2025 et 2026 que d'un rythme d'activité.
-      <strong>Conséquence pratique :</strong> aucune planification saisonnière ne peut s'appuyer sur cette série
-      tant que la rupture de périmètre n'est pas documentée.</div>`;
+    `;
 
   /* ---------- equite ---------- */
   const equite = `<div>${D.quintiles.map((v, i) => {
@@ -15366,11 +15084,7 @@ VIEWS["dsr-deepdive"] = () => {
         <span class="pd-par-t"><span class="pd-par-f" style="width:${Math.min(100, v).toFixed(1)}%;background:${col}"></span></span>
         <span class="pd-par-v"><b>${d1(v)}%</b></span></div>`; }).join("")}
     <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Échelle commune de 0 à 100%. La cible est de ${d1(M.cible_acc)}%.</div></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      Le rapport entre le cinquième le plus bas et le plus haut atteint ${d1(D.quintiles[4] / D.quintiles[0])},
-      contre deux en vaccination sur le même territoire. Une femme n'a pas la même probabilité d'accoucher
-      accompagnée selon sa province, et l'écart est presque deux fois plus large que pour la vaccination de son
-      enfant.</div>`;
+    `;
 
 
   /* ---------- decomposition de la variance ---------- */
@@ -15381,15 +15095,7 @@ VIEWS["dsr-deepdive"] = () => {
         <span class="pd-par-t"><span class="pd-par-f" style="width:${v.part.toFixed(1)}%;background:${col}"></span></span>
         <span class="pd-par-v"><b>${d1(v.part)}%</b></span></div>`; }).join("")}
     <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Part de la variance totale qui sépare les provinces entre elles. Le complément est la variation d'un mois à l'autre au sein d'une même province.</div></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      Sur les indicateurs de couverture, ${d1(Math.max(...Object.values(V).filter(v => v.part > 50).map(v => v.part)))}%
-      au plus de la variation sépare les provinces entre elles. Autrement dit, une province performe de façon
-      stable et une province en retard reste en retard : l'écart est structurel, il ne relève pas d'à-coups de
-      gestion. <strong>L'écart dépend du territoire.</strong>
-      <br><br>La mortalité maternelle hospitalière fait exception : seulement ${d1(V.mort_mat_hosp ? V.mort_mat_hosp.part : 0)}%
-      de sa variance sépare les provinces. Elle est à peu près la même partout et bouge surtout d'un mois sur
-      l'autre à l'intérieur de chaque province. Un indicateur qui ne discrimine pas les territoires ne peut pas
-      servir à les classer ni à leur fixer des cibles différenciées.</div>`;
+    `;
 
   /* ---------- gradient de mortalite ---------- */
   const barM = (r, lbl, col, note) => {
@@ -15405,19 +15111,7 @@ VIEWS["dsr-deepdive"] = () => {
           style="font-size:11px;font-weight:700;fill:${col}">r = ${vg(r)}</text></svg></div>`; };
   const mortal = barM(MO.r_brut, "Entre provinces, moyennes de la période", "#A02233", `p = ${vg(MO.p_brut)} · significatif`)
     + barM(MO.r, "Dans le temps, écarts de chaque province à sa propre moyenne", "#2E6B3F", `p = ${vg(MO.p)} · non significatif`)
-    + `<div class="dd-test-note">
-      Entre provinces, plus l'accouchement est assisté, moins la mortalité maternelle hospitalière est élevée
-      (r = ${vg(MO.r_brut)}, p = ${vg(MO.p_brut)}). Le gradient est net et va dans le sens attendu.
-      <br><br>Mais il disparaît dès qu'on suit une même province dans le temps : ${vg(MO.r)} sur ${MO.n}
-      observations province-mois, non significatif (p = ${vg(MO.p)}), alors que l'échantillon détectait dès
-      ${vg(MO.rmin)}. Un mois où une province accouche davantage en structure n'est pas un mois où elle enregistre
-      moins de décès.
-      <br><br><strong>Deux lectures possibles, et il faut les nommer.</strong> Soit le gradient entre provinces
-      reflète autre chose que l'accouchement assisté, richesse, densité de structures, profil des femmes. Soit
-      l'indicateur lui-même est piégé : la mortalité est ici hospitalière, donc rapportée aux seuls accouchements
-      en structure. Une province qui capte davantage de cas compliqués voit mécaniquement son ratio monter. Ce
-      test ne permet pas de trancher, et il serait imprudent d'en tirer que renforcer l'accouchement assisté ne
-      réduit pas la mortalité. Il dit seulement que ces données-là ne le démontrent pas.</div>`;
+    + ``;
 
   /* ---------- residus de retention ---------- */
   const rr = RT.prov || [];
@@ -15432,20 +15126,7 @@ VIEWS["dsr-deepdive"] = () => {
             background:${neg ? "#A02233" : "#2E6B3F"};border-radius:2px"></span></span>
         <span class="pd-par-v"><b style="color:${neg ? "#A02233" : "#2E6B3F"}">${x.res > 0 ? "+" : ""}${d1(x.res)}</b> pts</span></div>`;
     }).join("")}</div>
-    <div class="dd-test-note" style="margin-top:12px">
-      La couverture prénatale explique une part réelle de l'accouchement assisté entre provinces
-      (r = ${vg(RT.r)}, p = ${vg(RT.p)}) : ${d1(RT.pente * 10)} points d'accouchement assisté pour dix points de
-      CPN 1. L'écart affiché ici est le résidu, c'est-à-dire ce qu'une province réalise en plus ou en moins de ce
-      que son niveau de CPN 1 laissait attendre.
-      <br><br>${rr[0].pr} perd ${d1(Math.abs(rr[0].res))} points de plus que prévu, ${rr[rr.length - 1].pr} en gagne
-      ${d1(rr[rr.length - 1].res)}. Ces écarts ne s'expliquent pas par le recrutement prénatal, qui est déjà pris
-      en compte. Ils isolent ce qui se joue entre la dernière consultation et la naissance :
-      orientation, disponibilité de la structure, décision du ménage. <strong>Les provinces à résidu fortement
-      négatif sont celles où une intervention sur la rétention produira le plus d'effet</strong>, puisque les
-      femmes y sont déjà entrées dans le système.
-      ${SB.length ? `<br><br>À noter, ${SB[0].pr} présente la variation mensuelle la plus forte du pays
-      (coefficient de variation de ${d1(SB[0].cv)}%). Une performance instable se pilote autrement qu'une
-      performance basse mais régulière.` : ""}</div>`;
+    `;
 
 
   /* ---------- convergence ---------- */
@@ -15484,15 +15165,7 @@ VIEWS["dsr-deepdive"] = () => {
   cg += `<text x="${cPL + ciw / 2}" y="${cH - 6}" text-anchor="middle" class="pd-axt">Niveau au départ, premier semestre</text>
     <text transform="translate(13,${cPT + cih / 2}) rotate(-90)" text-anchor="middle" class="pd-axt">Évolution, points</text>`;
   const conv = `<svg viewBox="0 0 ${cW} ${cH}" style="width:100%;height:auto;display:block">${cg}</svg>
-    <div class="dd-test-note" style="margin-top:12px">
-      Si les provinces en retard rattrapaient, la pente serait négative : partir bas irait de pair avec progresser
-      vite. Elle est de <strong>${d1(CV2.pente)}</strong> et légèrement positive, sans être significative
-      (r = ${vg(CV2.r)}, p = ${vg(CV2.p)}, n = ${CV2.n}). Les mieux placées progressent au moins autant que les
-      autres.
-      <br><br>La dispersion le confirme : l'écart-type entre provinces passe de ${d1(CV2.sd_debut)} à
-      ${d1(CV2.sd_fin)} points sur la période. <strong>L'écart entre provinces se creuse légèrement plutôt qu'elles ne
-      convergent.</strong> Sans ciblage explicite des retardataires, la dynamique spontanée creuse l'écart au lieu
-      de le refermer.</div>`;
+    `;
 
   /* ---------- contribution ---------- */
   const cmax = Math.max(...CT.prov.map(x => Math.abs(x.contrib)), 0.1);
@@ -15506,15 +15179,7 @@ VIEWS["dsr-deepdive"] = () => {
             background:${neg ? "#A02233" : "#2E6B3F"};border-radius:2px"></span></span>
         <span class="pd-par-v"><b style="color:${neg ? "#A02233" : "#2E6B3F"}">${x.contrib > 0 ? "+" : ""}${vg(x.contrib)}</b> pt · poids ${d1(x.poids)}%</span></div>`;
     }).join("")}</div>
-    <div class="dd-test-note" style="margin-top:12px">
-      L'évolution d'une province ne pèse sur le résultat national qu'à hauteur de sa cohorte. La contribution
-      affichée est l'évolution de la province multipliée par son poids démographique. La somme donne le mouvement
-      national réel : <strong>${CT.net >= 0 ? "+" : ""}${vg(CT.net)} point</strong> sur la période.
-      <br><br>${CT.prov[0].pr} pèse ${d1(CT.prov[0].poids)}% de la cohorte et retire à elle seule
-      ${vg(Math.abs(CT.prov[0].contrib))} point au résultat national. À l'inverse,
-      ${CT.prov[CT.prov.length - 1].pr} en apporte ${vg(CT.prov[CT.prov.length - 1].contrib)}.
-      <strong>Une province très peuplée qui recule annule le progrès de plusieurs petites provinces.</strong>
-      C'est ce que la moyenne nationale masque et ce qu'un plan doit regarder en premier.</div>`;
+    `;
 
   /* ---------- matrice de correlation ---------- */
   const colR = r => r == null ? "#E4E6E9" : r >= .8 ? "#1F3864" : r >= .6 ? "#4E6FA0" : r >= .4 ? "#AFC0DB"
@@ -15526,39 +15191,14 @@ VIEWS["dsr-deepdive"] = () => {
       <td style="width:auto;height:30px;background:${colR(r)};color:${txtR(r)};font-size:11.5px;font-weight:700;text-align:center"
         title="${MX.lib[i]} et ${MX.lib[j]} · r = ${r == null ? "ND" : vg(r)}">${i === j ? "—" : (r == null ? "ND" : vg(r))}</td>`).join("")}</tr>`).join("")}
     </tbody></table></div>
-    <div class="dd-test-note" style="margin-top:12px">
-      Les indicateurs de couverture se tiennent fortement entre eux : accouchement assisté et prévalence
-      contraceptive à ${vg(MX.m[1].r[4])}, accouchement assisté et partogramme à ${vg(MX.m[1].r[3])}. Une province
-      qui réussit sur l'un réussit sur les autres.
-      <br><br>Cela oriente la lecture : il n'existe pas six problèmes distincts mais un facteur commun, capacité
-      du système provincial à faire venir et à prendre en charge. <strong>Un plan indicateur par indicateur
-      dupliquerait l'effort sur une même action.</strong> La mortalité maternelle est négativement liée à tous les
-      autres, entre ${vg(Math.min(...MX.m[5].r.filter(x => x != null && x < 1)))} et
-      ${vg(Math.max(...MX.m[5].r.filter(x => x != null && x < 1)))}, ce qui reste une association entre provinces
-      et non une relation établie, comme le test temporel plus haut le montre.</div>`;
+    `;
 
   /* ---------- priorites ---------- */
   const actions = `
-    <div class="pd-act p1"><div class="pd-act-t">Traiter ${par.slice(0, 3).map(q => q.nom).join(", ")} en premier</div>
-      <div class="pd-act-c">Ces trois provinces portent ${d1(par.slice(0, 3).reduce((a, q) => a + q.part, 0))}% des
-      ${nb(M.total_deficit)} naissances sans accompagnement qualifié. ${par[0].nom} en tête, ce qui écarte
-      l'explication par l'éloignement : la capitale dispose des structures et n'atteint pas ses femmes.</div>
-      <div class="pd-act-m"><span>Priorité 1</span><span>DSR et délégations sanitaires</span><span>Revue mensuelle</span></div></div>
-    <div class="pd-act p1"><div class="pd-act-t">Retenir les femmes déjà entrées en CPN jusqu'à l'accouchement</div>
-      <div class="pd-act-c">Le premier contact prénatal touche ${d1(D.cascade[0].v)}% des femmes, l'accouchement
-      assisté ${d1(D.cascade[2].v)}%. Ces femmes sont identifiées, enregistrées et joignables. Agir sur la
-      rétention porte sur un vivier connu, non sur une population à recruter.</div>
-      <div class="pd-act-m"><span>Priorité 1</span><span>DSR</span><span>Suivi de cohorte</span></div></div>
-    <div class="pd-act p2"><div class="pd-act-t">Ne pas chercher la solution dans l'approvisionnement</div>
-      <div class="pd-act-c">Le stock d'oxytocine du mois précédent n'explique pas l'activité du mois suivant
-      (r = ${vg(I.r)}, p = ${vg(I.p)}). Le même test avait donné le même résultat en vaccination. Deux programmes,
-      deux chaînes distinctes, même conclusion : l'intrant n'est pas le facteur limitant.</div>
-      <div class="pd-act-m"><span>Priorité 2</span><span>DSR et DGPML</span><span>Trimestriel</span></div></div>
-    <div class="pd-act p2"><div class="pd-act-t">Assainir CPN 4 et CPoN avant toute cible chiffrée</div>
-      <div class="pd-act-c">CPN 4 ressort à ${d1(D.cascade[1].v)}% et CPoN 2 au-dessus de 400%. Ces deux
-      indicateurs ne sont pas pilotables en l'état. Fixer une cible sur une série fausse produit un pilotage
-      faux. ${D.anomalies.prov} anomalies provinciales sont déjà recensées dans l'export.</div>
-      <div class="pd-act-m"><span>Priorité 2</span><span>DSR et DPSIS</span><span>Avant le prochain COPIL</span></div></div>`;
+    
+    
+    
+    `;
 
   return { crumbs, html: et +
     `<div class="ph-sub">Croisement des variables programmatiques et logistiques sur ${M.periode},
@@ -15581,7 +15221,7 @@ VIEWS["dsr-deepdive"] = () => {
       ${card("Contribution des provinces à l'évolution nationale", "Contribution de chaque province à l'évolution nationale, pondérée par sa cohorte", contrib)}
       ${card("Corrélations entre indicateurs", "Corrélations entre moyennes provinciales", matrice)}
 
-      ${card("Priorités d'action", "Actions par ordre de priorité", actions)}
+      ${""}
     </div>` };
 };
 
@@ -15618,12 +15258,7 @@ VIEWS["dpsis-dsr-qual"] = () => {
        <td>${x.motif.charAt(0).toUpperCase() + x.motif.slice(1)}</td>
        <td>Aucune cible chiffrée ne peut être fixée sur cette série tant que la définition n'est pas rétablie.</td></tr>`).join("")}
     </tbody></table>
-    <div class="sc-note"><strong>Conséquence.</strong> Huit des seize indicateurs nationaux de la DSR
-    portent des valeurs incompatibles avec leur propre définition : une couverture effective en accouchement à
-    ${d1(Q.struct.find(x => x.i === "couv_acc") ? Q.struct.find(x => x.i === "couv_acc").moy : 0)}%, une CPoN à plus
-    de 240%, une CPN 4 à 2,6%. Le problème n'est ni la performance ni la saisie de terrain : ce sont les formules
-    d'agrégation et les dénominateurs de l'export qui sont à reprendre. Tant qu'ils ne le sont pas, la moitié du
-    tableau de bord DSR se lit mais ne se pilote pas.</div>`;
+    `;
 
   /* matrice de completude */
   const PER = Q.per, PROV = Q.prov;
@@ -15653,18 +15288,15 @@ VIEWS["dpsis-dsr-qual"] = () => {
       <div class="qc-d-c">${Q.par_type.saut || 0} ruptures de série d'un mois sur l'autre, ${Q.par_type.negatif || 0} valeurs
       négatives et ${Q.par_type.hors_borne || 0} valeurs hors des bornes cliniquement plausibles. S'y ajoutent les
       huit indicateurs dont la formule d'agrégation est à reprendre.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Reprendre d'abord les définitions des huit indicateurs non
-      pilotables, avant tout travail sur les valeurs. Corriger une saisie sur une formule fausse ne produit rien.</div></div>
+      </div>
     <div class="qc-d b"><div class="qc-d-h"><span class="qc-d-t">DPSIS et INSEED</span><span class="qc-d-n">${nb(Q.par_dir["DPSIS et INSEED"] || 0)}</span></div>
       <div class="qc-d-c">Taux au-dessus de 110%, dont ${Q.par_type.sup150 || 0} au-dessus de 150%. Même origine
       qu'en vaccination : des projections de population qui ne correspondent plus aux effectifs rapportés.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Un recalage unique des dénominateurs sert le PEV et la DSR
-      à la fois. Le chantier est commun aux deux programmes, il n'a pas à être mené deux fois.</div></div>
+      </div>
     <div class="qc-d c"><div class="qc-d-h"><span class="qc-d-t">Complétude</span><span class="qc-d-n">${d1(M.completude)}%</span></div>
       <div class="qc-d-c">La saisie de terrain tient. ${nb(M.vides)} cellules vides sur ${nb(M.cells)}, concentrées
       sur TD2 et sur les stocks. Tibesti porte le plus de manques avec ${Q.manque_prov["Tibesti"] || 0} cellules.</div>
-      <div class="qc-d-a"><b>Proposition du CID.</b> Ne pas mobiliser les provinces sur la complétude : elle
-      n'est pas le problème. L'effort porte sur les définitions, au niveau central.</div></div></div>`;
+      </div></div>`;
 
   const ordre = { negatif: 0, sup150: 1, hors_borne: 2, saut: 3, sup110: 4 };
   const lib = { sup150: "Au-dessus de 150%", sup110: "Au-dessus de 110%", saut: "Rupture de série",
@@ -15865,49 +15497,12 @@ VIEWS["dsr-apercu"] = () => {
 
   /* --- insights --- */
   const insights = `
-    <div class="ap-i alerte"><div class="ap-i-k">Décision attendue</div>
-      <div class="ap-i-h">La rupture se situe entre la grossesse et la naissance</div>
-      <div class="ap-i-c">${d1(D.cascade[0].v)}% des femmes entrent en consultation prénatale,
-      ${d1(D.cascade[2].v)}% accouchent accompagnées. ${d1(D.cascade[0].v - D.cascade[2].v)} points se perdent sur
-      des femmes déjà identifiées et enregistrées. ${rr.length ? `${rr[0].pr} en perd ${d1(Math.abs(rr[0].res))}
-      de plus que son niveau de CPN 1 ne le laissait attendre.` : ""}</div></div>
-    <div class="ap-i alerte"><div class="ap-i-k">Résultat inattendu</div>
-      <div class="ap-i-h">La capitale porte la plus grande part du déficit</div>
-      <div class="ap-i-c">${par[0].nom}, la mieux dotée en plateaux techniques, plafonne à ${d1(par[0].couv)}%
-      et concentre ${d1(par[0].part)}% des naissances non couvertes.
-      ${CT.prov.length ? `Pondérée par sa cohorte, elle retire ${vg(Math.abs(CT.prov[0].contrib))} point au
-      résultat national quand ${CT.prov[CT.prov.length - 1].pr} en apporte ${vg(CT.prov[CT.prov.length - 1].contrib)}.` : ""}</div></div>
-    <div class="ap-i attention"><div class="ap-i-k">Point de vigilance</div>
-      <div class="ap-i-h">L'écart entre provinces se creuse</div>
-      <div class="ap-i-c">La dispersion entre provinces passe de ${d1(CV2.sd_debut)} à ${d1(CV2.sd_fin)} points sur
-      la période, et ${d1(Object.values(V).filter(x => x.part > 50).length ? Math.max(...Object.values(V).filter(x => x.part > 50).map(x => x.part)) : 0)}%
-      de la variation sépare les provinces entre elles plutôt que les mois. L'écart est structurel : sans ciblage
-      explicite, il se creuse.</div></div>`;
+    
+    
+    `;
 
   /* --- plan d'action --- */
-  const plan = [
-    ["p1", "Plan de rattrapage sur " + n80 + " provinces, " + par.slice(0, 3).map(q => q.nom).join(", ") + " en tête",
-     "Trajectoire mensuelle par province. Le déficit est concentré, un plan national uniforme dilue l'effort.",
-     "DSR et délégations", "Naissances assistées récupérées", nb(par.slice(0, n80).reduce((a, q) => a + q.deficit, 0)), "Revue mensuelle"],
-    ["p1", "Retenir les femmes déjà entrées en consultation prénatale",
-     "Orientation vers la structure d'accouchement dès la dernière CPN, rappel actif des rendez-vous manqués.",
-     "DSR", "Écart entre CPN 1 et accouchement assisté", "Moins de 15 points", "Revue mensuelle"],
-    ["p1", "Reprendre la définition des " + (D.struct || []).length + " indicateurs non pilotables",
-     "Couverture effective en accouchement à 682%, CPoN à 240%, CPN 4 à 2,6%. Formules d'agrégation et dénominateurs.",
-     "DSR et DPSIS", "Indicateurs hors bornes", "Zéro", "Avant le prochain COPIL"],
-    ["p2", "Cibler explicitement les provinces en retard",
-     "La dynamique spontanée creuse l'écart. Une cible nationale unique laisse les retardataires décrocher.",
-     "UPS-Santé et DSR", "Écart-type entre provinces", "En baisse", "Trimestriel"],
-    ["p2", "Ne pas chercher la solution dans l'approvisionnement",
-     "Le stock d'oxytocine du mois précédent n'explique pas l'activité du mois suivant. Même résultat qu'en vaccination.",
-     "DSR et DGPML", "Ruptures d'oxytocine signalées", "Suivi de veille", "Trimestriel"],
-    ["p3", "Traiter la couverture comme un facteur unique",
-     "Accouchement assisté, partogramme, GATPA et contraception corrèlent entre 0,55 et 0,90. Un plan par indicateur duplique l'effort.",
-     "DSR", "Score composite provincial", "À construire", "Semestriel"],
-  ].map(r => `<tr>
-      <td><span class="ap-pr ${r[0]}">${r[0] === "p1" ? "Priorité 1" : r[0] === "p2" ? "Priorité 2" : "Priorité 3"}</span></td>
-      <td class="ac">${r[1]}<small>${r[2]}</small></td>
-      <td>${r[3]}</td><td>${r[4]}</td><td class="ap-me">${r[5]}</td><td>${r[6]}</td></tr>`).join("");
+  const plan = "";
 
   /* Situation, dans la grammaire du cockpit : le décompte des
      indicateurs par couleur ouvre la page, les constats la déplient. */
@@ -15926,20 +15521,7 @@ VIEWS["dsr-apercu"] = () => {
   if ((D.struct || []).length) ins.push({ n: "red", t: "Indicateurs non pilotables",
     d: `${(D.struct || []).length} indicateurs nationaux portent des valeurs incompatibles avec leur définition et ne peuvent pas servir de base à une cible.` });
   const insDSR = `
-    <div class="ck2-ins">
-      <div class="ck2-ins-tete">
-        <div class="ck2-ins-titre">Situation</div>
-        <div class="ck2-ins-badges">
-          ${nRouge ? `<span class="ck2-badge-rouge"><span class="ck2-dot"></span>${nRouge} au rouge</span>` : `<span class="ck2-badge-vert">Aucun au rouge</span>`}
-          ${nOrange ? `<span class="ck2-badge-orange">${nOrange} sous surveillance</span>` : ""}
-          ${nVert ? `<span class="ck2-badge-vert">${nVert} au vert</span>` : ""}
-          <span class="ck2-badge-orange">${regD.length - regA} en attente de source</span>
-        </div>
-      </div>
-      <div class="ck2-ins-liste">
-        ${ins.slice(0, 3).map(i => `<div class="ck2-ins-item n-${i.n}"><div class="ck2-ins-item-t">${i.t}</div><div class="ck2-ins-item-d">${i.d}</div></div>`).join("")}
-      </div>
-    </div>`;
+    `;
 
   /* Les tuiles renvoient vers la vue de détail de leur composante. */
   setTimeout(() => {
@@ -15957,26 +15539,18 @@ VIEWS["dsr-apercu"] = () => {
       <div class="ck2-grid">${tuiles.map(dsrTuile).join("")}</div>
     </div>
     <div class="content">
-      <div class="ap-band">
-        <div class="ap-band-t">Synthèse</div>
-        <div class="ap-band-h">Le système identifie les femmes et les perd avant la naissance : ${nb(M.total_deficit)} accouchements sans personnel qualifié, concentrés dans ${n80} provinces</div>
-        <div class="ap-band-s">Le recrutement prénatal fonctionne, la rétention non. La capitale porte la plus grande part du déficit. Ni le stock d'oxytocine ni la saison n'expliquent
-        l'activité, et l'écart entre provinces se creuse au lieu de se refermer. S'y ajoute une contrainte de
-        mesure : la moitié des indicateurs nationaux porte des valeurs incompatibles avec leur définition et ne
-        peut pas servir de base à une cible.</div>
-      </div>
+      
       ${cidTestCible("dsrn:acc_qualifie", M.cible_acc)}
-      <div class="ap-ins">${insights}</div>
+      
       ${(() => { try { const v = VIEWS["dsr-overview"](state);
           return v.html.replace(/^[\s\S]*?<div class="content">/, "").replace(/<\/div>\s*$/, "");
         } catch (e) { return ""; } })()}
-      ${card("Plan d'action", "Décisions proposées au Cabinet, avec porteur, mesure de suivi et fréquence de revue",
-        `<table class="ap-pl"><thead><tr><th>Rang</th><th>Action</th><th>Porteur</th><th>Mesure de suivi</th><th>Cible</th><th>Revue</th></tr></thead><tbody>${plan}</tbody></table>`)}
+      ${""}
       ${card("Indicateurs retenus par la direction", "Cadre de suivi SMNI et indicateurs adossés à la consultation prénatale",
         `<div class="cid-res-note">L'état d'alimentation des ${DSR_RETENUS.length} indicateurs retenus par la direction est tenu dans le registre
           transversal du CID, où il se lit à côté de celui des autres directions et programmes.</div>
          <button class="chc-tab" onclick="selectSub('cadre','cadre-suivi')">Ouvrir le registre des indicateurs</button>`,
-        "Le registre nomme, pour chaque indicateur en attente, le relevé qui lui manque et l'interlocuteur à saisir. Aucun indicateur n'y est reconstitué à partir d'un voisin, la variable manquante étant nommée à la place de la valeur.")}
+        "")}
     </div>` };
 };
 
@@ -16176,12 +15750,9 @@ VIEWS["vacc-super"] = function () {
     + '</div>'
     + card("Zones de responsabilité supervisées", "Zones de responsabilité supervisées, cumul " + cidMois(M.mois_min) + " à " + cidMois(M.mois_max),
         rimCarteSup(cumP) + rimLegendeSup(),
-        "Le taux se calcule sur le total des zones attendues et des visites effectivement portées au relevé, non par moyenne des mois : une province qui déclare peu de zones ne se trouve pas avantagée. "
-        + (hb.length ? hb.length + " district" + (hb.length > 1 ? "s déclarent plus de visites que de zones à visiter, ce qui met en cause le dénominateur de la carte sanitaire retenue localement et non la performance." : " déclare plus de visites que de zones à visiter, ce qui met en cause le dénominateur de la carte sanitaire retenue localement.") : ""))
+        `${(hb.length ? hb.length + " district" + (hb.length > 1 ? "s déclarent plus de visites que de zones à visiter, ce qui met en cause le dénominateur de la carte sanitaire retenue localement et non la performance." : " déclare plus de visites que de zones à visiter, ce qui met en cause le dénominateur de la carte sanitaire retenue localement.") : "")}`)
     + card("Régularité mensuelle de la supervision", "Taux mensuels, janvier à juillet 2026", serie,
-        "La supervision est passée de " + d1(sSup.val[0]) + " à " + d1(sSup.val[sSup.val.length - 1]) + " pour cent et le monitorage de "
-        + d1(sMon.val[0]) + " à " + d1(sMon.val[sMon.val.length - 1]) + " pour cent. Aucune des deux courbes n'a franchi la barre des soixante pour cent sur la période. "
-        + "La progression est réelle et son rythme ne rattrape pas la cible de quatre-vingts pour cent dans l'année en cours.")
+        "")
     + card("Supervision et résultats par district", "Districts, cumul janvier à juillet 2026", `
         <div class="ddx-stats">
           <div class="ddx-st"><div class="ddx-st-l">Corrélation avec la couverture Penta 3</div>
@@ -16195,21 +15766,16 @@ VIEWS["vacc-super"] = function () {
           <div class="ddx-st"><div class="ddx-st-l">Penta 3 médian, moitié la mieux supervisée</div>
             <div class="ddx-st-v">${d1(medHaut)}</div><div class="ddx-st-d">${h} districts</div></div>
         </div>`,
-        "La supervision va de pair avec le niveau de couverture et non avec la rétention entre doses : le premier coefficient est positif et modéré, le second est nul. "
-        + "L'écart de " + d1(Math.abs(medHaut - medBas)) + " points entre les deux moitiés du classement donne l'ordre de grandeur derrière ce coefficient. "
-        + "Une association ne prouve pas un effet, et le sens de la relation peut s'inverser : un district qui vaccine peu peut être aussi celui qu'on visite peu, pour les mêmes raisons d'accès. "
-        + "Ce que le relevé établit est plus modeste et suffit à décider : la supervision n'accompagne pas la rétention, et la perte entre la première et la troisième dose ne se traitera pas par la seule supervision.")
+        "")
     + card("Provinces", "Rangées de la moins supervisée à la mieux supervisée", tblP,
-        "La colonne des districts sans aucune visite compte les districts où le relevé ne porte aucune supervision sur sept mois. Elle ne se déduit pas du taux provincial : une province peut afficher un taux moyen acceptable et laisser deux districts entièrement hors du dispositif.")
+        "")
     + card("Apport du relevé de terrain", "Base des visites de supervision et synthèse trimestrielle 2023", `
-        <p>Le taux porté sur cette page est administratif : il compte des visites déclarées, sans dire ce qu'elles ont
-        trouvé ni ce qu'elles ont changé. Les relevés de terrain répondent aux deux questions, sur un autre périmètre
-        et sur d'autres années.</p>
+        
         <div class="mini-liens"><button class="lien-btn" onclick="selectSub('vacc','vacc-sup-effet')">Tableau de bord de la grille de supervision →</button></div>`,
-        "Les deux lectures ne se remplacent pas. Le taux administratif dit si le geste est posé et couvre les vingt-trois provinces en 2026 ; le relevé de terrain dit ce que le geste produit et couvre douze provinces de 2020 à 2024. Rapprocher les deux demande d'abord de fixer une définition commune, ce que la page de terrain examine.")
+        "")
     + card("Districts les moins couverts par le dispositif",
         (fProv ? cidProvNom(fProv) + " · " : "") + pires.length + " premiers du classement", tblD,
-        "Le rapprochement avec la couverture et l'abandon se lit district par district et non comme une règle. Un district sans supervision et à couverture élevée existe dans ce tableau : il signale soit un dénominateur trop bas, soit un dispositif qui tient sans visite, et la distinction se fait sur place.")
+        "")
     + '</div>' };
 };
 
@@ -16489,21 +16055,15 @@ VIEWS["vacc-sup-effet"] = function () {
         (RES.sens > 0 ? cmp.ecart > 0 : cmp.ecart < 0) ? "green" : "orange", true)
     + '</div>'
     + card(itemLib + " croisé avec " + RES.lib.toLowerCase(), RES.det + " · " + cadre, duo,
-        "Les deux groupes sont les visites où l'exigence est tenue et celles où elle ne l'est pas, sur le même périmètre de filtres. "
-        + "L'écart vaut " + d2(cmp.ecart) + RES.unite + " pour une statistique de Welch de " + (cmp.t == null ? "ND" : d2(cmp.t))
-        + ". Un écart ne prouve pas un effet : les centres qui tiennent une exigence en tiennent d'autres, et la comparaison ne les sépare pas.")
+        "")
     + card("Matrice des croisements", "Écart entre visites conformes et non conformes, sur les " + idx.length.toLocaleString("fr-FR") + " visites retenues", matrice,
-        "Chaque cellule porte l'écart de moyenne entre les visites où l'exigence est tenue et celles où elle ne l'est pas. "
-        + "Le vert marque un écart favorable, le rouge un écart défavorable, l'intensité l'ampleur relative au sein de la colonne. "
-        + "Le survol donne les deux moyennes, les effectifs et la statistique de Welch. Les lignes sont rangées de l'exigence la moins tenue à la mieux tenue.")
+        "")
     + card("Conformité et " + RES.lib.toLowerCase(), "Une visite par point · moyenne par tranche de dix points", supNuage(idx, sel.res),
-        "Le score ne prend que douze valeurs, une par nombre d'exigences tenues : les points sont décalés horizontalement pour rester lisibles, et leur abscisse exacte se lit sur la ligne des moyennes. "
-        + "Le nuage brut ne montre presque rien, ce qui est le résultat : la dispersion entre centres dépasse largement l'écart lié à la conformité, et la pente des moyennes par tranche reste faible.")
+        "")
     + card("Progression au fil des visites", "Le même centre, visite après visite", serieRang + tblRang,
-        "Les trois séries du graphique sont mises à l'échelle pour tenir sur un même axe : seule leur forme se compare, non leur niveau. Le tableau donne les valeurs réelles. "
-        + "La progression entre rangs mêle deux choses que ce jeu ne sépare pas, l'effet de la visite et le fait que les centres revus plusieurs fois ne sont pas tirés au hasard.")
+        "")
     + card("Provinces", "Rangées de la moins conforme à la plus conforme · filtres appliqués", tblProv,
-        "La colonne du milieu porte l'exigence retenue en filtre, ce qui permet de voir si une province basse au score global l'est sur cette exigence-là ou sur d'autres.")
+        "")
     + card("Calage du jeu simulé", "Données reprises du relevé réel et données simulées", tblC,
         M.note)
     + '</div>' };
@@ -16765,7 +16325,7 @@ VIEWS["dsr-explo"] = function () {
         '<div class="cid-anom-liste">' + anom.slice(0, 10).map(a => '<div>· <strong>' + (a.province || a.unite || "") + '</strong> · '
           + (a.periode || "") + ' : ' + (a.valeur != null ? a.valeur : "") + (a.detail ? ", " + a.detail : "") + '</div>').join("")
         + (anom.length > 10 ? '<div>… et ' + (anom.length - 10) + ' autres.</div>' : "") + '</div>',
-        "Mode strict : une valeur hors bornes est signalée à sa source et jamais corrigée. Elle reste affichée dans la carte et la matrice, où elle occupe la classe extrême.") : "")
+        "") : "")
     + '</div>' };
 };
 
@@ -17034,7 +16594,7 @@ VIEWS["dpsis-explo"] = function () {
     + '</div>'
     + card(SI_VUES[S.vue] + " · " + M.lib, sousTitre, corps, note)
     + card("Tous les systèmes au mois retenu", "Le système en filtre est surligné · " + cidMois(per), tblSys,
-        "Les périmètres ne se comparent pas terme à terme : le rapportage des centres de santé porte sur plus de deux mille structures, celui des hôpitaux nationaux sur quelques unités. Un écart de dix points ne pèse pas le même nombre de rapports selon la ligne, et la colonne des provinces sous la cible corrige en partie cette lecture.")
+        "")
     + '</div>' };
 };
 
@@ -17164,14 +16724,11 @@ VIEWS["rh-apercu"] = function () {
     + '</div>'
     + card("Densité de personnel", "Agents pour dix mille habitants · classes de quintile",
         rhCarte(dens, b, fmt, false, "agents pour 10 000 habitants") + rhLegende(b, fmt, false),
-        "La population provinciale est déduite de la cohorte des moins d'un an et de la part de "
-        + rhD2(M.part_0_11 * 100) + " pour cent mesurée sur 495 zones de responsabilité lors des supervisions. "
-        + "Elle sert de dénominateur et n'a pas valeur de recensement : un écart sur cette base déplace la densité de toutes les provinces dans le même sens, et non le classement entre elles. "
-        + "Les classes sont des quintiles de la distribution observée : une échelle absolue écraserait vingt-deux provinces derrière la capitale.")
+        "")
     + card("Composition de l'effectif", "Par statut, provinces et centres universitaires réunis", barres,
-        "Les deux couleurs séparent ce que l'État paie de ce qu'il ne paie pas. Un agent sous contrat de comité de gestion rend le même service qu'un fonctionnaire et n'offre pas la même garantie de continuité : c'est cette distinction que la gestion du capital humain doit porter, là où un décompte administratif se contenterait du total.")
+        "")
     + card("Provinces", "Rangées de la moins dotée à la mieux dotée", tbl,
-        "Les trois dénominateurs ne classent pas de la même façon. La population dit ce que la province doit couvrir, le parc de structures ce qu'elle doit faire tourner, la zone de responsabilité ce qu'elle doit atteindre. Une province bien placée sur l'un et mal sur l'autre pose une question d'implantation, non de volume.")
+        "")
     + '</div>' };
 };
 
@@ -17230,12 +16787,11 @@ VIEWS["rh-repart"] = function () {
     + '</div>'
     + card("Écart à la répartition proportionnelle", "Agents en plus ou en moins par rapport à " + libBase,
         rhCarte(vals, b, fmt, false, "agents d'écart") + rhLegende(b, fmt, false),
-        "Le calcul se fait à effectif national constant : ce que gagnerait une province, une autre le perdrait. Cette mesure sert à redéployer le personnel. "
-        + "Changer de base de comparaison change les provinces désignées, ce qui est le point : une province peu peuplée mais dotée de nombreuses structures n'a pas le même besoin selon qu'on raisonne en population à couvrir ou en portes à tenir ouvertes.")
+        "")
     + card("Province par province", "Rangées du déficit le plus fort au surplus le plus fort", tbl,
-        "L'écart relatif rapporte l'écart à l'attendu : il permet de comparer une petite province à une grande. Un déficit de cent agents ne pèse pas de la même façon sur une province qui en compte cent cinquante et sur une qui en compte six cents.")
+        "")
     + card("Les deux centres hospitaliers universitaires", "Tenus hors des ratios provinciaux", chuTbl,
-        "Ces deux établissements ont une vocation nationale et leur effectif ne se rapporte pas à une population provinciale. Les inclure dans la densité de N'Djamena la ferait passer pour une anomalie d'allocation alors qu'il s'agit d'une fonction de recours.")
+        "")
     + '</div>' };
 };
 
@@ -17285,9 +16841,9 @@ VIEWS["rh-statut"] = function () {
     + '</div>'
     + card("Dépendance aux contrats hors budget", "Part de l'effectif provincial · classes de quintile",
         rhCarte(hors, b, fmt, true, "hors budget de l'État") + rhLegende(b, fmt, true),
-        "La carte ne classe pas les provinces par performance mais par exposition. Une province où la moitié des agents dépend d'un financement de partenaire ou d'une recette locale perd la moitié de sa capacité si ce financement s'arrête, et cela ne se voit sur aucun indicateur de service tant que l'arrêt n'a pas eu lieu.")
+        "")
     + card("Composition détaillée", "Part de chaque statut dans l'effectif de la province", heat,
-        "Les cinq colonnes somment à cent pour chaque ligne. Le bleu marque ce que l'État paie, l'ocre ce qu'il ne paie pas, et l'intensité la part. Les comités de gestion et les partenaires ne se substituent pas aux mêmes endroits : les premiers pèsent dans les provinces méridionales, les seconds là où les projets sont implantés.")
+        "")
     + '</div>' };
 };
 
@@ -17337,12 +16893,9 @@ VIEWS["rh-form"] = function () {
     + kpi("Premier programme servi", G[0].prog, "", rhN(G[0].t) + " agents, soit " + rhD1(G[0].t / M.agents_en_formation * 100) + " %", "—", "flat", "orange", true)
     + '</div>'
     + card("Répartition par programme", "Spécialités rapprochées du programme qu'elles servent", barres,
-        "Le rapprochement est fait sur le libellé de la spécialité : il indique une orientation et ne vaut pas affectation. "
-        + "La couleur des barres porte la part de femmes. Les soins hospitaliers concentrent " + rhD1(G[0].t / M.agents_en_formation * 100)
-        + " pour cent de la promotion quand la nutrition en reçoit " + rhD1((G.filter(g => g.prog === "Nutrition")[0] || { t: 0 }).t / M.agents_en_formation * 100)
-        + " pour cent : la spécialisation suit la structure hospitalière plutôt que la charge de morbidité.")
+        "")
     + card("Spécialités" + (sel === "*" ? "" : " · " + sel), "Trente premières par effectif, filtre appliqué", tbl,
-        "La parité varie fortement d'une spécialité à l'autre. La santé de la reproduction et les sciences infirmières comptent une majorité ou une forte minorité de femmes, la chirurgie et l'épidémiologie presque aucune. Une politique de spécialisation qui ne suit pas cette répartition reconduit l'écart sans le voir.")
+        "")
     + '</div>' };
 };
 
@@ -17432,26 +16985,10 @@ VIEWS["rh-service"] = function () {
     + '</div>'
     + card("Matrice des croisements", densLib + " contre chaque indicateur de service · " + P.length + " provinces",
         '<div class="si-mx-wrap">' + mat + '</div>',
-        "La corrélation linéaire suit les valeurs extrêmes, la corrélation de rang ne les suit pas. La province la plus influente est celle dont le retrait déplace le plus le coefficient : elle est recalculée pour chaque ligne et n'est pas la même partout, "
-        + "ce qui interdit de la deviner. Le Tibesti et l'Ennedi Ouest pèsent quand la dotation est rapportée à la population, parce que leur population dérivée est faible ; N'Djamena pèse quand elle est rapportée aux structures ou aux zones, parce qu'elle en compte peu pour beaucoup d'agents. "
-        + "Le coefficient sans elle reste faible ou négatif dans les quinze cas : la relation ne tient donc pas à un point isolé, elle n'existe pas. "
-        + "L'écart de Welch compare les deux moitiés du classement de dotation : aucune valeur n'atteint deux, seuil en deçà duquel un écart de cette taille s'obtient couramment par le seul hasard de l'échantillonnage.")
+        "")
     + card(densLib + " et " + cur.serv_lib.toLowerCase(), "Une province par point · la capitale distinguée", nuage,
-        "Le nuage sert à voir d'où vient le coefficient. Le point doré est la province dont le retrait le déplace le plus, et le compteur correspondant donne le coefficient obtenu sans elle. "
-        + "Les densités les plus fortes appartiennent au Tibesti et à l'Ennedi Ouest, dont la population dérivée est la plus faible du pays : un écart sur cette base y pèse davantage qu'ailleurs.")
-    + card("Portée du résultat", "Conclusions permises et limites", `
-        <p>Il n'établit pas que le personnel est sans effet. Trois lectures restent ouvertes et les données présentes ne
-        permettent pas de choisir entre elles.</p>
-        <p>La première est que la répartition suit déjà le besoin : les provinces les mieux dotées seraient celles où la
-        charge est la plus lourde, et leur performance apparente s'en trouverait tirée vers le bas. C'est l'explication
-        la plus économique et elle est invérifiable sans une mesure de charge indépendante de l'effectif.</p>
-        <p>La deuxième est que les indicateurs de service ne discriminent pas. La couverture Penta 3 dépasse cent pour
-        cent dans la majorité des provinces, ce qui met en cause son dénominateur bien avant sa relation au personnel.</p>
-        <p>La troisième est que l'effectif recensé ne dit rien de la présence effective au poste ni de la qualification.
-        Un décompte administratif compte des inscrits, qu'ils soient ou non en fonction.</p>
-        <p>Aucune décision de redéploiement ne se fonde sur ces coefficients. Ce qu'ils établissent est plus étroit et
-        suffit à orienter le travail : la dotation ne s'optimise pas sur ces indicateurs tant qu'une mesure de charge et
-        une mesure de présence n'auront pas été construites.</p>`)
+        "")
+    + ""
     + '</div>' };
 };
 
@@ -17568,22 +17105,15 @@ VIEWS["rh-metier"] = function () {
         FR[0].rho > 0 ? "green" : "orange", true)
     + '</div>'
     + card("Dotation et indicateurs, par famille de dénominateur", "Coefficient de rang moyen entre dotation et indicateur, par famille de dénominateur", fam,
-        "Les trois familles portent sur les mêmes provinces et sur la même dotation : seule change la façon dont l'indicateur est rapporté. "
-        + "Les actes mesurés sur les cas pris en charge donnent un coefficient moyen positif, les couvertures rapportées à une population un coefficient négatif, les taux de transmission rapportés aux structures attendues le plus négatif des trois. "
-        + "La lecture qui s'impose est que le signe négatif observé sur les couvertures tient au dénominateur de population, dont le contrôle des supervisions a déjà montré qu'il est le point faible, et non à une propriété du personnel. "
-        + "Aucun des coefficients n'est fort. Leur ordre est stable et suit le dénominateur.")
+        "")
     + card(S.lib + " · province par province", "Indicateurs qui n'existent que si un agent qualifié a posé l'acte", mat,
         (S.indicateurs.length
-          ? "Les colonnes sont classées en quartiles de leur propre distribution : elles se lisent les unes par rapport aux autres, pas contre une cible. "
-            + "La première colonne donne la dotation retenue en filtre, ce qui permet de voir si les provinces les mieux dotées se retrouvent en haut des colonnes d'actes."
-          : "Ce service ne dispose d'aucun indicateur de pratique descendant à la province. Son personnel ne peut donc être apprécié ni directement, faute d'affectation dans la base, ni indirectement, faute d'acte mesuré."))
+          ? ""
+          : ""))
     + card("Tous les indicateurs", densLib + " · rangés du coefficient de rang le plus favorable au moins favorable", tblI,
-        "La ligne surlignée appartient au service retenu en filtre. Sur les " + nActe + " indicateurs mesurés sur les cas pris en charge, "
-        + acteHaut + " figurent dans le tiers supérieur du classement, qui en compte " + tiers + " : la règle vaut pour la famille prise dans son ensemble et souffre des exceptions ligne à ligne, "
-        + "ce qui est attendu sur vingt-trois provinces et interdit de raisonner sur un indicateur isolé.")
+        "")
     + card("Indicateurs disponibles par service", "Filière de spécialisation et indicateurs disponibles", specTbl,
-        "Un service sans filière isolable et sans indicateur de pratique est un service dont le personnel n'est pas observable : ni son volume, ni sa qualification, ni son activité. "
-        + "La demande à porter à la direction des ressources humaines est en deux points et n'appelle pas d'enquête : la catégorie professionnelle et le service d'affectation, deux champs que le fichier du personnel contient déjà et que l'extrait transmis ne comporte pas.")
+        "")
     + '</div>' };
 };
 
@@ -17864,7 +17394,7 @@ VIEWS["fonc-vue"] = () => {
             <td>Une condition nécessaire n'est pas mesurée, ou porte une valeur hors bornes</td>
             <td>Ni échec ni satisfecit : ouvrir ou reprendre la mesure de cette condition</td></tr>
         </tbody></table>`,
-        "Une couverture au-dessus de cent pour cent est traitée comme hors bornes et ne vaut pas remplissage : valider une condition sur une valeur invraisemblable ferait passer un défaut de dénominateur pour une performance. Une condition nécessaire non mesurée n'est pas davantage comptée pour zéro ni ignorée : elle suspend le verdict. C'est la seule lecture qui ne fasse pas passer un défaut de mesure pour une performance, ni une absence d'information pour une défaillance. Ce tableau vaut pour les trois autres lectures de la section, qui appliquent la même règle à une province ou à un mois plutôt qu'au pays et à la période courante.")}
+        "")}
     </div>` };
 };
 
@@ -17934,10 +17464,7 @@ VIEWS["fonc-dd"] = () => {
           <td>${FONC_PILIERS[x.k].det}</td><td class="num">${x.n}</td>
           <td class="num"><span class="pill ${x.mes / x.n >= 0.7 ? "green" : x.mes / x.n >= 0.4 ? "orange" : "red"}">${x.mes} / ${x.n}</span></td>
           <td class="num">${x.necNd || "—"}</td></tr>`).join("")}</tbody></table>`,
-        `Le pilier ${FONC_PILIERS[pilPire.k].lib.toLowerCase()} est le moins couvert, avec ${pilPire.mes} condition${pilPire.mes > 1 ? "s" : ""} exploitable${pilPire.mes > 1 ? "s" : ""}
-         sur ${pilPire.n}. Le système d'information mesure ce que les programmes produisent et non ce qui leur permet de produire :
-         la prestation est suivie, les conditions qui la rendent possible ne le sont pas. C'est ce déséquilibre qui fait
-         qu'une couverture peut être publiée sans qu'on sache si la chaîne du froid tenait.`)}
+        "")}
 
       ${card("Transmissions de données prioritaires", "Conditions en attente, rangées par source à saisir", `
         <table class="dt"><thead><tr><th>Source</th><th style="text-align:right">Conditions</th>
@@ -17950,10 +17477,7 @@ VIEWS["fonc-dd"] = () => {
             <td>${[...new Set(l.map(t => t.prog))].join(", ")}</td>
             <td>${db.length ? `<span class="pill green">lève le blocage de ${db.join(", ")}</span>` : "réduit l'incertitude"}</td></tr>`;
         }).join("")}</tbody></table>`,
-        `Une source lève le blocage d'un programme lorsqu'elle porte toutes ses conditions nécessaires encore
-         inexploitables. Les autres réduisent l'incertitude sans permettre de conclure : les demander isolément
-         ne changera pas le verdict. L'ordre du tableau est celui de l'effet sur la capacité à conclure, non celui
-         du volume de données.`)}
+        "")}
 
       ${card("Portée de la mesure actuelle", "Verdict par programme et sa portée", `
         <div class="ddx-stats">
@@ -17999,11 +17523,8 @@ VIEWS["fonc-dd"] = () => {
             <td class="num"><span class="pill ${l.cv.n === l.cv.tot ? "green" : l.cv.n >= l.cv.tot * 0.8 ? "orange" : "red"}">${l.cv.n} / ${l.cv.tot}</span></td>
             <td>${l.cv.manque.length ? (l.cv.manque.length > 4 ? l.cv.manque.slice(0, 4).join(", ") + " et " + (l.cv.manque.length - 4) + " autres" : l.cv.manque.join(", ")) : "aucune"}</td>
           </tr>`).join("")}</tbody></table>`,
-          `${mesurables.length} des ${totC} conditions du référentiel disposent d'une mesure descendant jusqu'à la province,
-           et ${pleines} d'entre elles couvrent les vingt-trois. Les autres portent une valeur nationale dont on ignore la
-           composition territoriale : elles suffisent à situer le pays et non à désigner où agir. La carte de la
-           fonctionnalité s'appuie sur cette table, ce qui explique qu'une province puisse rester non établie alors que
-           le verdict national existe.`);
+          `${(mesurables.length)} des ${(totC)} conditions du référentiel disposent d'une mesure descendant jusqu'à la province,
+           et ${(pleines)} d'entre elles couvrent les vingt-trois.`);
       })()}
     </div>` };
 };
@@ -18404,9 +17925,9 @@ VIEWS["fonc-carte"] = function () {
     + card("Carte de la fonctionnalité", ids.length + " provinces · " + cidMois(per) + " · " + nomP,
         foncCarteSVG(par, S.mode) + foncLegende(S.mode), notes[S.mode])
     + card("Province par province", "Rangées de la moins instruite à la mieux instruite", tblProv,
-        "L'ordre du tableau est celui de la demande à porter. Une province où le verdict est suspendu appelle une transmission, une province où une condition nécessaire est mesurée et non remplie appelle une décision. Les deux se ressemblent sur la carte et ne se traitent pas de la même façon.")
+        "")
     + card("Croisement province et programme", "Même règle, lue dans les deux sens · " + cidMois(per), matrice + foncLegendeVerdict(),
-        "Une colonne uniformément grise désigne un programme qu'aucune province ne permet d'instruire : le manque est alors national et tient à la source, non au terrain. Une ligne grise désigne une province absente des remontées, ce qui relève de la chaîne de transmission.")
+        "")
     + '</div>' };
 };
 
@@ -18498,16 +18019,16 @@ VIEWS["fonc-suivi"] = function () {
     + '</div>'
     + card("Frise des verdicts", "Un mois par case, du plus ancien au plus récent",
         F.map(function (f) { return f.html; }).join("") + foncLegendeVerdict(),
-        "Une frise d'une seule couleur ne signifie pas que le programme est stable : le plus souvent, la condition qui bloque le verdict n'a jamais été mesurée sur la fenêtre. Le survol donne, pour chaque mois, le nombre de conditions exploitables.")
+        "")
     + card("Conditions exploitables", "Nombre de conditions, mois par mois",
         foncSerieSVG([
           { lib: "Conditions exploitables", coul: "#1F3864", v: sExp },
           { lib: "Conditions remplies", coul: "#2E7D32", v: sRem },
           { lib: "Conditions nécessaires exploitables", coul: "#B4913C", v: sNec }
         ], mois, totC),
-        "Les conditions remplies se comptent parmi les conditions exploitables : l'écart entre les deux courbes est le défaut constaté, l'écart entre la courbe haute et le référentiel est le défaut de mesure. Le relevé d'infrastructures est annuel, sa contribution ne varie pas d'un mois à l'autre sur la fenêtre.")
+        "")
     + card("Stabilité du verdict", "Par programme, sur " + prof + " mois", tbl,
-        "Un verdict qui se déplace sans que le nombre de conditions exploitables change traduit un mouvement du programme. Un verdict qui se déplace en même temps que la mesure traduit d'abord un mouvement de la transmission, et la lecture qui en est faite doit le dire.")
+        "")
     + '</div>' };
 };
 
@@ -18554,10 +18075,10 @@ VIEWS["cadre-suivi"] = () => {
       ${card(dir ? "Cadre de la direction " + dir : "Registre des indicateurs retenus",
         dir ? "État de l'alimentation, composante par composante" : "Toutes directions et programmes du CID",
         dsrTableauSources(dir, !!dir),
-        "Le mode de calcul se lit en fraction : le numérateur au-dessus du trait, le dénominateur en dessous. Il fixe la définition opposable de l'indicateur et permet de constater qu'une valeur hors bornes tient au dénominateur plutôt qu'à la mesure. Un indicateur alimenté est produit à partir d'un relevé effectivement déposé. Un indicateur en attente nomme la variable qui lui manque et reste en ND jusqu'à sa transmission : aucune valeur n'est reconstituée à partir d'un indicateur voisin.")}
+        "")}
       ${enAttente.length ? card("Données restant à obtenir", "Plan de charge par direction, " + enAttente.length + " indicateur" + (enAttente.length > 1 ? "s" : "") + " en attente",
         `<div class="cad-charge">${charge}</div>`,
-        "Chaque ligne correspond à une demande à porter auprès de la direction concernée ou de la DPSIS lorsque la variable doit être ouverte dans le DHIS2. La liste se vide d'elle-même à mesure que les relevés arrivent.") : ""}
+        "") : ""}
     </div>` };
 };
 
@@ -19433,11 +18954,7 @@ function cholDeshydratation() {
       <span><i style="background:${COL.severe}"></i>Sévère</span></div>
     <div class="cd-t">Par semaine épidémiologique</div>${hebdo}
     <div class="cd-t" style="margin-top:14px">Par province et ensemble national</div>${parProv}
-    <div class="dd-test-note" style="margin-top:12px">
-      La part des formes sévères à l'admission mesure le délai de recours aux soins et ne renseigne pas sur la gravité de la souche.
-      Elle culmine en ${sevMax.sem.slice(5)} à ${d1(100 * sevMax.severe / (sevMax.legere + sevMax.moderee + sevMax.severe))}%.
-      ${ecart != null ? `L'écart entre les deux provinces atteint ${d1(ecart)} points, ce qui oriente vers une
-      différence d'accès aux sites de prise en charge plutôt que vers une différence de terrain.` : ""}</div>`;
+    `;
 }
 /* Age des cas rapporte a la structure de population du pays. Un rapport
    superieur a 1 signale une tranche sur-representee parmi les cas. */
@@ -19463,16 +18980,7 @@ function cholPyramideNationale() {
     return { t: o.tranche, rap: r && r.pct ? o.pct / r.pct : 0 }; }).sort((a, b) => b.rap - a.rap);
   return `<div class="cd-hd"><span>Tranche</span><span>Cas</span><span>Population</span><span></span><span>Rapport</span></div>
     ${lignes}
-    <div class="dd-test-note" style="margin-top:12px">
-      La colonne Population donne la part de chaque tranche dans la population du pays, celle des Cas la part
-      observée parmi les ${CHOL_P ? CHOL_P.global.cas : ""} cas notifiés. Le rapport des deux corrige l'effet de
-      taille : une tranche nombreuse fournit mécaniquement beaucoup de cas sans être plus exposée.
-      <br><br>${sur[0].t} ressort à × ${d2(sur[0].rap)} et ${sur[1].t} à × ${d2(sur[1].rap)}, soit une
-      sur-représentation nette. La riposte, chloration des points d'eau et sensibilisation, gagne à cibler les
-      lieux de vie de ces tranches, écoles coraniques, points d'eau de quartier et marchés, plutôt qu'une
-      couverture indifférenciée.
-      <br><br><strong>Réserve de lecture.</strong> ${CHOL_C.source_structure}. Le rapport bouge avec la structure
-      retenue au dénominateur : les valeurs sont à revoir dès que le fichier officiel est disponible.</div>`;
+    `;
 }
 
 </script>
