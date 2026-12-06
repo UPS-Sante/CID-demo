@@ -21,16 +21,16 @@
     --gold-l: #DCC084;
     --gold-tint: #F5ECD7;
     /* Backgrounds */
-    --bg: #F1EFEA;
+    --bg: #F5F6F8;
     --surface: #FFFFFF;
-    --surface-2: #F8F6F1;
-    --border: #E4E0D5;
-    --border-2: #CEC8BA;
+    --surface-2: #F8F9FB;
+    --border: #E3E6EB;
+    --border-2: #CDD2DA;
     /* Text */
-    --ink: #1B1A16;
-    --body: #44403A;
-    --muted: #75706B;
-    --muted-2: #A09A93;
+    --ink: #141A24;
+    --body: #3B4350;
+    --muted: #647082;
+    --muted-2: #8C96A5;
     /* RAG (4 colors · saturated) */
     --rag-green: #2E6B3F;
     --rag-green-l: #D8EBDD;
@@ -40,8 +40,8 @@
     --rag-orange-l: #FBEEE3;
     --rag-red: #A02233;
     --rag-red-l: #F3D8DA;
-    --rag-na: #655F52;
-    --rag-na-l: #E9E6DE;
+    --rag-na: #5C6470;
+    --rag-na-l: #E8EAEE;
     /* Direction colors */
     --dir-vacc: #33518C;
     --dir-dsr: #8C4A5E;
@@ -63,9 +63,9 @@
     --sb-w: 268px;
     --radius: 8px;
     --radius-sm: 6px;
-    --shadow-sm: 0 1px 2px rgba(27,26,22,0.07);
-    --shadow: 0 2px 5px rgba(27,26,22,0.07), 0 1px 2px rgba(27,26,22,0.05);
-    --shadow-md: 0 6px 16px rgba(27,26,22,0.09), 0 2px 5px rgba(27,26,22,0.05);
+    --shadow-sm: 0 1px 2px rgba(20,26,36,0.07);
+    --shadow: 0 2px 5px rgba(20,26,36,0.07), 0 1px 2px rgba(20,26,36,0.05);
+    --shadow-md: 0 6px 16px rgba(20,26,36,0.09), 0 2px 5px rgba(20,26,36,0.05);
     --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--royal-l);
   }
 
@@ -92,7 +92,7 @@
     color:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;gap:8px;
     font-family:var(--font);font-size:11.5px;letter-spacing:.2px;font-weight:500;
     border-bottom:1px solid rgba(255,255,255,.18)}
-  #demo-bandeau b{font-weight:700;letter-spacing:.3px}
+  #demo-bandeau b{font-weight:700;}
   #demo-bandeau .db-sep{opacity:.45}
   body{padding-top:22px}
   .header{top:22px !important}
@@ -102,14 +102,14 @@
   /* ===== Analyse approfondie PEV ===== */
   .pd-grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
   .pd-scatter{position:relative}
-  .pd-zone-lbl{font-size:9.5px;fill:var(--muted-2);letter-spacing:.7px;text-transform:uppercase;font-weight:600}
+  .pd-zone-lbl{font-size:9.5px;fill:var(--muted-2);font-weight:600}
   .pd-ax{font-size:10px;fill:var(--muted)}
-  .pd-axt{font-size:10.5px;fill:var(--body);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .pd-axt{font-size:10.5px;fill:var(--body);font-weight:600;}
   .pd-pt-lbl{font-size:9.5px;fill:var(--ink);font-weight:600}
   .pd-par{display:grid;grid-template-columns:118px 1fr 78px;align-items:center;gap:10px;padding:5px 0}
-  .pd-par+.pd-par{border-top:1px solid #F2EFE9}
+  .pd-par+.pd-par{border-top:1px solid #EDEFF2}
   .pd-par-n{font-size:12.5px;font-weight:600;color:var(--ink)}
-  .pd-par-t{height:11px;background:#EFECE5;border-radius:3px;position:relative;overflow:hidden}
+  .pd-par-t{height:11px;background:#EAECEF;border-radius:3px;position:relative;overflow:hidden}
   .pd-par-f{display:block;height:100%;border-radius:3px}
   .pd-par-v{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--body)}
   .pd-par-v b{color:var(--ink)}
@@ -124,7 +124,7 @@
   .pd-c-b.b2{top:19px;background:var(--royal)}
   .pd-c-perte{position:absolute;right:0;top:6px;font-size:11.5px;font-weight:700;color:var(--rag-red)}
   .pd-hm{border-collapse:collapse;width:100%;font-size:11.5px}
-  .pd-hm th{padding:5px 4px;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
+  .pd-hm th{padding:5px 4px;font-size:11px;color:var(--muted);
     font-weight:600;text-align:center;border-bottom:1px solid var(--border-2)}
   .pd-hm th:first-child{text-align:left}
   .pd-hm td{padding:0;text-align:center;border:1px solid #fff}
@@ -134,7 +134,7 @@
   .pd-act+.pd-act{margin-top:9px}
   .pd-act-t{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
   .pd-act-c{font-size:12.5px;color:var(--body);line-height:1.5}
-  .pd-act-m{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+  .pd-act-m{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px;}
   .pd-act-m span{background:var(--royal-tint);color:var(--royal);padding:2px 7px;border-radius:3px;font-weight:600}
   .pd-act.p1 .pd-act-t{color:var(--ink)} .pd-act.p1 .pd-act-m span{background:var(--rag-red-l);color:var(--rag-red)}
   .pd-act.p2 .pd-act-t{color:var(--ink)} .pd-act.p2 .pd-act-m span{background:var(--gold-tint);color:var(--gold-d)}
@@ -144,9 +144,9 @@
   @media(max-width:1000px){.pd-grid2{grid-template-columns:1fr}}
 
   /* ===== Aperçu du programme PEV, format ministre ===== */
-  .ap-band{background:linear-gradient(120deg,var(--royal) 0%,var(--royal-d) 100%);color:#fff;
+  .ap-band{background:var(--royal);color:#fff;
     border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;box-shadow:var(--shadow-md)}
-  .ap-band-t{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-l);font-weight:700}
+  .ap-band-t{font-size:11px;color:var(--gold-l);font-weight:700}
   .ap-band-h{font-family:var(--font-h);font-size:21px;font-weight:600;margin:7px 0 4px;line-height:1.25}
   .ap-band-s{font-size:13px;color:rgba(255,255,255,.8);max-width:92ch;line-height:1.55}
 
@@ -156,18 +156,18 @@
   .ap-i{background:var(--surface);border:1px solid var(--border);
     border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
   
-  .ap-i-k{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .ap-i-k{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
   .ap-i.alerte .ap-i-k{color:var(--rag-red)} .ap-i.attention .ap-i-k{color:var(--gold-d)}
   .ap-i-h{font-family:var(--font-h);font-size:15px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:6px}
   .ap-i-c{font-size:12.5px;color:var(--body);line-height:1.55}
   .ap-pl{width:100%;border-collapse:collapse;font-size:12.5px}
-  .ap-pl th{text-align:left;font-size:9.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);
+  .ap-pl th{text-align:left;font-size:11px;color:var(--muted);
     font-weight:700;padding:0 10px 9px;border-bottom:1px solid var(--border-2)}
-  .ap-pl td{padding:10px;border-bottom:1px solid #F2EFE9;vertical-align:top}
+  .ap-pl td{padding:10px;border-bottom:1px solid #EDEFF2;vertical-align:top}
   .ap-pl tr:last-child td{border-bottom:none}
   .ap-pl .ac{font-weight:600;color:var(--ink)}
   .ap-pl .ac small{display:block;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.45}
-  .ap-pr{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.7px;padding:2px 7px;border-radius:3px;white-space:nowrap}
+  .ap-pr{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap}
   .ap-pr.p1{background:var(--rag-red-l);color:var(--rag-red)}
   .ap-pr.p2{background:var(--gold-tint);color:var(--gold-d)}
   .ap-pr.p3{background:var(--royal-tint);color:var(--royal)}
@@ -193,10 +193,10 @@
   .sc-pre.on{background:var(--royal);color:#fff;border-color:var(--royal)}
 
   .sc-tbl{width:100%;border-collapse:collapse;font-size:12px}
-  .sc-tbl th{text-align:right;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);
+  .sc-tbl th{text-align:right;font-size:11px;color:var(--muted);
     font-weight:700;padding:0 8px 8px;border-bottom:1px solid var(--border-2)}
   .sc-tbl th:first-child{text-align:left}
-  .sc-tbl td{padding:7px 8px;border-bottom:1px solid #F2EFE9;text-align:right;font-variant-numeric:tabular-nums}
+  .sc-tbl td{padding:7px 8px;border-bottom:1px solid #EDEFF2;text-align:right;font-variant-numeric:tabular-nums}
   .sc-tbl td:first-child{text-align:left;font-weight:600;color:var(--ink)}
   .sc-tbl tr:last-child td{border-bottom:none}
   .sc-tbl .gain{color:var(--rag-green);font-weight:700}
@@ -232,9 +232,9 @@
   .qc-d-a{margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--body)}
   .qc-d-a b{color:var(--ink)}
   .qc-tbl{width:100%;border-collapse:collapse;font-size:12px}
-  .qc-tbl th{text-align:left;font-size:9.5px;letter-spacing:.85px;text-transform:uppercase;color:var(--muted);
+  .qc-tbl th{text-align:left;font-size:11px;color:var(--muted);
     font-weight:700;padding:0 9px 8px;border-bottom:1px solid var(--border-2)}
-  .qc-tbl td{padding:8px 9px;border-bottom:1px solid #F2EFE9;vertical-align:top}
+  .qc-tbl td{padding:8px 9px;border-bottom:1px solid #EDEFF2;vertical-align:top}
   .qc-tbl tr:last-child td{border-bottom:none}
   .qc-tag{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap}
   .qc-tag.sup150{background:var(--rag-red-l);color:var(--rag-red)}
@@ -249,13 +249,13 @@
   @media(max-width:1200px){.kpi-grid.g6{grid-template-columns:repeat(3,1fr)}
     .kpi-grid.g3{grid-template-columns:1fr}}
   .cid-map-lbl text{font-family:var(--font);font-size:9.5px;font-weight:600;fill:#fff;
-    paint-order:stroke;stroke:rgba(27,26,22,.55);stroke-width:2.6px;stroke-linejoin:round}
+    paint-order:stroke;stroke:rgba(20,26,36,.55);stroke-width:2.6px;stroke-linejoin:round}
   .cid-map-lbl text.v{font-size:12.5px;font-weight:800}
   .ec-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-  .ec-tbl th{text-align:right;font-size:9.5px;letter-spacing:.85px;text-transform:uppercase;color:var(--muted);
+  .ec-tbl th{text-align:right;font-size:11px;color:var(--muted);
     font-weight:700;padding:0 9px 8px;border-bottom:1px solid var(--border-2)}
   .ec-tbl th:first-child{text-align:left}
-  .ec-tbl td{padding:8px 9px;border-bottom:1px solid #F2EFE9;text-align:right;font-variant-numeric:tabular-nums}
+  .ec-tbl td{padding:8px 9px;border-bottom:1px solid #EDEFF2;text-align:right;font-variant-numeric:tabular-nums}
   .ec-tbl td:first-child{text-align:left;font-weight:600;color:var(--ink)}
   .ec-tbl tr:last-child td{border-bottom:none}
   .ec-sig{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:5px}
@@ -266,11 +266,10 @@
   .ec-verdict b{font-family:var(--font-h);font-size:16px;color:var(--ink);white-space:nowrap}
   .ec-cmd{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding-bottom:14px;margin-bottom:14px;
     border-bottom:1px dashed var(--border)}
-  .ec-cmd label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:.7px;
-    text-transform:uppercase;color:var(--muted);font-weight:700;flex:1;min-width:150px}
+  .ec-cmd label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);font-weight:700;flex:1;min-width:150px}
   .ec-cmd .sc-sel{margin-bottom:0}
   .ec-covwrap{margin-bottom:14px}
-  .ec-covlbl{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:7px}
+  .ec-covlbl{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:7px}
   .ec-covlist{display:flex;gap:5px;flex-wrap:wrap;max-height:104px;overflow-y:auto;padding:2px}
   .ec-cov{font-size:11px;padding:4px 9px;border-radius:4px;border:1px solid var(--border-2);
     background:var(--surface);color:var(--body);cursor:pointer}
@@ -278,7 +277,7 @@
   .ec-cov.on{background:var(--royal);color:#fff;border-color:var(--royal)}
   .inf-q{display:grid;grid-template-columns:1fr;gap:0}
   .inf-h{font-family:var(--font-h);font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:2px}
-  .inf-sq{font-size:11px;letter-spacing:.75px;text-transform:uppercase;color:var(--gold-d);font-weight:700;margin-bottom:5px}
+  .inf-sq{font-size:11px;color:var(--gold-d);font-weight:700;margin-bottom:5px}
   .inf-r{display:flex;gap:14px;align-items:baseline;padding:11px 14px;background:var(--surface-2);
     border:1px solid var(--border);border-radius:6px;margin:9px 0}
   .inf-r b{font-family:var(--font-h);font-size:22px;color:var(--ink);white-space:nowrap;letter-spacing:-.5px}
@@ -289,7 +288,7 @@
   @media(max-width:1100px){.inf-grid{grid-template-columns:1fr}}
   .tst{display:flex;gap:11px;align-items:baseline;padding:9px 13px;background:var(--surface-2);
     border:1px solid var(--border);border-radius:6px;margin-top:11px;font-size:12px;line-height:1.55;color:var(--body)}
-  .tst-b{font-size:9.5px;font-weight:700;letter-spacing:.75px;text-transform:uppercase;white-space:nowrap;
+  .tst-b{font-size:11px;font-weight:700;white-space:nowrap;
     padding:2px 7px;border-radius:3px;flex-shrink:0}
   .tst-b.oui{background:var(--rag-green-l);color:var(--rag-green)}
   .tst-b.non{background:var(--na-l);color:var(--na)}
@@ -297,7 +296,7 @@
   .tst strong{color:var(--ink)}
   .tst a{color:var(--royal);text-decoration:underline;cursor:pointer}
   .chol-map-lbl text{font-family:var(--font);font-size:8.5px;font-weight:600;fill:#fff;
-    paint-order:stroke;stroke:rgba(27,26,22,.62);stroke-width:2.4px;stroke-linejoin:round}
+    paint-order:stroke;stroke:rgba(20,26,36,.62);stroke-width:2.4px;stroke-linejoin:round}
   .chol-map-lbl text.v{font-size:11.5px;font-weight:800}
   @keyframes cholAlerteBornee{0%,100%{opacity:1}50%{opacity:.42}}
   /* Alerte rouge : quatre battements de 0,85 s, soit 3,4 s, au-dessus du
@@ -310,21 +309,19 @@
   .chol-st-legende{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
     padding-top:8px;margin-top:4px;border-top:1px solid var(--border)}
   @media (prefers-reduced-motion: reduce){.chol-flash{animation:none}}
-  .cd-bar{display:flex;height:15px;border-radius:3px;overflow:hidden;background:#F4F2EC}
+  .cd-bar{display:flex;height:15px;border-radius:3px;overflow:hidden;background:#F0F2F5}
   .cd-bar span{display:block;height:100%}
   .cd-lgd{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:10px}
   .cd-nat{margin-top:6px;padding-top:7px;border-top:1px solid var(--border-2)}
   .cd-nat .pd-par-n{font-weight:700;color:var(--ink)}
   .cd-lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-  .cd-t{font-size:9.5px;letter-spacing:.85px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:7px}
-  .cd-hd{display:grid;grid-template-columns:120px 62px 62px 1fr 92px;gap:10px;font-size:9px;letter-spacing:.7px;
-    text-transform:uppercase;color:var(--muted);font-weight:700;padding-bottom:6px;margin-bottom:4px;
+  .cd-t{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:7px}
+  .cd-hd{display:grid;grid-template-columns:120px 62px 62px 1fr 92px;gap:10px;font-size:11px;color:var(--muted);font-weight:700;padding-bottom:6px;margin-bottom:4px;
     border-bottom:1px solid var(--border-2)}
   .cd-hd span:nth-child(2),.cd-hd span:nth-child(3),.cd-hd span:nth-child(5){text-align:right}
   .chol-grappes{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-top:6px}
   .chol-grappe{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px 6px}
-  .chol-grappe-t{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;
-    letter-spacing:.6px;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+  .chol-grappe-t{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;color:var(--ink);margin-bottom:6px}
   .chol-grappe-t span{font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
   .chol-grappe .chol-carte{width:100%;max-height:260px;display:block}
   @media(max-width:1000px){.chol-grappes{grid-template-columns:1fr}}
@@ -370,17 +367,13 @@
     line-height: 1.1;
   }
   .h-sub {
-    font-size: 10px;
+    font-size:11px;
     color: rgba(255,255,255,0.65);
-    letter-spacing: 1px;
-    text-transform: uppercase;
     margin-top: 2px;
   }
   .h-context {
     font-size: 11px;
     color: rgba(255,255,255,0.7);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
   }
   .h-right {
     margin-left: auto;
@@ -467,10 +460,8 @@
   }
   .sb-section {
     padding: 14px 14px 6px;
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
     color: var(--muted-2);
   }
 
@@ -497,8 +488,8 @@
     background: transparent;
   }
   .prog.active {
-    border-left-color: var(--gold);
-    background: var(--gold-tint);
+    border-left-color: var(--royal);
+    background: var(--royal-tint);
   }
   .prog.active .prog-head {
     background: transparent;
@@ -523,15 +514,12 @@
   .prog[data-c="cousp"] .prog-icon { background: var(--dir-cousp); }
   .prog[data-c="prog"] .prog-icon { background: var(--dir-prog); }
   .prog[data-c="min"] .prog-icon {
-    background: linear-gradient(135deg, var(--gold-d), var(--gold));
+    background: var(--gold);
     color: var(--ink);
     font-size: 10px;
     letter-spacing: -0.2px;
   }
   .prog.priority {
-    border: 1.5px solid var(--gold);
-    background: linear-gradient(135deg, var(--gold-tint) 0%, var(--gold-tint) 100%);
-    box-shadow: 0 2px 6px rgba(202,138,4,0.15);
     margin-bottom: 10px;
   }
   .prog.priority .prog-label {
@@ -593,10 +581,8 @@
   }
   .subprog-grp {
     padding: 11px 14px 4px 28px;
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
     color: var(--muted);
   }
   .subprog-grp:first-child { padding-top: 5px; }
@@ -636,7 +622,6 @@
   .subprog .sp-pda-badge {
     font-size: 8px;
     font-weight: 700;
-    letter-spacing: 0.5px;
     padding: 1px 5px;
     background: var(--pda);
     color: white;
@@ -663,10 +648,8 @@
     line-height: 1.45;
   }
   .sb-footer-title {
-    font-size: 9px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
     color: var(--royal);
     margin-bottom: 4px;
   }
@@ -701,10 +684,8 @@
   .breadcrumb {
     flex: 1;
     min-width: 180px;
-    font-size: 10.5px;
+    font-size:11px;
     color: var(--muted);
-    letter-spacing: 1px;
-    text-transform: uppercase;
   }
   .breadcrumb .crumb-current {
     color: var(--royal-d);
@@ -747,10 +728,8 @@
     gap: 7px;
   }
   .time-label {
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--muted);
   }
   .period-sel {
@@ -800,10 +779,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 10.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--royal);
     margin-bottom: 6px;
   }
@@ -826,7 +803,7 @@
   .filter-bar {
     margin: 16px 22px 0;
     padding: 11px 14px;
-    background: linear-gradient(90deg, var(--pda-tint) 0%, var(--royal-tint) 100%);
+    background: var(--pda-tint);
     border: none;
     border-radius: var(--radius);
     display: flex;
@@ -839,10 +816,8 @@
     min-width: 240px;
   }
   .fb-label {
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
     color: var(--royal);
     margin-bottom: 2px;
   }
@@ -874,10 +849,8 @@
     line-height: 1;
   }
   .fb-badge-tag {
-    font-size: 9px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--gold-d);
   }
   .fb-badge-val {
@@ -1043,11 +1016,9 @@
     box-shadow: var(--shadow-md);
   }
   .kpi-label {
-    font-size: 10px;
+    font-size:11px;
     font-weight: 600;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 8px;
     line-height: 1.3;
     min-height: 26px;
@@ -1165,7 +1136,7 @@
   ============================================================ */
   .map-wrap {
     position: relative;
-    background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface-2) 100%);
+    background: var(--surface-2);
     padding: 60px 16px 18px;
   }
   .map-grid {
@@ -1238,7 +1209,6 @@
     font-size: 8.5px;
     font-weight: 700;
     color: var(--gold);
-    letter-spacing: 0.8px;
     margin-top: 4px;
     text-shadow: 0 1px 2px rgba(0,0,0,0.35);
   }
@@ -1252,7 +1222,7 @@
   ============================================================ */
   .map-wrap {
     position: relative;
-    background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface-2) 100%);
+    background: var(--surface-2);
     padding: 56px 16px 18px;
   }
   .map-svg-wrap {
@@ -1301,10 +1271,8 @@
   }
   .map-tb-label {
     padding: 0 8px;
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
     color: var(--muted-2);
     display: flex;
     align-items: center;
@@ -1434,7 +1402,7 @@
      APERÇU MINISTÉRIEL · Executive dashboard
   ============================================================ */
   .ph-exec {
-    background: linear-gradient(135deg, var(--gold-tint) 0%, var(--gold-tint) 100%);
+    background: var(--surface);
     border: 1px solid var(--border);
     padding: 18px 22px;
     margin-bottom: 0;
@@ -1472,7 +1440,7 @@
     box-shadow: var(--shadow-sm);
   }
   .exec-tab.on {
-    background: linear-gradient(135deg, var(--royal-d), var(--royal));
+    background: var(--royal);
     border-color: var(--royal-d);
     color: white;
     box-shadow: var(--shadow-md);
@@ -1563,7 +1531,6 @@
     color: var(--muted);
     margin-top: 3px;
     font-weight: 500;
-    letter-spacing: 0.3px;
   }
   .kpe-status {
     flex-shrink: 0;
@@ -1638,11 +1605,9 @@
     display: block;
   }
   .kpe-spark-lbl {
-    font-size: 9px;
+    font-size:11px;
     color: var(--muted-2);
     margin-top: 2px;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
     font-weight: 600;
   }
 
@@ -1669,13 +1634,12 @@
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px dashed var(--border);
-    letter-spacing: 0.3px;
   }
 
   /* Executive footer */
   .exec-footer {
     margin-top: 18px;
-    background: linear-gradient(135deg, var(--ink) 0%, var(--royal-d) 100%);
+    background: var(--royal-d);
     color: white;
     border-radius: var(--radius);
     padding: 16px 22px;
@@ -1691,10 +1655,8 @@
     gap: 3px;
   }
   .ef-label {
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--gold);
   }
   .ef-val {
@@ -1727,7 +1689,6 @@
     border-radius: 4px;
     transition: all 0.15s ease;
     font-family: var(--font);
-    letter-spacing: 0.3px;
   }
   .lang-btn:hover { color: var(--royal-d); }
   .lang-btn.on {
@@ -1795,10 +1756,8 @@
     padding: 8px 11px;
   }
   .map-legend-title {
-    font-size: 9px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--muted);
     margin-bottom: 5px;
   }
@@ -1830,10 +1789,8 @@
     z-index: 5;
   }
   .map-info-tag {
-    font-size: 8.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--royal);
     margin-bottom: 2px;
   }
@@ -1960,10 +1917,8 @@
   }
   .dt th {
     text-align: left;
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--muted);
     padding: 8px 10px;
     background: var(--surface-2);
@@ -1988,7 +1943,6 @@
     border-radius: 100px;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.3px;
   }
   .pill.green { background: var(--rag-green-l); color: var(--rag-green); }
   .pill.yellow { background: var(--rag-yellow-l); color: var(--rag-yellow); }
@@ -1999,7 +1953,7 @@
   .prov-banner {
     margin: 14px 22px 0;
     padding: 11px 14px;
-    background: linear-gradient(90deg, var(--royal-tint) 0%, white 70%);
+    background: var(--royal-tint);
     border: none;
     border-radius: var(--radius);
     display: flex;
@@ -2007,7 +1961,7 @@
     gap: 12px;
   }
   .prov-banner.pda {
-    background: linear-gradient(90deg, var(--gold-tint) 0%, white 70%);
+    background: var(--gold-tint);
     border-color: var(--gold);
     border-color: var(--gold-d);
   }
@@ -2027,10 +1981,8 @@
   }
   .prov-banner-text { flex: 1; }
   .prov-banner-tag {
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     color: var(--royal);
   }
   .prov-banner.pda .prov-banner-tag { color: var(--gold-d); }
@@ -2066,7 +2018,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, var(--royal-d), var(--royal));
+    background: var(--royal);
     color: white;
     font-family: var(--font-h);
     font-size: 11px;
@@ -2118,7 +2070,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, var(--royal-d), var(--royal));
+    background: var(--royal);
     color: white;
     font-family: var(--font-h);
     font-size: 13px;
@@ -2161,7 +2113,6 @@
     border-radius: 100px;
     font-weight: 700;
     font-size: 10px;
-    letter-spacing: 0.3px;
   }
   .si-meta-dot { color: var(--border-2); }
   .si-meta-freq { font-weight: 500; }
@@ -2180,8 +2131,6 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--body);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
   .si-metric-bar {
     height: 7px;
@@ -2224,7 +2173,7 @@
 
   /* AI Box · Santex (lecture algorithmique) */
   .ai-box {
-    background: linear-gradient(135deg, var(--royal-d) 0%, var(--royal) 60%, var(--royal-l) 130%);
+    background: var(--royal);
     border-radius: var(--radius);
     padding: 18px 20px;
     color: white;
@@ -2237,7 +2186,7 @@
     position: absolute;
     top: -40px; right: -40px;
     width: 180px; height: 180px;
-    background: radial-gradient(circle, rgba(250,204,21,0.18) 0%, transparent 70%);
+    background: none;
     pointer-events: none;
   }
   .ai-tag {
@@ -2248,10 +2197,8 @@
     background: var(--gold);
     color: var(--ink);
     border-radius: 4px;
-    font-size: 9.5px;
+    font-size:11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
     margin-bottom: 9px;
   }
   .ai-title {
@@ -2273,10 +2220,8 @@
     margin-top: 11px;
     padding-top: 11px;
     border-top: 1px solid rgba(255,255,255,0.15);
-    font-size: 10px;
+    font-size:11px;
     color: rgba(255,255,255,0.55);
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
     font-weight: 500;
   }
 
@@ -2371,7 +2316,6 @@
   .pda-prov-id {
     font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 1px;
     padding: 2px 7px;
     border-radius: 3px;
     background: var(--royal-tint);
@@ -2433,7 +2377,6 @@
     color: var(--ink);
     font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: 1px;
     padding: 2px 6px;
     border-radius: 3px;
     margin-left: 4px;
@@ -2877,7 +2820,7 @@
     .map-label.tiny { display: none; }
     .mc-name { font-size: 8.5px; }
     .mc-val { font-size: 10.5px; }
-    .mc-pda { font-size: 6.5px; letter-spacing: 0.4px; }
+    .mc-pda { font-size: 6.5px; }
 
     /* Toolbar · keep static + compact, hide labels */
     .map-toolbar { gap: 5px; margin-bottom: 6px; }
@@ -2926,7 +2869,7 @@
   .seuils-table select { padding:2px 4px; border:1px solid var(--border-2); border-radius:4px; font-size:11.5px; }
   .seuils-table code { font-size:11px; color:var(--body); }
   .tbl-s { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  .tbl-s th { text-align:left; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; padding:6px 8px; border-bottom:1px solid var(--border); }
+  .tbl-s th { text-align:left; font-size:11px; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--border); }
   .tbl-s td { font-size:12.5px; color:var(--body); padding:7px 8px; border-bottom:1px solid var(--bg); }
   .tbl-s td.num, .tbl-s th.num { text-align:right; }
   .tbl-s tr:last-child td { border-bottom:none; }
@@ -3156,8 +3099,8 @@
   @media (max-width:480px){ .du-piliers{ grid-template-columns:1fr;} }
 
   /* ============ COCKPIT MINISTRE ============ */
-  .ck-hero { background:linear-gradient(135deg,var(--royal-d),var(--royal)); border-radius:12px; padding:13px 20px; display:flex; justify-content:space-between; align-items:center; gap:24px; margin-bottom:10px; box-shadow:var(--shadow-md); flex-wrap:wrap; }
-  .ck-hero-kicker { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold-l); margin-bottom:8px; }
+  .ck-hero { background:var(--royal); border-radius:12px; padding:13px 20px; display:flex; justify-content:space-between; align-items:center; gap:24px; margin-bottom:10px; box-shadow:var(--shadow-md); flex-wrap:wrap; }
+  .ck-hero-kicker { font-size:11px; font-weight:700; color:var(--gold-l); margin-bottom:8px; }
   .ck-hero-titre { font-family:var(--font-h); font-size:18px; font-weight:700; color:#fff; line-height:1.05; }
   .ck-hero-date { font-size:12.5px; color:#C7D2E4; margin-top:8px; }
   .ck-hero-r { display:flex; align-items:center; gap:22px; }
@@ -3181,7 +3124,7 @@
   .ck-kpi-lien { color:var(--royal-l); font-weight:600; white-space:nowrap; }
 
   .ck-brief { background:var(--gold-tint); border-radius:10px; padding:11px 16px; margin-bottom:10px; }
-  .ck-brief-kicker { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gold-d); margin-bottom:8px; }
+  .ck-brief-kicker { font-size:11px; font-weight:700; color:var(--gold-d); margin-bottom:8px; }
   .ck-brief-titre { font-family:var(--font-h); font-size:14px; font-weight:700; color:var(--ink); margin-bottom:7px; }
   .ck-brief-grille { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
   .ck-brief-pt { display:flex; gap:9px; font-size:12.5px; color:var(--body); line-height:1.45; }
@@ -3224,17 +3167,17 @@
   .sp-attente-badge { font-size:9px; font-weight:600; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:1px 7px; border-radius:10px; margin-left:auto; }
   /* Suivi de l'alimentation des indicateurs retenus par la DSR */
   .dsr-src { width:100%; border-collapse:collapse; font-size:12px; }
-  .dsr-src th { text-align:left; font-size:9.5px; letter-spacing:.7px; text-transform:uppercase;
+  .dsr-src th { text-align:left; font-size:11px;
     color:var(--muted); font-weight:700; padding:0 10px 7px 0; border-bottom:1px solid var(--border-2); }
   .dsr-src td { padding:7px 10px 7px 0; border-bottom:1px solid var(--border); vertical-align:top; color:var(--body); }
   .dsr-src td.ind { color:var(--ink); font-weight:600; width:34%; }
   .dsr-src tr.dsr-grp td { background:var(--surface-2); font-family:var(--font-h); font-weight:700;
-    color:var(--royal); font-size:11.5px; letter-spacing:.4px; padding:8px 10px; border-bottom:none; }
+    color:var(--royal); font-size:11.5px; padding:8px 10px; border-bottom:none; }
   .dsr-src .dsr-o { font-size:11px; color:var(--muted); }
   .dsr-src tr.dsr-dir td { background:var(--royal); color:#fff; font-family:var(--font-h); font-weight:700;
-    font-size:12.5px; letter-spacing:.4px; padding:8px 10px; }
+    font-size:12.5px; padding:8px 10px; }
   .dsr-src tr.dsr-dir .dsr-dir-n { float:right; font-family:var(--font); font-weight:600;
-    font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; opacity:.82; }
+    font-size:11px; opacity:.82; }
   .dsr-src-5 td.ind { width:20%; }
   .dsr-src-5 td.cad-calc { width:27%; }
   .cad-frac { display:block; font-size:11px; line-height:1.45; color:var(--body); }
@@ -3249,11 +3192,11 @@
   .inf-c-b span { display:block; height:100%; }
   .inf-c-d { font-size:11.5px; color:var(--muted); margin-top:4px; }
   .fn-grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(430px,1fr)); gap:16px; margin-bottom:18px; }
-  .fn-p { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--fc);
+  .fn-p { background:var(--surface); border:1px solid var(--border);
     border-radius:9px; padding:13px 15px; }
   .fn-p-h { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
   .fn-p-t { font-family:var(--font-h); font-size:15px; font-weight:700; color:var(--ink); }
-  .fn-p-s { font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .fn-p-s { font-size:11px; font-weight:700; color:var(--muted); }
   .fn-p-v { font-size:12px; font-weight:700; white-space:nowrap; text-align:right; }
   .fn-p-d { font-size:11.5px; color:var(--body); line-height:1.45; margin:7px 0 9px; }
   .fn-jauge { display:flex; gap:3px; margin-bottom:5px; }
@@ -3265,8 +3208,7 @@
   .fn-e { width:14px; padding-top:9px !important; }
   .fn-e span { display:block; width:8px; height:8px; border-radius:50%; }
   .fn-l { color:var(--ink); font-weight:600; padding-right:8px !important; }
-  .fn-nec { display:inline-block; margin-left:6px; font-size:8.5px; font-weight:700; letter-spacing:.4px;
-    text-transform:uppercase; color:#8C4A5E; background:#F6EEF0; border:1px solid #E5D2D7;
+  .fn-nec { display:inline-block; margin-left:6px; font-size:11px; font-weight:700; color:#8C4A5E; background:#F6EEF0; border:1px solid #E5D2D7;
     border-radius:3px; padding:1px 4px; vertical-align:1px; }
   .fn-det { font-size:10.5px; font-weight:400; color:var(--muted); line-height:1.4; margin-top:2px; }
   .fn-v { text-align:right; white-space:nowrap; font-weight:700; color:var(--ink); padding-right:10px !important; }
@@ -3284,7 +3226,7 @@
             background-repeat:no-repeat; background-position:right 11px center; }
   .fn-sel:hover { border-color:var(--royal-pale); }
   .fn-sel:focus { outline:2px solid var(--royal-pale); outline-offset:1px; }
-  .fn-f-l { font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+  .fn-f-l { font-size:11px; font-weight:700;
             color:var(--muted); margin-bottom:5px; }
   .fn-lg { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin-top:10px;
            font-size:11.5px; color:var(--body); }
@@ -3293,22 +3235,22 @@
   .fn-fr:first-child { border-top:none; padding-top:2px; }
   .fn-fr-t { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; }
   .fn-fr-t strong { font-family:var(--font-h); font-size:13.5px; color:var(--ink); }
-  .fn-fr-t span { font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .fn-fr-t span { font-size:11px; font-weight:700; color:var(--muted); }
   .fn-tl { display:flex; gap:2px; }
   .fn-tl span { flex:1; height:17px; border-radius:2px; cursor:default; }
   .fn-fr-m { font-size:10.5px; color:var(--muted); margin-top:5px; }
   .fn-mx { width:100%; border-collapse:collapse; font-size:11.5px; }
   .fn-mx th { text-align:left; padding:6px 6px; border-bottom:1px solid var(--border-2);
-              font-size:10.5px; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); }
+              font-size:11px; color:var(--muted); }
   .fn-mx td { padding:5px 6px; border-bottom:1px solid var(--border); }
   .fn-mx th.c, .fn-mx td.c { text-align:center; }
   .fn-mx .pt { width:11px; height:11px; border-radius:50%; display:inline-block; }
   /* --- trajectoire RIM --- */
   .rim-tr { display:grid; grid-template-columns:1.6fr 2.2fr 1.15fr .5fr .5fr; gap:12px; align-items:center;
             padding:6px 0; border-top:1px solid var(--border); font-size:12px; }
-  .rim-tr-h { border-top:none; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .rim-tr-h { border-top:none; font-size:11px; font-weight:700; color:var(--muted); }
   .rim-tr-l { color:var(--ink); }
-  .rim-tr-b { height:9px; background:var(--surface-2,#F1EFEA); border-radius:2px; overflow:hidden; }
+  .rim-tr-b { height:9px; background:var(--surface-2,#EDEFF2); border-radius:2px; overflow:hidden; }
   .rim-tr-b span { display:block; height:100%; border-radius:2px; }
   .rim-tr-v, .rim-tr-o, .rim-tr-e { text-align:right; font-variant-numeric:tabular-nums; }
   .rim-tr-v span { color:var(--muted); }
@@ -3319,7 +3261,7 @@
   .sup-av-t span { display:block; font-family:inherit; font-size:10.5px; font-weight:400; color:var(--muted); }
   .sup-av-l { display:grid; grid-template-columns:100px 1fr 62px; gap:9px; align-items:center; margin-bottom:6px; font-size:11.5px; }
   .sup-av-l .l1 { color:var(--muted); }
-  .sup-av-g { height:11px; background:#F1EFEA; border-radius:2px; overflow:hidden; }
+  .sup-av-g { height:11px; background:#EDEFF2; border-radius:2px; overflow:hidden; }
   .sup-av-g i { display:block; height:100%; border-radius:2px; }
   .sup-av-l .v1 { text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); }
   /* --- croisement de la grille de supervision --- */
@@ -3337,11 +3279,11 @@
   .rh-bar-v { text-align:right; font-variant-numeric:tabular-nums; }
   .rh-bar-v span { display:block; font-size:10.5px; color:var(--muted); }
   .rh-heat td.c { font-variant-numeric:tabular-nums; }
-  .rh-fam-g { position:relative; height:13px; background:#F1EFEA; border-radius:2px; }
+  .rh-fam-g { position:relative; height:13px; background:#EDEFF2; border-radius:2px; }
   .rh-fam-g i { position:absolute; top:0; height:100%; border-radius:2px; }
   .rh-fam-g b { position:absolute; left:50%; top:-2px; width:1px; height:17px; background:var(--muted); }
   /* --- explorateur du rapportage --- */
-  .si-bascule { display:inline-flex; gap:2px; padding:3px; background:var(--surface-2,#F1EFEA);
+  .si-bascule { display:inline-flex; gap:2px; padding:3px; background:var(--surface-2,#EDEFF2);
                 border-radius:5px; margin:2px 0 16px; }
   .si-bt { border:none; background:transparent; font:inherit; font-size:12px; color:var(--body);
            padding:6px 15px; border-radius:4px; cursor:pointer; transition:background .15s, color .15s; }
@@ -3356,8 +3298,7 @@
   /* --- rail de navigation interne a une section --- */
   .cid-rail { margin:0 0 18px; }
   .cid-rail-f { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--border); margin-bottom:9px; }
-  .cid-rail-fb { border:none; background:transparent; font:inherit; font-size:11px; font-weight:700;
-                 letter-spacing:.5px; text-transform:uppercase; color:var(--muted); cursor:pointer;
+  .cid-rail-fb { border:none; background:transparent; font:inherit; font-size:11px; font-weight:700; color:var(--muted); cursor:pointer;
                  padding:7px 13px; border-bottom:2px solid transparent; margin-bottom:-1px; }
   .cid-rail-fb:hover { color:var(--ink); }
   .cid-rail-fb.on { color:var(--royal); border-bottom-color:var(--royal); }
@@ -3368,7 +3309,7 @@
   .cid-rail-sb:hover { border-color:var(--royal-pale); color:var(--ink); }
   .cid-rail-sb.on { background:var(--royal); border-color:var(--royal); color:#fff; font-weight:600; }
   .cid-avis-langue { margin-top:9px; display:inline-block; font-size:11.5px; color:var(--gold-d);
-                     background:var(--gold-tint,#F7F1E2); border:1px solid var(--gold-pale,#E2D3AC);
+                     background:var(--gold-tint,#EFF1F4); border:1px solid var(--gold-pale,#E2D3AC);
                      border-radius:5px; padding:5px 11px; }
   [dir="rtl"] .cid-avis-langue { text-align:right; }
   .attente-repli { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px;
@@ -3380,11 +3321,11 @@
   /* --- fil des quatre lectures --- */
   .fn-fil { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:16px; }
   .fn-fil-e { display:flex; align-items:flex-start; gap:10px; text-align:left; cursor:pointer;
-              background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--border-2);
+              background:var(--surface); border:1px solid var(--border);
               border-radius:4px; padding:11px 13px; font:inherit; transition:border-color .15s, background .15s; }
-  .fn-fil-e:hover { border-color:var(--royal-pale); border-top-color:var(--royal-l); }
-  .fn-fil-e.on { border-top-color:var(--royal); background:var(--royal-tint); border-color:var(--royal-pale); }
-  .fn-fil-n { font:700 11px/1.1 var(--font-m,inherit); color:var(--muted); letter-spacing:.5px; padding-top:2px; }
+  .fn-fil-e:hover { border-color:var(--royal-l); }
+  .fn-fil-e.on { background:var(--royal-tint); border-color:var(--royal); }
+  .fn-fil-n { font:700 11px/1.1 var(--font-m,inherit); color:var(--muted); padding-top:2px; }
   .fn-fil-e.on .fn-fil-n { color:var(--royal); }
   .fn-fil-x { display:flex; flex-direction:column; gap:2px; min-width:0; }
   .fn-fil-t { font-family:var(--font-h); font-size:13px; font-weight:700; color:var(--ink); line-height:1.25; }
@@ -3393,7 +3334,7 @@
   .ddx-etat { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
   .ddx-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
   .ddx-st { background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
-  .ddx-st-l { font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .ddx-st-l { font-size:11px; font-weight:700; color:var(--muted); }
   .ddx-st-v { font-family:var(--font-h); font-size:21px; font-weight:700; color:var(--ink); margin:3px 0 2px; }
   .ddx-st-d { font-size:11px; color:var(--muted); line-height:1.4; }
   .ddx-doms { display:flex; flex-direction:column; gap:9px; }
@@ -3431,7 +3372,7 @@
   .epi-chart { display:flex; align-items:flex-end; gap:6px; height:170px; padding:10px 4px 0; }
   .epi-col { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; }
   .epi-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; }
-  .epi-bar { width:100%; background:linear-gradient(180deg,var(--royal-l),var(--royal)); border-radius:4px 4px 0 0; position:relative; min-height:3px; }
+  .epi-bar { width:100%; background:var(--royal); border-radius:4px 4px 0 0; position:relative; min-height:3px; }
   .epi-val { position:absolute; top:-16px; left:0; right:0; text-align:center; font-size:10px; font-weight:700; color:var(--body); }
   .epi-lab { font-size:10px; color:var(--muted); margin-top:5px; }
   .demo-liste { display:flex; flex-direction:column; gap:9px; }
@@ -3449,10 +3390,10 @@
   .chol-note { font-size:11px; color:var(--muted); line-height:1.5; padding-top:10px; border-top:1px solid var(--border); }
   .chol-alerte { display:flex; gap:10px; align-items:flex-start; background:var(--rag-red-l); border:none; border-radius:12px; padding:14px 18px; margin-bottom:16px; font-size:12.5px; color:var(--ink); line-height:1.5; }
   .chol-alerte-ic { color:var(--rag-red); font-weight:700; font-size:15px; flex-shrink:0; }
-  .ck-surv { display:flex; justify-content:space-between; align-items:center; gap:16px; background:linear-gradient(135deg,#7A1E1E,#A62C2C); border-radius:10px; padding:11px 18px; margin-bottom:10px; cursor:pointer; transition:box-shadow .14s, transform .14s; box-shadow:var(--shadow-sm); flex-wrap:wrap; }
+  .ck-surv { display:flex; justify-content:space-between; align-items:center; gap:16px; background:var(--rag-red); border-radius:10px; padding:11px 18px; margin-bottom:10px; cursor:pointer; transition:box-shadow .14s, transform .14s; box-shadow:var(--shadow-sm); flex-wrap:wrap; }
   .ck-surv:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
   .ck-surv:focus-visible { box-shadow:var(--focus-ring); outline:none; }
-  .ck-surv-tag { font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#F3C9C9; }
+  .ck-surv-tag { font-size:11px; font-weight:700; color:#F3C9C9; }
   .ck-surv-titre { font-family:var(--font-h); font-size:16px; font-weight:700; color:#fff; margin-top:4px; }
   .ck-surv-zone { font-size:11px; color:#EBC9C9; margin-top:2px; }
   .ck-surv-stats { display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
@@ -3508,21 +3449,21 @@
   .tst-sig { font-size:10px; color:var(--royal); font-weight:700; }
   tr.test-ns td { opacity:0.5; }
   .dd-encart { background:var(--gold-tint); border-radius:10px; padding:14px 16px; margin-top:14px; font-size:12px; color:var(--body); line-height:1.55; }
-  .dd-encart-t { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--gold-d); margin-bottom:6px; }
+  .dd-encart-t { font-size:11px; font-weight:700; color:var(--gold-d); margin-bottom:6px; }
   .loc-dist { display:block; font-size:10px; color:var(--muted-2); font-weight:400; }
   .chol-badge { display:inline-block; min-width:32px; text-align:center; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:8px; color:#fff; }
   .chol-badge.niv-critique { background:var(--rag-red); } .chol-badge.niv-eleve { background:var(--rag-orange); }
   .chol-badge.niv-modere { background:var(--rag-yellow); color:var(--ink); } .chol-badge.niv-faible { background:var(--rag-green); }
-  .dd-sous-titre { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--royal); margin-bottom:9px; }
+  .dd-sous-titre { font-size:11px; font-weight:700; color:var(--royal); margin-bottom:9px; }
   .sympt-fill { background:var(--royal-l) !important; }
   .dd-limites { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
   .dd-lim { font-size:12px; color:var(--body); line-height:1.55; }
-  .dd-lim-t { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--royal); margin-bottom:7px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+  .dd-lim-t { font-size:11px; font-weight:700; color:var(--royal); margin-bottom:7px; padding-bottom:6px; border-bottom:1px solid var(--border); }
   @media (max-width:1024px){ .dd-constats,.dd-limites{ grid-template-columns:1fr; } .mig-ligne{ grid-template-columns:110px 1fr 30px; } }
 
   /* ====== LÉTALITÉ : chiffre, courbe, variations ====== */
   .cfr-bloc { display:grid; grid-template-columns:auto auto 1fr; gap:26px; align-items:center; background:var(--surface); border-radius:12px; padding:18px 22px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
-  .cfr-lib { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); }
+  .cfr-lib { font-size:11px; font-weight:700; color:var(--muted); }
   .cfr-chiffre { display:flex; align-items:baseline; gap:3px; margin:3px 0; }
   .cfr-val { font-family:var(--font-h); font-size:38px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
   .rag-green-txt { color:var(--rag-green); } .rag-yellow-txt { color:var(--rag-yellow); }
@@ -3548,7 +3489,7 @@
 
   /* ====== PYRAMIDE DES ÂGES ====== */
   .pyr-bloc { display:flex; flex-direction:column; gap:5px; }
-  .pyr-entete { display:grid; grid-template-columns:1fr 96px 1fr; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:4px; }
+  .pyr-entete { display:grid; grid-template-columns:1fr 96px 1fr; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; }
   .pyr-lg { text-align:right; } .pyr-lc { text-align:center; } .pyr-ld { text-align:left; }
   .pyr-ligne { display:grid; grid-template-columns:1fr 96px 1fr; align-items:center; gap:6px; }
   .pyr-cote { display:flex; align-items:center; gap:5px; }
@@ -3649,7 +3590,7 @@
   /* blocs d'analyse modifiables */
   .ed-bloc { margin-bottom:13px; }
   .ed-tete { display:flex; align-items:baseline; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
-  .ed-titre { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--royal); }
+  .ed-titre { font-size:11px; font-weight:700; color:var(--royal); }
   .ed-tag { font-size:9.5px; color:var(--muted-2); font-style:italic; }
   .ed-zone { font-size:12.5px; color:var(--body); line-height:1.6; background:var(--surface-2); border-radius:8px; padding:12px 15px; text-align:justify; transition:box-shadow .12s; }
   .ed-zone:hover { box-shadow:inset 0 0 0 1px var(--border); }
@@ -3658,7 +3599,7 @@
   @media (max-width:1100px){ .sr-cles{ grid-template-columns:repeat(3,1fr); } }
   @media (max-width:600px){ .sr-cles{ grid-template-columns:repeat(2,1fr); } .bc-info{ margin-left:0; width:100%; } }
 
-  .ed-titre { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--royal); margin-bottom:6px; }
+  .ed-titre { font-size:11px; font-weight:700; color:var(--royal); margin-bottom:6px; }
   .sr-epi { display:flex; align-items:flex-end; gap:6px; height:150px; padding-top:16px; }
   .sr-epi-col { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; cursor:pointer; border-radius:5px 5px 0 0; transition:background .12s; }
   .sr-epi-col:hover { background:var(--surface-2); }
@@ -3674,12 +3615,12 @@
 
   /* ====== PAGE DE GARDE DU RAPPORT ====== */
   .sr-garde { background:var(--surface); border-radius:12px; padding:0; margin-bottom:14px; box-shadow:var(--shadow-sm); overflow:hidden; display:flex; flex-direction:column; }
-  .sr-garde-haut { background:linear-gradient(135deg,var(--royal-d),var(--royal)); padding:20px 30px; text-align:center; }
-  .sr-garde-armes { font-size:12px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--gold-l); }
+  .sr-garde-haut { background:var(--royal); padding:20px 30px; text-align:center; }
+  .sr-garde-armes { font-size:12px; font-weight:700; color:var(--gold-l); }
   .sr-garde-min { font-family:var(--font-h); font-size:15px; font-weight:700; color:#fff; margin-top:5px; }
   .sr-garde-org { font-size:11.5px; color:#C7D2E4; margin-top:3px; }
   .sr-garde-corps { padding:34px 30px 28px; text-align:center; }
-  .sr-garde-sur { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gold-d); }
+  .sr-garde-sur { font-size:11px; font-weight:700; color:var(--gold-d); }
   .sr-garde-titre { font-family:var(--font-h); font-size:34px; font-weight:700; color:var(--ink); margin:8px 0 0; line-height:1.1; }
   .sr-garde-zone { font-size:15px; color:var(--body); margin-top:7px; }
   .sr-garde-periode { font-size:12.5px; color:var(--muted); margin-top:4px; font-style:italic; }
@@ -3783,7 +3724,7 @@
   @media (max-width:700px){ .sr-garde-resume{ grid-template-columns:repeat(2,1fr); } .sr-garde-titre{ font-size:26px; } .sr-garde-bas{ flex-direction:column; } .sr-garde-maj{ text-align:left; } }
 
   .sr-garde-milieu { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:22px; padding:0 30px 20px; }
-  .sr-gm-t { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--royal); padding-bottom:5px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .sr-gm-t { font-size:11px; font-weight:700; color:var(--royal); padding-bottom:5px; border-bottom:1px solid var(--border); margin-bottom:8px; }
   .sr-gm-liste { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
   .sr-gm-liste li { font-size:11px; color:var(--body); line-height:1.45; }
   .sr-gm-d { display:inline-block; font-weight:700; color:var(--royal); margin-right:6px; font-variant-numeric:tabular-nums; }
@@ -3824,9 +3765,9 @@
 .cid-outils{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .cid-select{padding:9px 12px;border:1px solid var(--border-2);border-radius:9px;font:600 12.5px/1.2 inherit;color:var(--ink);background:#fff;max-width:460px}
 /* fil d'alertes */
-.cid-alertes{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(27,26,22,.05)}
+.cid-alertes{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(20,26,36,.05)}
 .cid-alertes-tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.cid-alertes-titre{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+.cid-alertes-titre{font-size:11px;font-weight:800;color:var(--gold-d)}
 .cid-alertes-tout{border:none;background:none;color:var(--royal);font:600 12px/1 inherit;cursor:pointer}
 .cid-alertes-tout:hover{text-decoration:underline}
 .cid-alertes-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
@@ -3845,7 +3786,7 @@
 .cid-al-carte.orange .cid-al-t::before{background:#D97B29}
 .cid-al-carte.jaune .cid-al-t::before{background:#C9A227}
 .cid-al-carte-tete{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.cid-al-dom{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cid-al-dom{font-size:11px;font-weight:800;color:var(--muted)}
 .cid-al-per{margin-left:auto;font-size:11px;color:var(--muted-2)}
 .cid-al-titre{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px}
 .cid-al-det{font-size:12.5px;color:var(--body);line-height:1.55;margin-bottom:8px}
@@ -3860,21 +3801,20 @@
 @media (max-width:760px){.cid-kpi10{grid-template-columns:1fr}.cid-al-grille{grid-template-columns:1fr}}
 
   /* En-tete de bloc dans la barre laterale (refonte hierarchie) */
-  .sb-bloc { padding: 15px 14px 6px; font-size: 9.5px; font-weight: 700;
-    letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted-2);
+  .sb-bloc { padding: 15px 14px 6px; font-size:11px; font-weight: 700; color: var(--muted-2);
     border-top: 1px solid var(--border); margin-top: 4px; }
   #prog-list > .sb-bloc:first-child { border-top: none; margin-top: 0; }
   /* ============ COCKPIT MINISTERE V2 · une seule vue, premium ============ */
   .ck2-wrap { display:flex; flex-direction:column; gap:16px; max-width:1760px; margin:0 auto; }
   .ck2-hero { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; }
-  .ck2-hero-kicker { font-size:10.5px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--gold); }
+  .ck2-hero-kicker { font-size:11px; font-weight:700; color:var(--gold); }
   .ck2-hero-titre { font-family:var(--font-h); font-size:26px; font-weight:700; color:var(--royal); line-height:1.1; margin-top:3px; }
   .ck2-srcs { font-size:11px; color:var(--muted); margin-top:6px; }
   .ck2-srcs .cid-src { margin-right:10px; }
-  .ck2-counts { display:flex; gap:26px; align-items:flex-end; }
-  .ck2-count { text-align:right; }
-  .ck2-count-val { font-family:var(--font-h); font-size:26px; font-weight:700; color:var(--royal); line-height:1; }
-  .ck2-count-lib { font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted-2); margin-top:3px; }
+  .ck2-counts { display:flex; gap:18px; align-items:baseline; }
+  .ck2-count { display:flex; gap:5px; align-items:baseline; }
+  .ck2-count-val { font-size:14px; font-weight:700; color:var(--ink); }
+  .ck2-count-lib { font-size:12.5px; color:var(--muted); }
 
   .ck2-barre { display:flex; align-items:center; gap:14px; }
   .ck2-badge-rouge { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#fff;
@@ -3897,15 +3837,15 @@
   @media (max-width:1400px){ .dsr-ck .ck2-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
   @media (max-width:1100px){ .dsr-ck .ck2-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
   @media (max-width:820px){ .dsr-ck .ck2-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  .ck2-tile { position:relative; background:#fff; border-radius:14px; padding:15px 17px 12px;
-    border-top:4px solid var(--rc); box-shadow:0 1px 3px rgba(31,56,100,.07), 0 8px 22px rgba(31,56,100,.05);
+  .ck2-tile { position:relative; background:#fff; border-radius:var(--radius); padding:15px 17px 12px;
+    border:1px solid var(--border); box-shadow:none;
     display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; }
-  .ck2-tile:hover { transform:translateY(-3px); box-shadow:0 3px 8px rgba(31,56,100,.10), 0 14px 30px rgba(31,56,100,.09); }
+  .ck2-tile:hover { border-color:var(--royal-pale); }
   .ck2-top { display:flex; justify-content:space-between; align-items:center; }
-  .ck2-num { font-size:11px; font-weight:700; letter-spacing:1.5px; color:#CFC9BD; }
-  .ck2-stat { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; display:inline-flex; align-items:center; gap:6px; }
+  .ck2-num { font-size:11px; font-weight:700; color:#C7C9CC; }
+  .ck2-stat { font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
   .ck2-label { font-family:var(--font-h); font-size:15px; font-weight:700; color:var(--royal); line-height:1.15; }
-  .ck2-cat { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted-2); }
+  .ck2-cat { font-size:11px; color:var(--muted-2); }
   .ck2-mid { display:flex; justify-content:space-between; align-items:flex-end; margin-top:4px; }
   .ck2-val { font-family:var(--font-h); font-size:36px; font-weight:700; color:#23303f; line-height:1; white-space:nowrap; }
   .ck2-unit { font-size:14px; font-weight:600; color:var(--muted); margin-left:3px; }
@@ -3913,9 +3853,9 @@
   .ck2-spark svg { width:100%; height:100%; }
   .ck2-foot { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:8px; margin-top:3px; }
   .ck2-target { font-size:10.5px; color:var(--muted); }
-  .ck2-delta { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:#F1EFEA; color:var(--muted); white-space:nowrap; }
+  .ck2-delta { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:#EDEFF2; color:var(--muted); white-space:nowrap; }
   .ck2-delta.up { color:#2E7D32; background:#E7F0E7; }
-  .ck2-delta.down { color:var(--rag-red); background:#F7E6E4; }
+  .ck2-delta.down { color:var(--rag-red); background:#E4E6E9; }
   .ck2-dot { width:8px; height:8px; border-radius:50%; background:var(--rag-red); flex:none; animation:pulse-red 1.6s ease-in-out infinite; }
 
   /* alerte visuelle sur les indicateurs au rouge, meme langage que la surveillance */
@@ -3928,26 +3868,26 @@
   @media (prefers-reduced-motion: reduce) { .ck2-red { animation:none; } .ck2-dot { animation:none; } }
 
   .ck2-surv { display:flex; justify-content:space-between; align-items:stretch; gap:22px; cursor:pointer;
-    background:linear-gradient(100deg,#7A1E1E,#A02233); border-radius:14px; padding:16px 22px; box-shadow:0 6px 20px rgba(122,30,30,.22); }
+    background:var(--rag-red); border-radius:14px; padding:16px 22px; box-shadow:0 6px 20px rgba(122,30,30,.22); }
   .ck2-surv-txt { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-between; gap:14px; min-width:0; }
   .ck2-surv-courbe { display:flex; flex-direction:column; gap:4px; }
-  .ck2-surv-courbe-t { font-size:10.5px; font-weight:600; color:#F1CFCF; letter-spacing:.3px; }
+  .ck2-surv-courbe-t { font-size:10.5px; font-weight:600; color:#F1CFCF; }
   .chol-mini { width:100%; height:52px; display:block; }
-  .ck2-surv-courbe-x { display:flex; justify-content:space-between; font-size:9px; color:#E3B7B7; letter-spacing:.5px; }
+  .ck2-surv-courbe-x { display:flex; justify-content:space-between; font-size:9px; color:#E3B7B7; }
   .ck2-surv-bas { display:flex; align-items:center; justify-content:space-between; gap:28px; flex-wrap:wrap; }
   .ck2-surv-carte { flex:0 0 auto; display:flex; flex-direction:column; gap:6px; background:#fff; border-radius:12px; padding:10px 12px; box-shadow:0 2px 10px rgba(0,0,0,.16); cursor:pointer; }
-  .ck2-surv-carte-t { font-size:10.5px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:#7A1E1E; }
+  .ck2-surv-carte-t { font-size:11px; font-weight:700; color:#7A1E1E; }
   .ck2-surv-carte .chol-carte-wrap { gap:7px; }
   .ck2-surv-carte .chol-carte { width:340px; height:210px; max-width:none; }
   .ck2-surv-carte .chol-legende { color:var(--body); font-size:9.5px; gap:8px 12px; }
-  .ck2-surv-tag { display:inline-flex; align-items:center; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#F3C9C9; }
+  .ck2-surv-tag { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; color:#F3C9C9; }
   .ck2-surv-tag .ck2-dot { background:#fff; }
   .ck2-surv-titre { font-family:var(--font-h); font-size:17px; font-weight:700; color:#fff; margin-top:4px; }
   .ck2-surv-stats { display:flex; align-items:center; gap:16px; flex-wrap:wrap; flex:1 1 auto; justify-content:space-between; max-width:none; }
   .ck2-surv-stat { text-align:center; }
   .cs2-val { font-family:var(--font-h); font-size:21px; font-weight:700; color:#fff; line-height:1; }
   .cs2-val.cs2-alerte { color:#FFD9A8; }
-  .cs2-lib { font-size:10px; color:#EBC9C9; margin-top:3px; text-transform:uppercase; letter-spacing:.4px; }
+  .cs2-lib { font-size:11px; color:#EBC9C9; margin-top:3px; }
   .ck2-surv-lien { font-size:12px; font-weight:600; color:#fff; background:rgba(255,255,255,.16); padding:8px 14px; border-radius:8px; white-space:nowrap; }
 
   /* Grand ecran / mur : on agrandit pour remplir la vue et lire a distance */
@@ -3985,12 +3925,12 @@
     body.sb-hidden .sb { width: var(--sb-w); opacity: 1; pointer-events: auto; }
   }
   /* ---- Bannière d'insights ---- */
-  .ck2-ins { background:linear-gradient(100deg,#20335c,#2d477f); border-radius:14px; padding:16px 22px; box-shadow:0 6px 22px rgba(31,56,100,.16); }
+  .ck2-ins { background:var(--royal); border-radius:14px; padding:16px 22px; box-shadow:0 6px 22px rgba(31,56,100,.16); }
   .ck2-ins-tete { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:12px; }
-  .ck2-ins-titre { font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#CBB78A; }
+  .ck2-ins-titre { font-size:11px; font-weight:700; color:#CBB78A; }
   .ck2-ins-badges { display:flex; gap:8px; flex-wrap:wrap; }
   .ck2-ins-liste { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-  .ck2-ins-item { border-left:3px solid rgba(255,255,255,.25); padding-left:12px; }
+  .ck2-ins-item { padding-left:0; }
   .ck2-ins-item.n-red { border-left-color:#E88; }
   .ck2-ins-item.n-orange { border-left-color:#F0B67A; }
   .ck2-ins-item.n-green { border-left-color:#9BD29B; }
@@ -4014,7 +3954,7 @@
   .copil { background:#fff; border:1px solid var(--border); border-radius:14px; padding:15px 18px; display:flex; flex-direction:column; gap:11px;
     box-shadow:0 1px 3px rgba(31,56,100,.06), 0 8px 22px rgba(31,56,100,.05); }
   .copil-tete { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-  .copil-kicker { font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); }
+  .copil-kicker { font-size:11px; font-weight:700; color:var(--gold); }
   .copil-titre { font-family:var(--font-h); font-size:16px; font-weight:700; color:var(--royal); margin-top:2px; }
   .copil-resume { font-size:11px; color:var(--muted); white-space:nowrap; }
   .copil-retard { color:var(--rag-red); font-weight:700; }
@@ -4023,13 +3963,13 @@
   .copil-barre { width:4px; align-self:stretch; min-height:32px; border-radius:3px; background:var(--muted-2); flex:none; }
   .copil-main { flex:1; min-width:0; }
   .copil-reco { font-size:13px; font-weight:600; color:var(--body); line-height:1.25; }
-  .copil-meta { font-size:10px; color:var(--muted-2); margin-top:2px; text-transform:uppercase; letter-spacing:.3px; }
+  .copil-meta { font-size:11px; color:var(--muted-2); margin-top:2px; }
   .copil-chip { font-size:10.5px; font-weight:700; padding:3px 11px; border-radius:20px; white-space:nowrap; flex:none; }
   .copil-vide { font-size:12px; color:var(--muted); padding:6px 0; }
   .s-fait.copil-barre { background:#2E7D32; } .s-fait.copil-chip { color:#2E7D32; background:#E7F0E7; }
   .s-encours.copil-barre { background:var(--royal); } .s-encours.copil-chip { color:var(--royal); background:#E7ECF5; }
   .s-alancer.copil-barre { background:var(--gold); } .s-alancer.copil-chip { color:#8A6D1E; background:#F6EFDD; }
-  .s-retard.copil-barre { background:var(--rag-red); } .s-retard.copil-chip { color:var(--rag-red); background:#F7E6E4; }
+  .s-retard.copil-barre { background:var(--rag-red); } .s-retard.copil-chip { color:var(--rag-red); background:#E4E6E9; }
 
   @media (max-width:1200px){ .ck2-bas { grid-template-columns:1fr; } }
   /* ====== Animations d'entrée · cockpit vivant et premium ====== */
@@ -4072,7 +4012,7 @@
   .cid-load { min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
   .cid-load-spin { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--royal); border-radius:50%; animation:cidSpin .85s linear infinite; }
   @keyframes cidSpin { to { transform:rotate(360deg); } }
-  .cid-load-txt { font-size:13px; color:var(--muted); letter-spacing:.3px; }
+  .cid-load-txt { font-size:13px; color:var(--muted); }
   @media (prefers-reduced-motion: reduce) { .cid-load-spin { animation-duration:1.6s; } }
   /* ====== Carte choléra à bascule ====== */
   .chol-choix { display:flex; flex-direction:column; gap:10px; }
@@ -4093,7 +4033,7 @@
   .cn-titre span { font-family:var(--font); font-size:0.92cqw; font-weight:600; color:var(--muted); }
   .cn-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0.8cqw; }
   .cn-k { background:var(--surface-2); border:1px solid var(--border); border-radius:0.55cqw; padding:0.55cqw 0.72cqw; }
-  .cn-k-l { font-size:0.76cqw; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--muted); line-height:1.25; }
+  .cn-k-l { font-size:0.76cqw; font-weight:700; color:var(--muted); line-height:1.25; }
   .cn-k-v { font-family:var(--font-h); font-size:1.78cqw; font-weight:700; color:var(--ink); line-height:1.15; margin:0.1cqw 0; }
   .cn-k-d { font-size:0.8cqw; color:var(--muted); line-height:1.3; }
   .cn-corps { flex:1 1 auto; display:grid; grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr);
@@ -4110,7 +4050,7 @@
     display:flex; justify-content:space-between; align-items:baseline; gap:0.8cqw; }
   .cn-bloc-s { font-family:var(--font); font-size:0.8cqw; font-weight:600; color:var(--muted); white-space:nowrap; }
   .cn-tbl { width:100%; border-collapse:collapse; font-size:0.92cqw; }
-  .cn-tbl th { text-align:right; font-size:0.72cqw; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+  .cn-tbl th { text-align:right; font-size:0.72cqw; font-weight:700;
     color:var(--muted); padding:0 0 0.32cqw; border-bottom:1px solid var(--border); }
   .cn-tbl th:first-child { text-align:left; }
   .cn-tbl td { padding:0.4cqw 0; border-bottom:1px solid var(--border); vertical-align:middle; }
@@ -4222,7 +4162,7 @@
   }
   .h-seg button:hover { color: #FFFFFF; background: rgba(255,255,255,0.10); }
   .h-seg button.on { background: #FFFFFF; color: var(--royal-d); font-weight: 700; }
-  .h-seg.h-lang button { min-width: 32px; letter-spacing: 0.4px; justify-content: center; }
+  .h-seg.h-lang button { min-width: 32px; justify-content: center; }
 
   /* selecteurs poses sur le bandeau */
   .h-sel {
@@ -4319,20 +4259,20 @@
   ============================================================== */
   body.mural {
     /* Gris fermes : le meme texte, lisible sur une dalle non calibree. */
-    --muted: #4F4A44;
-    --muted-2: #6B655E;
-    --border: #D8D2C4;
-    --border-2: #B9B2A4;
+    --muted: #484A4D;
+    --muted-2: #636568;
+    --border: #D0D2D5;
+    --border-2: #B0B2B5;
     --sb-w: 244px;
   }
   body.mural .ph-title { font-size: 34px; letter-spacing: -0.5px; }
   body.mural .ph-sub { font-size: 17px; line-height: 1.5; max-width: none; color: var(--body); }
-  body.mural .ph-tag { font-size: 12px; letter-spacing: 1.1px; }
+  body.mural .ph-tag { font-size: 12px; }
   body.mural .ph-fenetre { font-size: 14px; }
 
   body.mural .kpi { padding: 16px 18px; }
   body.mural .kpi-value { font-size: 38px; }
-  body.mural .kpi-label { font-size: 13px; min-height: 32px; letter-spacing: 0.4px; }
+  body.mural .kpi-label { font-size: 13px; min-height: 32px; }
   body.mural .kpi-sub, body.mural .kpi-foot, body.mural .kpi-delta { font-size: 13px; }
 
   body.mural .card-title { font-size: 19px; }
@@ -4342,7 +4282,7 @@
   body.mural .card-body p { font-size: 15.5px; line-height: 1.65; }
 
   body.mural .dt { font-size: 16px; }
-  body.mural .dt th { font-size: 12px; letter-spacing: 0.9px; padding: 10px 12px; }
+  body.mural .dt th { font-size: 12px; padding: 10px 12px; }
   body.mural .dt td { padding: 11px 12px; }
   body.mural .pill { font-size: 13px; padding: 3px 11px; }
   body.mural .fn-mx { font-size: 14.5px; }
@@ -4588,10 +4528,9 @@
      pilotage et garde sa sobriete, celle-ci rend compte.
   ============================================================== */
   .c10 { --c10-or:#D97B29; --c10-navy:#0C2E5C; --c10-vert:#1E7A4C;
-         --c10-creme:#FBF8F1; --c10-encre:#2B2317; --c10-pale:#EFE7D8; }
+         --c10-creme:#F6F8FB; --c10-encre:#212326; --c10-pale:#EFE7D8; }
   .c10 { background:var(--c10-creme); border-radius:14px; padding:22px 26px 26px; }
-  .c10-ent { display:flex; justify-content:space-between; font-size:10.5px; font-weight:700;
-             letter-spacing:2.2px; text-transform:uppercase; color:var(--c10-navy);
+  .c10-ent { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--c10-navy);
              opacity:.7; margin-bottom:22px; }
   .c10-ent span:last-child { color:var(--c10-or); }
 
@@ -4608,7 +4547,7 @@
   .c10-bar { height:9px; background:var(--c10-pale); border-radius:5px; overflow:hidden; }
   .c10-bar.big { height:11px; margin:10px 0 22px; }
   .c10-bar i { display:block; height:100%; background:var(--c10-or); border-radius:5px; }
-  .c10-bar.big.split i { background:linear-gradient(90deg,var(--c10-or) 0%,var(--c10-or) 100%); }
+  .c10-bar.big.split i { background:var(--c10-or); }
 
   .c10-lg { display:flex; align-items:center; gap:14px; margin-bottom:13px; }
   .c10-lg.off { opacity:.36; }
@@ -4640,7 +4579,7 @@
   .c10-item-n { font-size:42px; font-weight:800; line-height:1; color:var(--c10-encre); letter-spacing:-1px; }
   .c10-item-l { font-size:14.5px; font-weight:700; margin-top:8px; color:var(--c10-encre); }
   .c10-item-d { font-size:12.5px; color:var(--muted); margin-top:3px; }
-  .c10-sub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px;
+  .c10-sub { font-size:12px; font-weight:700;
              color:var(--c10-or); margin-bottom:10px; }
 
   .c10-portee { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; }
@@ -4675,8 +4614,7 @@
   /* Dix-sept unites de dessin, non onze : la carte est rendue a environ
      huit dixiemes de sa zone de dessin, un libelle de onze unites y
      tomberait a six points et demi. */
-  .c10-map-vide text { font-family:var(--font); font-size:17px; font-weight:700; fill:#8A7F68;
-                       letter-spacing:.3px; }
+  .c10-map-vide text { font-family:var(--font); font-size:17px; font-weight:700; fill:#8A7F68; }
 
   /* Ecrans etroits : les grands corps de la presentation ne tiennent pas
      tels quels, ils sont reduits plutot que laisses deborder. */
@@ -4738,6 +4676,8 @@
     .c10-item-l { font-size: 13.5px; }
   }
 
+  /* Libelles ecrits en minuscules dans les donnees : majuscule initiale seulement */
+  .fn-nec::first-letter, .cs2-lib::first-letter { text-transform:uppercase; }
 </style>
 </head>
 <body>
@@ -7049,9 +6989,9 @@ const VUE_SURTITRES = {
   "Qualité des données · DPSIS": { en: "Data quality · DPSIS", ar: "جودة البيانات · إدارة نظم المعلومات" },
   "Accompagnement des directions · CID": { en: "Support to directorates · CID", ar: "مواكبة الإدارات · مركز ذكاء البيانات" },
   "Carte sanitaire · DPSIS": { en: "Health facility map · DPSIS", ar: "الخريطة الصحية · إدارة نظم المعلومات" },
-  "🪑 Postes vacants · DRH": { en: "🪑 Vacant posts · DRH", ar: "🪑 الوظائف الشاغرة · إدارة الموارد البشرية" },
+  "Postes vacants · DRH": { en: "Vacant posts · DRH", ar: "الوظائف الشاغرة · إدارة الموارد البشرية" },
   "Ressources Humaines · DRH": { en: "Human Resources · DRH", ar: "الموارد البشرية · إدارة الموارد البشرية" },
-  "⚙ Vue en cours d'instrumentation": { en: "⚙ View still being instrumented", ar: "⚙ شاشة قيد التجهيز" },
+  "Vue en cours d'instrumentation": { en: "View still being instrumented", ar: "شاشة قيد التجهيز" },
   "Explorateur · CID": { en: "Explorer · CID", ar: "المستكشف · مركز ذكاء البيانات" },
   "Alertes · CID": { en: "Alerts · CID", ar: "الإنذارات · مركز ذكاء البيانات" },
   "Recherche · CID": { en: "Search · CID", ar: "البحث · مركز ذكاء البيانات" },
@@ -7065,7 +7005,7 @@ const VUE_SURTITRES = {
   "Aide à la décision · UPS-Santé": { en: "Decision support · UPS-Santé", ar: "دعم القرار · وحدة تسريع الأداء" },
   "Méthodes quantitatives · UPS-Santé": { en: "Quantitative methods · UPS-Santé", ar: "الأساليب الكمية · وحدة تسريع الأداء" },
   "Analyse approfondie · Simulation": { en: "In-depth analysis · Simulation", ar: "تحليل معمّق · المحاكاة" },
-  "◆ Classement de performance": { en: "◆ Performance ranking", ar: "◆ ترتيب الأداء" },
+  "Classement de performance": { en: "Performance ranking", ar: "ترتيب الأداء" },
   "Chaîne du froid · DIEM et DLMVSE": { en: "Cold chain · DIEM and DLMVSE", ar: "سلسلة التبريد · إدارة المنشآت وإدارة مكافحة الأمراض" },
   "Chaîne du froid · renouvellement du parc": { en: "Cold chain · fleet renewal", ar: "سلسلة التبريد · تجديد الأسطول" },
   "Ressources humaines · qualifications": { en: "Human resources · qualifications", ar: "الموارد البشرية · المؤهلات" },
@@ -7309,9 +7249,9 @@ function renderTopbar(v) {
       </div>
 
       <div class="tb-actions">
-        <button class="tb-btn${document.body.classList.contains("mural") ? " tb-btn-principal" : ""}" id="btn-mural" onclick="basculerMural()" title="Agrandir la typographie et renforcer les contrastes pour une projection en salle">⛶ Mural</button>
-        <button class="tb-btn" onclick="ouvrirSeuils()" title="Définir les seuils vert / jaune / orange / rouge">⚙ Seuils</button>
-        <button class="tb-btn" onclick="ouvrirExportPDF()" title="Exporter en PDF · tout ou partie du tableau de bord">⬇ PDF</button>
+        <button class="tb-btn${document.body.classList.contains("mural") ? " tb-btn-principal" : ""}" id="btn-mural" onclick="basculerMural()" title="Agrandir la typographie et renforcer les contrastes pour une projection en salle">Mural</button>
+        <button class="tb-btn" onclick="ouvrirSeuils()" title="Définir les seuils vert / jaune / orange / rouge">Seuils</button>
+        <button class="tb-btn" onclick="ouvrirExportPDF()" title="Exporter en PDF · tout ou partie du tableau de bord">PDF</button>
       </div>
     </div>
   `;
@@ -8058,19 +7998,19 @@ VIEWS["sao-league"] = () => {
     crumbs: ["Sao Health Challenge", tab === "im" ? "Immunisation" : tab === "sp" ? "Santé publique" : "Méthodologie"],
     html: `
       <div class="ph ph-exec">
-        <div class="ph-tag">◆ Classement de performance</div>
+        <div class="ph-tag">Classement de performance</div>
         <div class="ph-title">Sao Health Challenge</div>
         <div class="ph-sub">Classement des provinces sur le modèle de l'Immunization League Table de l'OMS, en deux volets : la performance vaccinale, puis la santé publique tous programmes.</div>
       </div>
       <div class="exec-tabs sao-tabs">
         <button class="exec-tab ${tab === 'im' ? 'on' : ''}" onclick="setSaoTab('im')">
-          <span class="et-num">01</span><div class="et-text"><div class="et-label">Immunisation</div><div class="et-meta">${ongletMeta.im}</div></div>
+          <div class="et-text"><div class="et-label">Immunisation</div><div class="et-meta">${ongletMeta.im}</div></div>
         </button>
         <button class="exec-tab ${tab === 'sp' ? 'on' : ''}" onclick="setSaoTab('sp')">
-          <span class="et-num">02</span><div class="et-text"><div class="et-label">Santé publique</div><div class="et-meta">Tous programmes</div></div>
+          <div class="et-text"><div class="et-label">Santé publique</div><div class="et-meta">Tous programmes</div></div>
         </button>
         <button class="exec-tab ${tab === 'meth' ? 'on' : ''}" onclick="setSaoTab('meth')">
-          <span class="et-num">03</span><div class="et-text"><div class="et-label">Méthodologie</div><div class="et-meta">${ongletMeta.meth}</div></div>
+          <div class="et-text"><div class="et-label">Méthodologie</div><div class="et-meta">${ongletMeta.meth}</div></div>
         </button>
       </div>
       <div class="content">${contenu}</div>
@@ -8652,7 +8592,7 @@ function cholCarteNationale() {
     const o = par[pv.id];
     if (!o) {
       const v = vigil.indexOf(pv.id) >= 0;
-      return `<path d="${geo.d}" fill="${v ? "#EDE6DA" : "var(--surface-2)"}"
+      return `<path d="${geo.d}" fill="${v ? "#E4E6E9" : "var(--surface-2)"}"
         stroke="${v ? "#B08D2A" : "#fff"}" stroke-width="${v ? 1.6 : 1}" ${v ? 'stroke-dasharray="5 3"' : ""}
         ><title>${pv.name} · aucun cas notifié${v ? " · limitrophe d'un foyer" : ""}</title></path>`;
     }
@@ -8675,7 +8615,7 @@ function cholCarteNationale() {
       <circle cx="${geo.cx}" cy="${geo.cy}" r="3.6" fill="${c}" stroke="#fff" stroke-width="1.3"/>
       <text x="${lx}" y="${ly - 6}" font-size="19" font-weight="700" fill="#1F3864">${pv.short}</text>
       <text x="${lx}" y="${ly + 14}" font-size="17" font-weight="800" fill="${c}">${o.cas} cas · ${o.deces} décès</text>
-      <text x="${lx}" y="${ly + 32}" font-size="15" fill="#75706B">${CHOL_STATUT[o.statut].lib.toLowerCase()}</text>
+      <text x="${lx}" y="${ly + 32}" font-size="15" fill="#6E7073">${CHOL_STATUT[o.statut].lib.toLowerCase()}</text>
     </g>`;
   }).join("");
 
@@ -8710,8 +8650,8 @@ function cholCarteNationale() {
   const bw = (CW - CPL - 4) / Math.max(1, sems.length);
   let cg = "";
   for (let k = 0; k <= 2; k++) { const yy = 4 + (CH - CPB - 4) * (1 - k / 2);
-    cg += `<line x1="${CPL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="#E4E0D5" stroke-width=".8"/>
-      <text x="${CPL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#75706B">${Math.round(pmax * k / 2)}</text>`; }
+    cg += `<line x1="${CPL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="#DEE0E3" stroke-width=".8"/>
+      <text x="${CPL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#6E7073">${Math.round(pmax * k / 2)}</text>`; }
   sems.forEach((sm, k) => {
     let y0 = CH - CPB;
     ordreProv.forEach(id => {
@@ -8722,7 +8662,7 @@ function cholCarteNationale() {
         height="${h.toFixed(1)}" fill="${CHOL_STATUT[par[id].statut].c}" rx=".8"><title>S${sm} · ${par[id].nom} : ${v} cas</title></rect>`;
     });
     if (k % 2 === 0 || k === sems.length - 1)
-      cg += `<text x="${(CPL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="#75706B">S${sm}</text>`;
+      cg += `<text x="${(CPL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="#6E7073">S${sm}</text>`;
   });
   const kPic = totSem.indexOf(pmax);
   const courbeHTML = `<svg viewBox="0 0 ${CW} ${CH}" style="width:100%;height:auto;display:block">${cg}</svg>`;
@@ -8786,7 +8726,7 @@ function cholCarteNationale() {
     </div>
     <div class="cn-pied">
       ${cholLegendeStatut(`<span class="chol-st-lib"><span class="chol-st-pastille" style="background:var(--surface-2);border:1px solid var(--border)"></span>Aucun cas notifié</span>
-        <span class="chol-st-lib"><span class="chol-st-pastille" style="background:#EDE6DA;border:1.5px dashed #B08D2A"></span>Limitrophe d'un foyer</span>`)}
+        <span class="chol-st-lib"><span class="chol-st-pastille" style="background:#E4E6E9;border:1.5px dashed #B08D2A"></span>Limitrophe d'un foyer</span>`)}
       <span class="cn-src">Liste linéaire de surveillance du COUSP · ${dateChol(CHOL_P && CHOL_P.meta ? CHOL_P.meta.fin : null)}${A.inconnues.length ? " · à signaler : " + A.inconnues.join(", ") + " non rattaché à une province" : ""}</span>
     </div>
   </div>`;
@@ -8888,7 +8828,7 @@ function carteCholeraChoix() {
       tip = `${info.nom} · ${lib}`;
     } else {
       const v = valeur(info);
-      fill = teinte(v) || "#E7E2D8";
+      fill = teinte(v) || "#E0E2E5";
       const lib = mode === "cas" ? info.cas + " cas" : mode === "attaque" ? (v == null ? "population ND" : Math.round(v) + " pour 100 000") : String(info.cfr).replace(".", ",") + "% de létalité";
       tip = `${info.nom} · ${lib}`;
       /* Le clignotement reste reserve a la confirmation par culture pour
@@ -9281,15 +9221,12 @@ VIEWS["cousp-deepdive"] = () => {
   const constats = `
     <div class="dd-constats">
       <div class="dd-constat dd-c1">
-        <div class="dd-num">01</div>
         <div class="dd-txt"><strong>L'épidémie a changé de territoire.</strong> Le foyer de Karal, qui portait ${eteints.length ? eteints[0].cas : ""} cas, est éteint depuis la semaine ${eteints.length ? eteints[0].der : ""}. La transmission se poursuit désormais à N'Djamena, où ${actifs.reduce((s, d) => s + d.recents, 0)} cas sont survenus sur les deux dernières semaines.</div>
       </div>
       <div class="dd-constat dd-c2">
-        <div class="dd-num">02</div>
         <div class="dd-txt"><strong>La surmortalité de N'Djamena ne s'explique pas par la gravité des cas.</strong> Hadjer Lamis reçoit une part de cas sévères plus forte (${A.mix[0].severe}% contre ${A.mix[1].severe}%) et enregistre pourtant moins de décès. À gravité égale, le risque de décès reste ${A.modele[2].OR} fois plus élevé à N'Djamena (${pFmt(A.modele[2].p)}).</div>
       </div>
       <div class="dd-constat dd-c3">
-        <div class="dd-num">03</div>
         <div class="dd-txt"><strong>Deux signes cliniques concentrent le risque.</strong> La déshydratation sévère multiplie par ${A.modele[0].OR} le risque de décès et la fièvre par ${A.modele[1].OR}. Ces deux critères, relevés à l'admission, identifient les patients à surveiller en priorité.</div>
       </div>
     </div>`;
@@ -9534,7 +9471,7 @@ VIEWS["vacc-couv"] = () => {
   const mmin=PEVP.meta.mois_min,mmax=PEVP.meta.mois_max;
   const horsPer = state.periodMode!=="month" || per<mmin || per>mmax;
   const val=(c)=>horsPer?null:((PEVP.provinces[c]||{}).couv?.[ant]?.[per] ?? null);
-  const col=(v)=>v==null?"#CBC7BE":v>=90?"#2E7D32":v>=80?"#C9A227":v>=60?"#D97B29":"#B3372F";
+  const col=(v)=>v==null?"#C5C7CA":v>=90?"#2E7D32":v>=80?"#C9A227":v>=60?"#D97B29":"#B3372F";
   /* Le selecteur d'antigene employait ses propres boutons en style
      incorpore : il prend la forme des filtres du reste du tableau de bord,
      et la selection de province devient reversible depuis la meme barre. */
@@ -9547,7 +9484,7 @@ VIEWS["vacc-couv"] = () => {
     + '</div>';
   const paths=Object.keys(PROVINCE_PATHS).map(c=>{const v=val(c);const nm=(PROVINCES.find(p=>p.id===c)||{}).name||c;
     const act = window.__provSel === c;
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${col(v)}" stroke="${act?"#1B1A16":"#F1EFEA"}" stroke-width="${act?3:1.4}" style="cursor:pointer" onclick="window.__provSel='${window.__provSel===c?"*":c}';renderMain()"><title>${nm} · ${v==null?"ND":v+"%"}</title></path>`;}).join("");
+    return `<path d="${PROVINCE_PATHS[c].d}" fill="${col(v)}" stroke="${act?"#181A1D":"#EDEFF2"}" stroke-width="${act?3:1.4}" style="cursor:pointer" onclick="window.__provSel='${window.__provSel===c?"*":c}';renderMain()"><title>${nm} · ${v==null?"ND":v+"%"}</title></path>`;}).join("");
   const sel = PROVINCE_PATHS[window.__provSel] ? window.__provSel : null;
   let panneau="";
   if(sel){
@@ -9557,7 +9494,7 @@ VIEWS["vacc-couv"] = () => {
     const vus=moisAff.map(m=>serie[m]).filter(v=>v!=null);
     const hMax=Math.max(100,...(vus.length?vus:[100]));
     const barres=moisAff.map(m=>{const v=serie[m];const h2=v==null?4:Math.max(3,v/hMax*126);
-      return `<div style="text-align:center;flex:1"><div style="height:130px;display:flex;align-items:flex-end;justify-content:center;position:relative"><div style="position:absolute;left:0;right:0;bottom:${(100/hMax*126).toFixed(1)}px;border-top:1px dashed var(--muted);opacity:.55"></div><div style="width:70%;height:${h2.toFixed(1)}px;background:${v==null?"#CBC7BE":col(v)};border-radius:3px 3px 0 0"></div></div><div style="font-size:11px;margin-top:4px">${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)}</div><div style="font-size:11px;font-weight:700">${v==null?"ND":Math.round(v)}</div></div>`;}).join("");
+      return `<div style="text-align:center;flex:1"><div style="height:130px;display:flex;align-items:flex-end;justify-content:center;position:relative"><div style="position:absolute;left:0;right:0;bottom:${(100/hMax*126).toFixed(1)}px;border-top:1px dashed var(--muted);opacity:.55"></div><div style="width:70%;height:${h2.toFixed(1)}px;background:${v==null?"#C5C7CA":col(v)};border-radius:3px 3px 0 0"></div></div><div style="font-size:11px;margin-top:4px">${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)}</div><div style="font-size:11px;font-weight:700">${v==null?"ND":Math.round(v)}</div></div>`;}).join("");
     const doses=(PEVP.provinces[sel]||{}).doses?.[ant]||null;
     const dosesTxt=doses?Object.entries(doses).map(([m,v])=>`${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)} ${v.toLocaleString("fr-FR")}`).join(" · "):"non disponibles pour cet antigène (séries RIM : Penta3, VAR1, BCG)";
     const pop=(PEVP.population_0_11||{})[sel]?.[per] ?? (PEVP.population_0_11||{})[sel]?.[mmax];
@@ -10001,10 +9938,10 @@ function carteDomaine(dom, crumbs, tag, titre) {
   const val=(c)=>hors?null:((D.provinces[c]||{})[ind]?.[per]??null);
   const fcfa=D.unite==="fcfa";
   const maxV=fcfa?Math.max(1,...Object.values(D.provinces).map(p=>Math.abs(p[ind]?.[per]??0))):100;
-  const col=(v)=>v==null?"#CBC7BE":fcfa?(v<0?"#B3372F":"#1F3864"):v>=90?"#2E7D32":v>=80?"#C9A227":v>=60?"#D97B29":"#B3372F";
+  const col=(v)=>v==null?"#C5C7CA":fcfa?(v<0?"#B3372F":"#1F3864"):v>=90?"#2E7D32":v>=80?"#C9A227":v>=60?"#D97B29":"#B3372F";
   const selI=D.indicateurs.map(a=>`<button onclick="window['${selKey}']='${a.replace(/'/g,"\\'")}';renderMain()" style="padding:5px 11px;border-radius:16px;border:1px solid var(--line);cursor:pointer;background:${a===ind?'#1F3864':'#fff'};color:${a===ind?'#fff':'var(--body)'};font:600 12px/1 inherit;">${a}</button>`).join(" ");
   const paths=Object.keys(PROVINCE_PATHS).map(c=>{const v=val(c);const nm=(PROVINCES.find(p=>p.id===c)||{}).name||c;
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${col(v)}" stroke="#F1EFEA" stroke-width="1.4" style="cursor:pointer" onclick="window.__provSel='${c}';renderMain()"><title>${nm} · ${v==null?"ND":fcfa?v.toLocaleString("fr-FR")+" FCFA":v+"%"}</title></path>`;}).join("");
+    return `<path d="${PROVINCE_PATHS[c].d}" fill="${col(v)}" stroke="#EDEFF2" stroke-width="1.4" style="cursor:pointer" onclick="window.__provSel='${c}';renderMain()"><title>${nm} · ${v==null?"ND":fcfa?v.toLocaleString("fr-FR")+" FCFA":v+"%"}</title></path>`;}).join("");
   let pan="";
   const sel=window.__provSel;
   if(sel){
@@ -10012,7 +9949,7 @@ function carteDomaine(dom, crumbs, tag, titre) {
     const serie=(D.provinces[sel]||{})[ind]||{};
     const MA=cidMoisDeLAnnee(2026);
     const barres=MA.map(m=>{const v=serie[m];const h2=v==null?4:fcfa?Math.max(6,Math.min(120,Math.abs(v)/maxV*120)):Math.min(120,v*1.1);
-      return `<div style="text-align:center;flex:1"><div style="height:130px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:${h2}px;background:${v==null?"#CBC7BE":col(v)};border-radius:3px 3px 0 0"></div></div><div style="font-size:11px;margin-top:4px">${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)}</div><div style="font-size:11px;font-weight:700">${v==null?"ND":Math.round(v)}</div></div>`;}).join("");
+      return `<div style="text-align:center;flex:1"><div style="height:130px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:${h2}px;background:${v==null?"#C5C7CA":col(v)};border-radius:3px 3px 0 0"></div></div><div style="font-size:11px;margin-top:4px">${MOIS_NOMS[Number(m.slice(5))-1].slice(0,3)}</div><div style="font-size:11px;font-weight:700">${v==null?"ND":Math.round(v)}</div></div>`;}).join("");
     pan=card(nm+" · "+ind,"Série mensuelle 2026 · "+(D.libelles[ind]||""),
       `<div style="display:flex;gap:4px;padding:6px 2px">${barres}</div>`,
       "Source : "+PROGM.meta.source+". ND affiché pour toute valeur absente, aucune interpolation.");
@@ -10059,7 +9996,7 @@ VIEWS["drh-vacance"] = () => ({
   crumbs:["Ressources Humaines","Postes vacants"],
   html: `
     <div class="ph">
-      <div class="ph-tag">🪑 Postes vacants · DRH</div>
+      <div class="ph-tag">Postes vacants · DRH</div>
       <div class="ph-title">Postes vacants par catégorie</div>
       <div class="ph-sub">Vacance de postes critiques · suivi IHRIS.</div>
     </div>
@@ -10082,7 +10019,7 @@ function placeholderView(subId) {
     crumbs:["Section","Vue"],
     html: `
       <div class="ph">
-        <div class="ph-tag">⚙ Vue en cours d'instrumentation</div>
+        <div class="ph-tag">Vue en cours d'instrumentation</div>
         <div class="ph-title">${subId}</div>
         <div class="ph-sub">Cette vue est intégrée dans la roadmap T3 2026 de la Salle des Indicateurs.</div>
       </div>
@@ -10216,13 +10153,13 @@ function renderLineChart(series, opts = {}) {
     const v = yMin + (yRange * i / yTicks);
     const y = p.t + innerH - (innerH * i / yTicks);
     grid.push(`<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.5" stroke-dasharray="2 3"/>`);
-    grid.push(`<text x="${p.l-6}" y="${(y+3).toFixed(1)}" font-size="9" fill="#A09A93" text-anchor="end" font-family="JetBrains Mono">${Math.round(v)}</text>`);
+    grid.push(`<text x="${p.l-6}" y="${(y+3).toFixed(1)}" font-size="9" fill="#989A9D" text-anchor="end" font-family="JetBrains Mono">${Math.round(v)}</text>`);
   }
 
   const xLabels = months.map((m, i) => {
     if (i % 2 !== 0 && i !== months.length - 1) return '';
     const x = p.l + i * xStep;
-    return `<text x="${x.toFixed(1)}" y="${h-6}" font-size="9" fill="#A09A93" text-anchor="middle">${m}</text>`;
+    return `<text x="${x.toFixed(1)}" y="${h-6}" font-size="9" fill="#989A9D" text-anchor="middle">${m}</text>`;
   }).join("");
 
   // Areas (rendered first, behind lines)
@@ -10278,7 +10215,7 @@ function yoySeriesData(metric, scope = "national") {
     return valeurNatPeriode(metric, periode);
   });
   const series = [{ name: `Année ${annee}`, data: serieAnnee(annee), color: "#1F3864", style: "solid", opacity: 1 }];
-  [[annee - 1, "#A09A93"], [annee - 2, "#CEC8BA"]].forEach(([a, c]) => {
+  [[annee - 1, "#989A9D"], [annee - 2, "#C6C8CB"]].forEach(([a, c]) => {
     const d = serieAnnee(a);
     if (d.some(v => v != null)) series.push({ name: `Année ${a}`, data: d, color: c, style: "dashed", opacity: 0.9 });
   });
@@ -10697,13 +10634,13 @@ function cidFmtNb(v) { return v == null ? "ND" : Number(v).toLocaleString("fr-FR
 /* ---- choroplethe generique (valeurs indexees par identifiant province) ---- */
 function cidCarte(valeurs, opts) {
   opts = opts || {};
-  const couleur = opts.couleur || (v => v == null ? "#CBC7BE" : v >= 90 ? "#2E7D32" : v >= 80 ? "#C9A227" : v >= 60 ? "#D97B29" : "#B3372F");
+  const couleur = opts.couleur || (v => v == null ? "#C5C7CA" : v >= 90 ? "#2E7D32" : v >= 80 ? "#C9A227" : v >= 60 ? "#D97B29" : "#B3372F");
   const format = opts.format || (v => v == null ? "ND" : v + "%");
   const clic = opts.clic || "";
   const paths = Object.keys(PROVINCE_PATHS).map(c => {
     const v = valeurs[c] === undefined ? null : valeurs[c];
     const action = clic ? ` style="cursor:pointer" onclick="${clic}('${c}')"` : "";
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${couleur(v)}" stroke="#F1EFEA" stroke-width="1.4"${action}><title>${cidProvNom(c)} · ${format(v)}</title></path>`;
+    return `<path d="${PROVINCE_PATHS[c].d}" fill="${couleur(v)}" stroke="#EDEFF2" stroke-width="1.4"${action}><title>${cidProvNom(c)} · ${format(v)}</title></path>`;
   }).join("");
   /* Etiquettes portees sur la carte : nom court et valeur, pour que la lecture
      ne depende pas du survol. Masquees si la province est trop petite. */
@@ -10725,7 +10662,7 @@ const CID_CENTROIDES = {"TIB": [206.1, 194.4], "BRK": [272.1, 287.6], "EOU": [44
 function cidEchelleVolume(valeurs) {
   const vs = Object.values(valeurs).filter(v => v != null && v > 0);
   const max = vs.length ? Math.max(...vs) : 1;
-  return v => v == null ? "#CBC7BE" : v < 0 ? "#B3372F" : v === 0 ? "#E6E2D8" :
+  return v => v == null ? "#C5C7CA" : v < 0 ? "#B3372F" : v === 0 ? "#E0E2E5" :
     ["#DBE3F0", "#AFC0DB", "#7E97BF", "#4E6FA0", "#1F3864"][Math.min(4, Math.floor((v / max) * 4.999))];
 }
 
@@ -11073,7 +11010,7 @@ function cidFilAlertes(max) {
   ).join("");
   return `<div class="cid-alertes">
     <div class="cid-alertes-tete">
-      <span class="cid-alertes-titre">◆ Alertes actives</span>
+      <span class="cid-alertes-titre">Alertes actives</span>
       <button class="cid-alertes-tout" onclick="selectSub('explor','explor-alert')">${A.length} au total · tout voir →</button>
     </div>
     <div class="cid-alertes-liste">${items}</div>
@@ -11216,7 +11153,7 @@ VIEWS["min-overview"] = () => {
   })();
 
   /* rendu compact premium : tuile par indicateur */
-  const ragCol = { green: "#2E7D32", yellow: "#C9A227", orange: "#D97B29", red: "#B3372F", na: "#A09A93" };
+  const ragCol = { green: "#2E7D32", yellow: "#C9A227", orange: "#D97B29", red: "#B3372F", na: "#989A9D" };
   const ckTile = (o) => {
     const col = ragCol[o.rag] || ragCol.na;
     const red = o.rag === "red";
@@ -11225,7 +11162,7 @@ VIEWS["min-overview"] = () => {
     const tgt = /[%a-zA-Zé\u2264\u2265\/]/.test(String(o.target)) ? o.target : o.target + (o.unit || "");
     return `<div class="ck2-tile${red ? " ck2-red" : ""}" style="--rc:${col}">
       <div class="ck2-top">
-        <span class="ck2-num">${o.n}</span>
+        <span></span>
         <span class="ck2-stat" style="color:${col}">${red ? '<span class="ck2-dot"></span>' : ''}${ragLabel(o.rag)}</span>
       </div>
       <div class="ck2-label">${o.label}</div>
@@ -11263,7 +11200,7 @@ VIEWS["min-overview"] = () => {
   const insBanniere = `
     <div class="ck2-ins">
       <div class="ck2-ins-tete">
-        <div class="ck2-ins-titre">◆ Lecture de la situation</div>
+        <div class="ck2-ins-titre">Lecture de la situation</div>
         <div class="ck2-ins-badges">
           ${nRouge ? `<span class="ck2-badge-rouge"><span class="ck2-dot"></span>${nRouge} au rouge</span>` : `<span class="ck2-badge-vert">Aucun au rouge</span>`}
           ${nOrange ? `<span class="ck2-badge-orange">${nOrange} sous surveillance</span>` : ""}
@@ -11345,7 +11282,7 @@ VIEWS["min-overview"] = () => {
     <div class="copil">
       <div class="copil-tete">
         <div>
-          <div class="copil-kicker">◆ Comité de pilotage</div>
+          <div class="copil-kicker">Comité de pilotage</div>
           <div class="copil-titre">Relevé de décisions et mise en œuvre</div>
         </div>
         <div class="copil-resume">${decs.length} recommandation${decs.length > 1 ? "s" : ""} suivie${decs.length > 1 ? "s" : ""}${nRetard ? ` · <span class="copil-retard">${nRetard} en retard</span>` : ""}</div>
@@ -11438,16 +11375,16 @@ VIEWS["dpsis-comp"] = () => {
       <div class="g-2-1">
         ${card("Complétude RMA · 2026 contre 2025", "Série nationale mensuelle, cible 95%", renderLineChart([
           { name: "2026", data: serieNat("comp", 2026), color: "#1F3864", style: "solid" },
-          { name: "2025", data: serieNat("comp", 2025), color: "#A09A93", style: "dash" },
+          { name: "2025", data: serieNat("comp", 2025), color: "#989A9D", style: "dash" },
         ]), "Source : " + DPSISQ.meta.source)}
         ${card("Promptitude RMA · 2026 contre 2025", "Série nationale mensuelle, cible 90%", renderLineChart([
           { name: "2026", data: serieNat("promp", 2026), color: "#856722", style: "solid" },
-          { name: "2025", data: serieNat("promp", 2025), color: "#A09A93", style: "dash" },
+          { name: "2025", data: serieNat("promp", 2025), color: "#989A9D", style: "dash" },
         ]), "")}
       </div>
       <div class="g-2-1">
         ${card("Complétude RMA par province · " + cidMois(perAff), "Vert ≥ 95 · jaune ≥ 90 · orange ≥ 80 · rouge en deçà · gris ND",
-          cidCarte(valProv, { couleur: v => v == null ? "#CBC7BE" : v >= 95 ? "#2E7D32" : v >= 90 ? "#C9A227" : v >= 80 ? "#D97B29" : "#B3372F" }), "")}
+          cidCarte(valProv, { couleur: v => v == null ? "#C5C7CA" : v >= 95 ? "#2E7D32" : v >= 90 ? "#C9A227" : v >= 80 ? "#D97B29" : "#B3372F" }), "")}
         ${card("Provinces à renforcer", "Huit complétudes les plus basses · " + cidMois(perAff), renderBars(pires.map(id => ({
           label: cidProvNom(id), val: valProv[id], target: 95, rag: pevRag(valProv[id], 95), showVal: valProv[id] + "%"
         }))), "")}
@@ -11649,7 +11586,7 @@ function cdfBornes(mes) {
   return [1, 2, 3, 4].map(k => v[Math.floor(v.length * k / 5)]);
 }
 function cdfCoul(v, b, sens) {
-  if (v == null || !b.length) return "#CEC8BA";
+  if (v == null || !b.length) return "#C6C8CB";
   let k = 0; while (k < b.length && v >= b[k]) k++;
   return INFRA_PAL[sens > 0 ? k : 4 - k];
 }
@@ -11696,7 +11633,7 @@ VIEWS["diem-cdf"] = function () {
     const paths = Object.keys(PROVINCE_PATHS).map(function (id) {
       const v = vals[id];
       return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + cdfCoul(v, bornes, def.sens)
-        + '" stroke="' + (S.prov === id ? "#1B1A16" : "#F1EFEA") + '" stroke-width="' + (S.prov === id ? 3 : 1.4) + '"'
+        + '" stroke="' + (S.prov === id ? "#181A1D" : "#EDEFF2") + '" stroke-width="' + (S.prov === id ? 3 : 1.4) + '"'
         + ' style="cursor:pointer" onclick="window.__cdfProv=\'' + (S.prov === id ? "*" : id) + '\';renderMain()">'
         + '<title>' + cidProvNom(id) + ' · ' + fmt(v, def.u) + '</title></path>';
     }).join("");
@@ -11755,7 +11692,7 @@ VIEWS["diem-cdf"] = function () {
       return '<g style="cursor:pointer" onclick="window.__cdfProv=\'' + (on ? "*" : p.id) + '\';renderMain()">'
         + '<circle cx="' + px(p.couv_parc).toFixed(1) + '" cy="' + py(p.part_hs).toFixed(1) + '" r="' + (on ? 8 : 5.5)
         + '" fill="' + (crit ? "#B3372F" : "#4B6A8A") + '" fill-opacity="' + (on ? 1 : .78)
-        + '" stroke="#F1EFEA" stroke-width="1.4"><title>' + cidProvNom(p.id) + ' · couverture '
+        + '" stroke="#EDEFF2" stroke-width="1.4"><title>' + cidProvNom(p.id) + ' · couverture '
         + d1(p.couv_parc) + ' % · hors service ' + d1(p.part_hs) + ' %</title></circle>'
         + ((crit || on) ? '<text x="' + (px(p.couv_parc) + 9).toFixed(1) + '" y="' + (py(p.part_hs) + 3.5).toFixed(1)
           + '" font-size="10" fill="var(--ink)">' + nom + '</text>' : "")
@@ -11881,7 +11818,7 @@ VIEWS["diem-cdf-renouv"] = function () {
         return '<tr><td style="text-align:left">' + f.src + '</td><td>' + nb(f.n) + '</td>'
           + '<td>' + d1(f.n / M.n_equipements * 100) + ' %</td>'
           + '<td style="width:34%"><div style="height:9px;border-radius:3px;background:'
-          + (f.src === "Non renseigné" ? "#CEC8BA" : "#4B6A8A") + ';width:'
+          + (f.src === "Non renseigné" ? "#C6C8CB" : "#4B6A8A") + ';width:'
           + (f.n / FIN[0].n * 100).toFixed(1) + '%"></div></td></tr>';
       }).join("")
     + '</tbody></table></div>';
@@ -11995,7 +11932,7 @@ VIEWS["c10-traj"] = function () {
   const pres = C10.presence;
   const paths = Object.keys(PROVINCE_PATHS).map(function (id) {
       const on = !!pres[id];
-      return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + (on ? "#E8C9A0" : "#F1EDE4")
+      return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + (on ? "#E8C9A0" : "#EBEDF0")
         + '" stroke="#FFFFFF" stroke-width="1.4"><title>' + cidProvNom(id)
         + (on ? " · ouvrages livrés : " + pres[id].join(" et ") : " · aucun ouvrage au classeur")
         + '</title></path>';
@@ -12238,7 +12175,7 @@ VIEWS["dpml-dispo"] = () => {
           cidCarte(valProv, { couleur: cidEchelleVolume(valProv), format: v => v == null ? "ND" : cidFmtNb(v) + " unités" }), "Source : " + DPML.meta.source)}
         ${card("Série nationale · 2026 contre 2025", prod.libelle + " · stock de fin de mois", renderLineChart([
           { name: "2026", data: cidAnnee(natS, 2026), color: "#1F3864", style: "solid" },
-          { name: "2025", data: cidAnnee(natS, 2025), color: "#A09A93", style: "dash" },
+          { name: "2025", data: cidAnnee(natS, 2025), color: "#989A9D", style: "dash" },
         ]), "La ligne TCHAD de l'export est portée en national, sans recalcul.")}
       </div>
     </div>` };
@@ -12277,14 +12214,14 @@ VIEWS["dpml-rupt"] = () => {
       </div>
       <div class="g-2-1">
         ${card("FOSA en rupture par province · " + cidMois(derP), "Vert ≤ 5 · jaune ≤ 15 · orange ≤ 25 · rouge au delà · gris sans relevé pour le mois",
-          cidCarte(valProv, { couleur: v => v == null ? "#CBC7BE" : v <= 5 ? "#2E7D32" : v <= 15 ? "#C9A227" : v <= 25 ? "#D97B29" : "#B3372F" }), "Source : " + DPML.meta.source)}
+          cidCarte(valProv, { couleur: v => v == null ? "#C5C7CA" : v <= 5 ? "#2E7D32" : v <= 15 ? "#C9A227" : v <= 25 ? "#D97B29" : "#B3372F" }), "Source : " + DPML.meta.source)}
         ${card("Provinces les plus touchées", prod.libelle + " · " + cidMois(derP), renderBars(tries.map(id => ({
           label: cidProvNom(id), val: valProv[id], target: 5, rag: valProv[id] <= 5 ? "green" : valProv[id] <= 25 ? "orange" : "red", showVal: valProv[id] + "%"
         }))), "")}
       </div>
       ${card("Série nationale 2024 et 2025", prod.libelle + " · part de FOSA en rupture", renderLineChart([
         { name: "2025", data: cidAnnee(natS, 2025), color: "#8C4038", style: "solid" },
-        { name: "2024", data: cidAnnee(natS, 2024), color: "#A09A93", style: "dash" },
+        { name: "2024", data: cidAnnee(natS, 2024), color: "#989A9D", style: "dash" },
       ]), "")}
     </div>` };
 };
@@ -12363,7 +12300,7 @@ VIEWS["vacc-surv"] = () => {
       <div class="g-2-1">
         ${card("Taux d'attaque par province · " + cidMois(perAff), "Teinte selon l'intensité relative du mois · gris ND",
           cidCarte(valProv, {
-            couleur: v => v == null ? "#CBC7BE" : v === 0 ? "#E6F0E7" : v < maxProv * 0.34 ? "#E8C9A0" : v < maxProv * 0.67 ? "#D97B29" : "#B3372F",
+            couleur: v => v == null ? "#C5C7CA" : v === 0 ? "#E6F0E7" : v < maxProv * 0.34 ? "#E8C9A0" : v < maxProv * 0.67 ? "#D97B29" : "#B3372F",
             format: v => v == null ? "ND" : v + " /100 000"
           }), "Source : " + SURV.meta.source)}
         ${card("Série nationale · taux d'attaque et létalité", malDef.libelle + " · douze derniers mois", renderLineChart([
@@ -12676,7 +12613,7 @@ VIEWS["dsr-mat"] = () => {
   const inverse = carteInd === "mort_mat_hosp";
   const seuil = { mort_mat_hosp: [350, 700, 1500], cpn1: [95, 80, 60], acc_qualifie: [70, 55, 40], gatpa: [90, 75, 60] }[carteInd] || [80, 60, 40];
   const coul = v => {
-    if (v == null) return "#CBC7BE";
+    if (v == null) return "#C5C7CA";
     if (inverse) return v <= seuil[0] ? "#2E7D32" : v <= seuil[1] ? "#C9A227" : v <= seuil[2] ? "#D97B29" : "#B3372F";
     return v >= seuil[0] ? "#2E7D32" : v >= seuil[1] ? "#C9A227" : v >= seuil[2] ? "#D97B29" : "#B3372F";
   };
@@ -12703,7 +12640,7 @@ VIEWS["dsr-mat"] = () => {
         ]), "Source : " + DSRN.meta.source)}
         ${card("Mortalité maternelle hospitalière · série nationale", "Pour 100 000 naissances vivantes en formation sanitaire", renderLineChart([
           { name: "2026", data: cidAnnee(DSRN.indicateurs.mort_mat_hosp.serie, 2026), color: "#8C4A5E", style: "solid" },
-          { name: "2025", data: cidAnnee(DSRN.indicateurs.mort_mat_hosp.serie, 2025), color: "#A09A93", style: "dash" },
+          { name: "2025", data: cidAnnee(DSRN.indicateurs.mort_mat_hosp.serie, 2025), color: "#989A9D", style: "dash" },
         ]), "")}
       </div>
       ${card("Indicateurs adossés à la consultation prénatale", "Ce que la CPN doit délivrer au-delà du contact", `
@@ -12763,7 +12700,7 @@ VIEWS["dsr-neonat"] = () => {
   const carteInd = window.__dsrNeoCarte || "deces_neonat";
   const { val: valProv, per: derPProv } = dsrValProv(carteInd);
   const bornes = { deces_neonat: [1, 2, 4], faible_poids: [5, 10, 15], mortinat: [10, 20, 30] }[carteInd] || [1, 2, 4];
-  const coul = v => v == null ? "#CBC7BE" : v <= bornes[0] ? "#2E7D32" : v <= bornes[1] ? "#C9A227" : v <= bornes[2] ? "#D97B29" : "#B3372F";
+  const coul = v => v == null ? "#C5C7CA" : v <= bornes[0] ? "#2E7D32" : v <= bornes[1] ? "#C9A227" : v <= bornes[2] ? "#D97B29" : "#B3372F";
   const libCarte = DSRP && DSRP.indicateurs[carteInd] ? DSRP.indicateurs[carteInd].libelle : carteInd;
   const uniteCarte = DSRP && DSRP.indicateurs[carteInd] ? DSRP.indicateurs[carteInd].unite : "%";
   const pires = Object.keys(valProv).filter(id => valProv[id] != null)
@@ -12783,7 +12720,7 @@ VIEWS["dsr-neonat"] = () => {
         ${card("Décès néonatals précoces et faible poids · séries nationales", "Relevé mensuel, 2026 rapporté à 2025", renderLineChart([
           { name: "Décès néonatals précoces ‰", data: cidAnnee(DSRN.indicateurs.deces_neonat.serie, 2026), color: "#8C4A5E", style: "solid" },
           { name: "Faible poids de naissance %", data: cidAnnee(DSRN.indicateurs.faible_poids.serie, 2026), color: "#1F3864", style: "solid" },
-          { name: "Décès néonatals précoces 2025", data: cidAnnee(DSRN.indicateurs.deces_neonat.serie, 2025), color: "#A09A93", style: "dash" },
+          { name: "Décès néonatals précoces 2025", data: cidAnnee(DSRN.indicateurs.deces_neonat.serie, 2025), color: "#989A9D", style: "dash" },
         ]), "Source : " + DSRN.meta.source)}
         ${card("Ce que ces séries ne disent pas", "Portée des deux indicateurs alimentés", `
           <table class="tbl-s">
@@ -12877,7 +12814,7 @@ VIEWS["dsr-pf"] = () => {
           { name: "Pilules et injectables", data: cidAnnee(courtes, 2026), color: "#B4913C", style: "solid" },
         ]), DSRP ? "Source : " + DSRP.meta.source : "")}
         ${card("Prévalence contraceptive par province · " + (derPProv ? cidMois(derPProv) : "ND"), "Vert ≥ 30 · jaune ≥ 20 · orange ≥ 10 · rouge en deçà · gris ND",
-          DSRP ? cidCarte(valProv, { couleur: v => v == null ? "#CBC7BE" : v >= 30 ? "#2E7D32" : v >= 20 ? "#C9A227" : v >= 10 ? "#D97B29" : "#B3372F" }) : '<div class="cid-res-note">Relevé provincial non chargé.</div>', "")}
+          DSRP ? cidCarte(valProv, { couleur: v => v == null ? "#C5C7CA" : v >= 30 ? "#2E7D32" : v >= 20 ? "#C9A227" : v >= 10 ? "#D97B29" : "#B3372F" }) : '<div class="cid-res-note">Relevé provincial non chargé.</div>', "")}
       </div>
     </div>` };
 };
@@ -12929,7 +12866,7 @@ VIEWS["dsr-sraj"] = () => {
       <div class="g-2-1">
         ${card("Recrutement des moins de 19 ans en planification familiale", "Effectif mensuel et part dans le total des nouvelles acceptantes", renderLineChart([
           { name: "Moins de 19 ans", data: cidAnnee(jeunes, 2026), color: "#8C4A5E", style: "solid" },
-          { name: "20 ans et plus", data: cidAnnee(adultes, 2026), color: "#A09A93", style: "solid" },
+          { name: "20 ans et plus", data: cidAnnee(adultes, 2026), color: "#989A9D", style: "solid" },
         ]), "Source : " + DSRP.meta.source + ". Dernier relevé : " + cidFmtNb(dV.v) + " nouvelles acceptantes de moins de 19 ans, soit " + (dJ.v == null ? "ND" : String(dJ.v).replace(".", ",") + "%") + " du total.")}
         ${card("Ce que cet indicateur mesure, et ce qu'il ne mesure pas", "Portée de la seule série disponible", `
           <div class="cid-res-note">La part des moins de dix-neuf ans porte sur les femmes qui se présentent pour une première contraception. Elle décrit la composition du recrutement, elle ne dit rien du nombre d'adolescentes couvertes rapporté à leur effectif dans la population. Une part élevée peut signaler un bon accès des jeunes comme un faible recours des femmes plus âgées.</div>
@@ -12938,7 +12875,7 @@ VIEWS["dsr-sraj"] = () => {
       </div>
       <div class="g-2-1">
         ${card("Part des moins de 19 ans par province · " + (derP ? cidMois(derP) : "ND"), "Parmi les nouvelles acceptantes · gris ND",
-          cidCarte(partProv, { couleur: v => v == null ? "#CBC7BE" : v >= 30 ? "#1F3864" : v >= 20 ? "#4A6B9A" : v >= 10 ? "#8FA6C4" : "#CBD5E2" }),
+          cidCarte(partProv, { couleur: v => v == null ? "#C5C7CA" : v >= 30 ? "#1F3864" : v >= 20 ? "#4A6B9A" : v >= 10 ? "#8FA6C4" : "#CBD5E2" }),
           "L'échelle est neutre : aucune valeur cible n'est fixée pour la composition par âge du recrutement.")}
         ${card("Provinces où les jeunes pèsent le plus dans le recrutement", "Part des moins de 19 ans", renderBars(hauts.map(id => ({
           label: cidProvNom(id), val: partProv[id], target: null, rag: "na", showVal: String(partProv[id]).replace(".", ",") + "%"
@@ -13008,7 +12945,7 @@ VIEWS["dsr-stock"] = () => {
           cidCarte(valProv, { couleur: cidEchelleVolume(valProv), format: v => v == null ? "ND" : cidFmtNb(v) + " unités" }), "Source : " + DSRP.meta.source)}
         ${card("Somme des provinces · 2026 contre 2025", lib, renderLineChart([
           { name: "2026", data: cidAnnee(natSerie, 2026), color: "#1F3864", style: "solid" },
-          { name: "2025", data: cidAnnee(natSerie, 2025), color: "#A09A93", style: "dash" },
+          { name: "2025", data: cidAnnee(natSerie, 2025), color: "#989A9D", style: "dash" },
         ]), "Somme des stocks provinciaux déclarés, sensible aux provinces manquantes du mois.")}
       </div>
     </div>` };
@@ -13063,7 +13000,7 @@ VIEWS["explor-comp"] = () => {
   }));
   if (ind.natDispo) {
     const nat = ind.serie(null);
-    if (nat) series.push({ name: "National", color: "#75706B", style: "dash", data: cidAnnee(nat, Number(annee)) });
+    if (nat) series.push({ name: "National", color: "#6E7073", style: "dash", data: cidAnnee(nat, Number(annee)) });
   }
   const aDonnees = series.some(s => s.data.some(v => v != null));
 
@@ -13208,7 +13145,7 @@ const MDO_LISTE = [
   { c: "fievre jaune", l: "Fièvre jaune", det: "Surveillance par cas suspect avec confirmation biologique" },
   { c: "tnn",          l: "Tétanos néonatal", det: "Indicateur de la protection des femmes en âge de procréer" }
 ];
-const MDO_RAMPE = ["#EDE6DA", "#E3C98A", "#D97B29", "#B3372F", "#7C2018"];
+const MDO_RAMPE = ["#E4E6E9", "#E3C98A", "#D97B29", "#B3372F", "#7C2018"];
 function setMdo(c) { state.mdo = c; renderMain(); }
 function mdoCoul(v, vmax) {
   if (v == null) return "var(--surface-2)";
@@ -13257,14 +13194,14 @@ VIEWS["explor-mdo"] = () => {
   const CW = 680, CH = 84, PL = 34, PB = 15, bw = (CW - PL - 4) / Math.max(1, serie.length);
   let cg = "";
   for (let k = 0; k <= 2; k++) { const yy = 4 + (CH - PB - 4) * (1 - k / 2);
-    cg += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="#E4E0D5" stroke-width=".8"/>
-      <text x="${PL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#75706B">${d1(smax * k / 2)}</text>`; }
+    cg += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="#DEE0E3" stroke-width=".8"/>
+      <text x="${PL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#6E7073">${d1(smax * k / 2)}</text>`; }
   serie.forEach((v, k) => {
     if (v != null) { const h = (CH - PB - 4) * v / smax;
       cg += `<rect x="${(PL + k * bw + bw * .16).toFixed(1)}" y="${(CH - PB - h).toFixed(1)}" width="${(bw * .68).toFixed(1)}"
         height="${h.toFixed(1)}" fill="${mdoCoul(v, smax)}" rx=".8"><title>${cidMois(pers[k])} : ${d1(v)} pour 100 000</title></rect>`; }
     if (k % 2 === 0 || k === serie.length - 1)
-      cg += `<text x="${(PL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="#75706B">${cidMoisC(pers[k]).split(" ")[0]}</text>`;
+      cg += `<text x="${(PL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="#6E7073">${cidMoisC(pers[k]).split(" ")[0]}</text>`;
   });
 
   const paths = PROVINCES.map(p => {
@@ -13518,13 +13455,13 @@ VIEWS["explor-dd"] = () => {
   function dbar(metric, n, seuil, inverse) {
     const v = dserie(metric, n), mx = Math.max(...v.filter(x => x != null), 1) * 1.2;
     const W = 620, H = 130, PL = 34, PB = 20, iw = W - PL - 8, ih = H - PB - 8, bw = iw / v.length;
-    const col = x => x == null ? "#CEC8BA"
+    const col = x => x == null ? "#C6C8CB"
       : (inverse ? (x <= seuil ? "#2E6B3F" : x <= seuil * 1.6 ? "#B4913C" : "#A02233")
                  : (x >= seuil ? "#2E6B3F" : x >= seuil * 0.75 ? "#B4913C" : "#A02233"));
     let g = "";
     for (let i = 0; i < 4; i++) { const y = 8 + ih - ih * i / 3;
-      g += `<line x1="${PL}" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#E4E0D5"/>` +
-           `<text x="${PL - 6}" y="${y + 4}" text-anchor="end" font-size="9" fill="#75706B">${Math.round(mx * i / 3)}</text>`; }
+      g += `<line x1="${PL}" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#DEE0E3"/>` +
+           `<text x="${PL - 6}" y="${y + 4}" text-anchor="end" font-size="9" fill="#6E7073">${Math.round(mx * i / 3)}</text>`; }
     v.forEach((x, i) => { if (x == null) return;
       const h = ih * x / mx;
       g += `<rect x="${(PL + i * bw + bw * .2).toFixed(1)}" y="${(8 + ih - h).toFixed(1)}" width="${(bw * .6).toFixed(1)}" height="${h.toFixed(1)}" fill="${col(x)}" rx="1"><title>${x}</title></rect>`; });
@@ -13640,7 +13577,7 @@ VIEWS["vacc-deepdive"] = () => {
   const casMax = D.cascade.slice().sort((a, b) => b.perte - a.perte)[0];
 
   const constats = `<div class="dd-constats">
-    <div class="dd-constat dd-c1"><div class="dd-num">01</div><div class="dd-txt">
+    <div class="dd-constat dd-c1"><div class="dd-txt">
       <strong>Le vaccin est là où l'on ne vaccine pas.</strong> La corrélation entre couverture Penta3 et mois de
       stock est de ${String(M.correlation_couv_mos).replace(".", ",")} sur ${M.n_prov} provinces : plus une province
       vaccine, moins elle garde de tampon. ${abond.length ? `${abond[0].nom} conserve ${d1(abond[0].mos)} mois de
@@ -13648,13 +13585,13 @@ VIEWS["vacc-deepdive"] = () => {
       ${tendu.length ? `${tendu[0].nom} tourne à ${d1(tendu[0].mos)} mois` : "les meilleures provinces tournent sous un demi-mois"}.
       Le déficit de couverture ne vient pas d'un manque de doses.
     </div></div>
-    <div class="dd-constat dd-c2"><div class="dd-num">02</div><div class="dd-txt">
+    <div class="dd-constat dd-c2"><div class="dd-txt">
       <strong>${n80} provinces sur ${D.quadrant.length} portent quatre cinquièmes du déficit.</strong>
       ${nb(M.total_deficit)} enfants n'ont pas reçu leur Penta3 sur le semestre. ${par[0].nom} en concentre
       ${d1(par[0].part)}% à elle seule. Une action nationale uniforme dépense l'essentiel de son effort là où
       l'écart est déjà refermé.
     </div></div>
-    <div class="dd-constat dd-c3"><div class="dd-num">03</div><div class="dd-txt">
+    <div class="dd-constat dd-c3"><div class="dd-txt">
       <strong>Le système capte les enfants, il ne les retient pas.</strong> Le premier contact dépasse la cible,
       la perte se joue aux doses suivantes : ${casMax.paire} coûte ${d1(casMax.perte)} points. La rétention entre
       contacts, non le recrutement initial, commande la couverture complète.
@@ -13675,10 +13612,10 @@ VIEWS["vacc-deepdive"] = () => {
            <rect x="${X(90)}" y="${Y(1)}" width="${PL + iw - X(90)}" height="${PT + ih - Y(1)}" fill="#F6EED6" opacity=".5"/>
            <rect x="${X(90)}" y="${PT}" width="${PL + iw - X(90)}" height="${Y(1) - PT}" fill="#D8EBDD" opacity=".4"/>`;
   [0.25, 0.5, 1, 2, 4].forEach(v => {
-    g += `<line x1="${PL}" y1="${Y(v)}" x2="${PL + iw}" y2="${Y(v)}" stroke="#E4E0D5"/>
+    g += `<line x1="${PL}" y1="${Y(v)}" x2="${PL + iw}" y2="${Y(v)}" stroke="#DEE0E3"/>
           <text x="${PL - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${String(v).replace(".", ",")}</text>`; });
   [0, 30, 60, 90, 120].forEach(v => {
-    g += `<line x1="${X(v)}" y1="${PT}" x2="${X(v)}" y2="${PT + ih}" stroke="#E4E0D5"/>
+    g += `<line x1="${X(v)}" y1="${PT}" x2="${X(v)}" y2="${PT + ih}" stroke="#DEE0E3"/>
           <text x="${X(v)}" y="${PT + ih + 16}" text-anchor="middle" class="pd-ax">${v}%</text>`; });
   g += `<line x1="${X(90)}" y1="${PT}" x2="${X(90)}" y2="${PT + ih}" stroke="#1F3864" stroke-width="1.5" stroke-dasharray="5 3"/>
         <text x="${X(90) + 5}" y="${PT + 11}" class="pd-zone-lbl" fill="#1F3864">Cible 90%</text>
@@ -13724,7 +13661,7 @@ VIEWS["vacc-deepdive"] = () => {
   const pareto = par.slice(0, 10).map(q => {
     cum += q.part;
     const w = 100 * q.deficit / par[0].deficit;
-    const col = cum <= 80 ? "#A02233" : "#CEC8BA";
+    const col = cum <= 80 ? "#A02233" : "#C6C8CB";
     return `<div class="pd-par"><span class="pd-par-n">${q.nom}</span>
       <span class="pd-par-t"><span class="pd-par-f" style="width:${w.toFixed(1)}%;background:${col}"></span></span>
       <span class="pd-par-v"><b>${nb(q.deficit)}</b> · ${d1(cum)}%</span></div>`; }).join("");
@@ -13741,7 +13678,7 @@ VIEWS["vacc-deepdive"] = () => {
 
   /* ---------- mois de stock par antigene ---------- */
   const moisLbl = M.mois.map(m => ["", "Janv", "Févr", "Mars", "Avr", "Mai", "Juin"][parseInt(m.slice(5), 10)]);
-  const cellCol = v => v == null ? ["#E9E6DE", "#655F52"] : v < 0.5 ? ["#F3D8DA", "#A02233"]
+  const cellCol = v => v == null ? ["#E4E6E9", "#5D5F62"] : v < 0.5 ? ["#F3D8DA", "#A02233"]
     : v < 1 ? ["#FBEEE3", "#AF4E10"] : v < 2 ? ["#F6EED6", "#7D5C07"] : ["#D8EBDD", "#2E6B3F"];
   const heat = `<table class="pd-hm"><thead><tr><th>Antigène</th>${moisLbl.map(l => `<th>${l}</th>`).join("")}</tr></thead>
     <tbody>${Object.entries(D.mos_antigene).map(([a, v]) => `<tr><td>${a}</td>${v.map(x => {
@@ -13751,7 +13688,7 @@ VIEWS["vacc-deepdive"] = () => {
       <span><i style="background:#FBEEE3"></i>Un demi-mois à un mois</span>
       <span><i style="background:#F6EED6"></i>Un à deux mois</span>
       <span><i style="background:#D8EBDD"></i>Deux mois et plus</span>
-      <span><i style="background:#E9E6DE"></i>Non disponible</span></div>`;
+      <span><i style="background:#E4E6E9"></i>Non disponible</span></div>`;
 
   /* ---------- ruptures district ---------- */
   const ls = D.log_serie.filter(x => x.districts);
@@ -13760,7 +13697,7 @@ VIEWS["vacc-deepdive"] = () => {
     .sort((a, b) => b[1].taux_rupture - a[1].taux_rupture).slice(0, 5);
   const rupt = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px">
     ${antTop.map(([a, o]) => `<div style="border:1px solid var(--border);border-radius:6px;padding:9px 11px;background:var(--surface-2)">
-      <div style="font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600">${a}</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:600">${a}</div>
       <div style="font-family:var(--font-h);font-size:22px;font-weight:600;color:var(--ink);margin-top:3px">${d1(o.taux_rupture)}<span style="font-size:12px;color:var(--muted-2)">%</span></div>
       <div style="font-size:10.5px;color:var(--muted);margin-top:2px">${o.rupture} districts à zéro</div></div>`).join("")}</div>`;
 
@@ -13772,7 +13709,7 @@ VIEWS["vacc-deepdive"] = () => {
   const sMx = Math.max(...sV) * 1.15, sBW = sIW / sK.length;
   let sg = "";
   for (let i = 0; i <= 4; i++) { const y = 12 + sIH - sIH * i / 4;
-    sg += `<line x1="${sPL}" y1="${y}" x2="${sPL + sIW}" y2="${y}" stroke="#E4E0D5"/>
+    sg += `<line x1="${sPL}" y1="${y}" x2="${sPL + sIW}" y2="${y}" stroke="#DEE0E3"/>
            <text x="${sPL - 7}" y="${y + 4}" text-anchor="end" class="pd-ax">${(sMx * i / 4).toFixed(0)}%</text>`; }
   sK.forEach((k, i) => {
     const m = parseInt(k.slice(5), 10), pluie = m >= 6 && m <= 9;
@@ -13801,9 +13738,9 @@ VIEWS["vacc-deepdive"] = () => {
     return `<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
       <span style="font-weight:600;color:var(--ink)">${lbl}</span><span style="color:var(--muted)">${note}</span></div>
       <svg viewBox="0 0 ${iW} 26" style="width:100%;height:26px;display:block">
-        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#E4E0D5"/>
-        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#75706B" stroke-width="1.2"/>
-        <rect x="${(x0 - sc * I.rmin).toFixed(1)}" y="4" width="${(2 * sc * I.rmin).toFixed(1)}" height="18" fill="#E9E6DE"/>
+        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#DEE0E3"/>
+        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#6E7073" stroke-width="1.2"/>
+        <rect x="${(x0 - sc * I.rmin).toFixed(1)}" y="4" width="${(2 * sc * I.rmin).toFixed(1)}" height="18" fill="#E4E6E9"/>
         <rect x="${(r < 0 ? x0 + sc * r : x0).toFixed(1)}" y="8" width="${Math.abs(sc * r).toFixed(1)}" height="10" fill="${col}" rx="2"/>
         <text x="${(x0 + sc * r + (r < 0 ? -6 : 6)).toFixed(1)}" y="17" text-anchor="${r < 0 ? "end" : "start"}"
           style="font-size:11px;font-weight:700;fill:${col}">r = ${vg(r)}</text>
@@ -14202,10 +14139,10 @@ VIEWS["vacc-scenario"] = () => {
   const X = i => PL + iw * i / (tot - 1), Y = v => PT + ih - ih * (v - mn) / (mx - mn);
   let g = "";
   for (let k = 0; k <= 4; k++) { const yy = PT + ih - ih * k / 4;
-    g += `<line x1="${PL}" y1="${yy}" x2="${PL + iw}" y2="${yy}" stroke="#E4E0D5"/>
+    g += `<line x1="${PL}" y1="${yy}" x2="${PL + iw}" y2="${yy}" stroke="#DEE0E3"/>
           <text x="${PL - 7}" y="${yy + 4}" text-anchor="end" class="pd-ax">${d1(mn + (mx - mn) * k / 4)}</text>`; }
   per.forEach((x, i) => { if (x.slice(5) === "01") {
-    g += `<line x1="${X(i)}" y1="${PT}" x2="${X(i)}" y2="${PT + ih}" stroke="#CEC8BA" stroke-dasharray="3 3"/>
+    g += `<line x1="${X(i)}" y1="${PT}" x2="${X(i)}" y2="${PT + ih}" stroke="#C6C8CB" stroke-dasharray="3 3"/>
           <text x="${X(i)}" y="${PT + ih + 16}" text-anchor="middle" style="font-size:11px;fill:#1F3864;font-weight:700">${x.slice(0, 4)}</text>`; } });
   g += `<line x1="${PL}" y1="${Y(ind.cible).toFixed(1)}" x2="${PL + iw}" y2="${Y(ind.cible).toFixed(1)}" stroke="#2E6B3F" stroke-width="1.4" stroke-dasharray="6 3"/>
         <text x="${PL + iw - 4}" y="${(Y(ind.cible) - 5).toFixed(1)}" text-anchor="end" style="font-size:10.5px;fill:#2E6B3F;font-weight:700">Cible ${d1(ind.cible)}%</text>`;
@@ -14311,7 +14248,7 @@ VIEWS["simu-dd"] = () => {
     acceleration: "Accélération à obtenir", rupture: "Rupture de rythme", inversion: "Inversion de tendance",
     nonEtabli: "Rythme non établi" };
   const colEtat = { atteinte: "#2E7D32", tenable: "#2E7D32", acceleration: "#C9A227",
-    rupture: "#B3372F", inversion: "#B3372F", nonEtabli: "#75706B" };
+    rupture: "#B3372F", inversion: "#B3372F", nonEtabli: "#6E7073" };
   const detEtat = {
     atteinte: "Aucun effort national à fournir : la cible est franchie en moyenne. Ce qui reste à traiter se joue entre provinces.",
     tenable: "Le rythme observé suffit à atteindre la cible dans l'horizon retenu, à condition qu'il se maintienne.",
@@ -14437,7 +14374,7 @@ let RHQ = null;
 fetch("rh_drhfp.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
   .then(j => { RHQ = j; if (String(state.sub).indexOf("rh-") === 0) renderMain(); }).catch(() => {});
 
-const RHQ_PAL = ["#1F3B5C", "#4B6A8A", "#7A93AC", "#A9B9C8", "#CEC8BA"];
+const RHQ_PAL = ["#1F3B5C", "#4B6A8A", "#7A93AC", "#A9B9C8", "#C6C8CB"];
 
 VIEWS["rh-qualif"] = function () {
   const crumbs = ["Ressources humaines", "Qualifications"];
@@ -14562,7 +14499,7 @@ const INFRA_PAL = ["#B3372F", "#D97B29", "#C9A227", "#7FA83C", "#2E7D32"];
 /* Un parc dont moins d'un tiers est en bon etat n'est pas au meme regime
    qu'un parc a deux tiers : les paliers suivent cette lecture. */
 function infraCoul(p) {
-  if (p == null) return "#CEC8BA";
+  if (p == null) return "#C6C8CB";
   return p >= 70 ? INFRA_PAL[4] : p >= 55 ? INFRA_PAL[3] : p >= 40 ? INFRA_PAL[2]
        : p >= 25 ? INFRA_PAL[1] : INFRA_PAL[0];
 }
@@ -15213,7 +15150,7 @@ VIEWS["dpsis-pev-qual"] = () => {
   const provs = Object.keys(PPv.provinces).sort();
   const NOMP = id => (PROVINCES.find(x => x.id === id) || {}).name || id;
   const anParProv = Q.par_id || {};
-  const cell = (v, an) => v == null ? "#E9E6DE" : an ? (v > 150 ? "#A02233" : "#DCC084") : "#8FBF9F";
+  const cell = (v, an) => v == null ? "#E4E6E9" : an ? (v > 150 ? "#A02233" : "#DCC084") : "#8FBF9F";
   const lignes = provs.map(pr => {
     const s = PPv.provinces[pr].couv.Penta3 || {};
     const anSet = new Set(Q.anomalies.filter(a => a.id === pr && a.i === "Penta3").map(a => a.p));
@@ -15233,7 +15170,7 @@ VIEWS["dpsis-pev-qual"] = () => {
     <div class="pd-leg"><span><i style="background:#8FBF9F"></i>Renseigné et cohérent</span>
       <span><i style="background:#DCC084"></i>Renseigné, au-dessus de 110%</span>
       <span><i style="background:#A02233"></i>Renseigné, au-dessus de 150%</span>
-      <span><i style="background:#E9E6DE"></i>Non disponible</span>
+      <span><i style="background:#E4E6E9"></i>Non disponible</span>
       <span>Couverture Penta 3, ${PER.length} mois</span></div>`;
 
   /* ---------- routage par direction ---------- */
@@ -15323,19 +15260,19 @@ VIEWS["dsr-deepdive"] = () => {
 
   /* ---------- constats ---------- */
   const constats = `<div class="dd-constats">
-    <div class="dd-constat dd-c1"><div class="dd-num">01</div><div class="dd-txt">
+    <div class="dd-constat dd-c1"><div class="dd-txt">
       <strong>La rupture se joue entre la grossesse et la naissance.</strong> ${d1(D.cascade[0].v)}% des femmes
       entrent en consultation prénatale, ${d1(D.cascade[2].v)}% accouchent avec un personnel qualifié :
       ${d1(D.cascade[0].v - D.cascade[2].v)} points se perdent entre le moment où le système identifie la femme et
       celui où il l'accompagne à l'accouchement, alors que le premier contact a déjà eu lieu.
     </div></div>
-    <div class="dd-constat dd-c2"><div class="dd-num">02</div><div class="dd-txt">
+    <div class="dd-constat dd-c2"><div class="dd-txt">
       <strong>N'Djamena porte le premier déficit du pays.</strong> La capitale, la mieux dotée en plateaux
       techniques, plafonne à ${d1(par[0].couv)}% d'accouchements assistés et concentre ${d1(par[0].part)}% des
       ${nb(M.total_deficit)} naissances non couvertes. ${n80} provinces sur ${D.quadrant.length} en portent quatre
       cinquièmes. Le déficit n'est pas d'abord rural.
     </div></div>
-    <div class="dd-constat dd-c3"><div class="dd-num">03</div><div class="dd-txt">
+    <div class="dd-constat dd-c3"><div class="dd-txt">
       <strong>L'écart entre provinces est plus large qu'en vaccination.</strong> Du cinquième le plus bas au plus
       haut, la couverture passe de ${d1(D.quintiles[0])}% à ${d1(D.quintiles[4])}%, un facteur
       ${d1(D.quintiles[4] / D.quintiles[0])}. La vaccination, sur le même territoire et les mêmes structures,
@@ -15369,10 +15306,10 @@ VIEWS["dsr-deepdive"] = () => {
   let g = `<rect x="${PL}" y="${PT}" width="${X(M.cible_acc) - PL}" height="${ih}" fill="#F3D8DA" opacity=".3"/>
            <rect x="${X(M.cible_acc)}" y="${PT}" width="${PL + iw - X(M.cible_acc)}" height="${ih}" fill="#D8EBDD" opacity=".35"/>`;
   for (let k = 0; k <= 4; k++) { const y = PT + ih - ih * k / 4;
-    g += `<line x1="${PL}" y1="${y}" x2="${PL + iw}" y2="${y}" stroke="#E4E0D5"/>
+    g += `<line x1="${PL}" y1="${y}" x2="${PL + iw}" y2="${y}" stroke="#DEE0E3"/>
           <text x="${PL - 8}" y="${y + 4}" text-anchor="end" class="pd-ax">${nb(sMax * k / 4)}</text>`; }
   [0, 25, 50, 75, 100].forEach(v => {
-    g += `<line x1="${X(v)}" y1="${PT}" x2="${X(v)}" y2="${PT + ih}" stroke="#E4E0D5"/>
+    g += `<line x1="${X(v)}" y1="${PT}" x2="${X(v)}" y2="${PT + ih}" stroke="#DEE0E3"/>
           <text x="${X(v)}" y="${PT + ih + 16}" text-anchor="middle" class="pd-ax">${v}%</text>`; });
   g += `<line x1="${X(M.cible_acc)}" y1="${PT}" x2="${X(M.cible_acc)}" y2="${PT + ih}" stroke="#1F3864" stroke-width="1.5" stroke-dasharray="5 3"/>
         <text x="${X(M.cible_acc) + 5}" y="${PT + 11}" class="pd-zone-lbl" fill="#1F3864">Cible ${d1(M.cible_acc)}%</text>`;
@@ -15402,7 +15339,7 @@ VIEWS["dsr-deepdive"] = () => {
   let cum = 0;
   const pareto = par.slice(0, 10).map(q => { cum += q.part;
     return `<div class="pd-par"><span class="pd-par-n">${q.nom}</span>
-      <span class="pd-par-t"><span class="pd-par-f" style="width:${(100 * q.deficit / par[0].deficit).toFixed(1)}%;background:${cum <= 80 ? "#A02233" : "#CEC8BA"}"></span></span>
+      <span class="pd-par-t"><span class="pd-par-f" style="width:${(100 * q.deficit / par[0].deficit).toFixed(1)}%;background:${cum <= 80 ? "#A02233" : "#C6C8CB"}"></span></span>
       <span class="pd-par-v"><b>${nb(q.deficit)}</b> · ${d1(cum)}%</span></div>`; }).join("");
 
   /* ---------- inference ---------- */
@@ -15412,9 +15349,9 @@ VIEWS["dsr-deepdive"] = () => {
     return `<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
       <span style="font-weight:600;color:var(--ink)">${lbl}</span><span style="color:var(--muted)">${note}</span></div>
       <svg viewBox="0 0 ${iW} 26" style="width:100%;height:26px;display:block">
-        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#E4E0D5"/>
-        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#75706B" stroke-width="1.2"/>
-        <rect x="${(x0 - sc * I.rmin).toFixed(1)}" y="4" width="${(2 * sc * I.rmin).toFixed(1)}" height="18" fill="#E9E6DE"/>
+        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#DEE0E3"/>
+        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#6E7073" stroke-width="1.2"/>
+        <rect x="${(x0 - sc * I.rmin).toFixed(1)}" y="4" width="${(2 * sc * I.rmin).toFixed(1)}" height="18" fill="#E4E6E9"/>
         <rect x="${(r < 0 ? x0 + sc * r : x0).toFixed(1)}" y="8" width="${Math.abs(sc * r).toFixed(1)}" height="10" fill="${col}" rx="2"/>
         <text x="${(x0 + sc * r + (r < 0 ? -6 : 6)).toFixed(1)}" y="17" text-anchor="${r < 0 ? "end" : "start"}"
           style="font-size:11px;font-weight:700;fill:${col}">r = ${vg(r)}</text>
@@ -15439,7 +15376,7 @@ VIEWS["dsr-deepdive"] = () => {
   const smx = Math.max(...vals) * 1.15, bw = siw / S.mois.length;
   let sg = "";
   for (let k = 0; k <= 3; k++) { const y = 12 + sih - sih * k / 3;
-    sg += `<line x1="${sPL}" y1="${y}" x2="${sPL + siw}" y2="${y}" stroke="#E4E0D5"/>
+    sg += `<line x1="${sPL}" y1="${y}" x2="${sPL + siw}" y2="${y}" stroke="#DEE0E3"/>
            <text x="${sPL - 6}" y="${y + 4}" text-anchor="end" class="pd-ax">${Math.round(smx * k / 3)}%</text>`; }
   S.mois.forEach((m, i) => {
     [["a2025", "#8C5A2E", 0], ["a2026", "#1F3864", 1]].forEach(([k, col, o]) => {
@@ -15497,9 +15434,9 @@ VIEWS["dsr-deepdive"] = () => {
     return `<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
       <span style="font-weight:600;color:var(--ink)">${lbl}</span><span style="color:var(--muted)">${note}</span></div>
       <svg viewBox="0 0 ${iW} 26" style="width:100%;height:26px;display:block">
-        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#E4E0D5"/>
-        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#75706B" stroke-width="1.2"/>
-        <rect x="${(x0 - sc * MO.rmin).toFixed(1)}" y="4" width="${(2 * sc * MO.rmin).toFixed(1)}" height="18" fill="#E9E6DE"/>
+        <line x1="0" y1="13" x2="${iW}" y2="13" stroke="#DEE0E3"/>
+        <line x1="${x0}" y1="2" x2="${x0}" y2="24" stroke="#6E7073" stroke-width="1.2"/>
+        <rect x="${(x0 - sc * MO.rmin).toFixed(1)}" y="4" width="${(2 * sc * MO.rmin).toFixed(1)}" height="18" fill="#E4E6E9"/>
         <rect x="${(r < 0 ? x0 + sc * r : x0).toFixed(1)}" y="8" width="${Math.abs(sc * r).toFixed(1)}" height="10" fill="${col}" rx="2"/>
         <text x="${(x0 + sc * r + (r < 0 ? -6 : 6)).toFixed(1)}" y="17" text-anchor="${r < 0 ? "end" : "start"}"
           style="font-size:11px;font-weight:700;fill:${col}">r = ${vg(r)}</text></svg></div>`; };
@@ -15526,8 +15463,8 @@ VIEWS["dsr-deepdive"] = () => {
       const w = 50 * Math.abs(x.res) / mxr, neg = x.res < 0;
       return `<div class="pd-par" style="grid-template-columns:132px 1fr 96px">
         <span class="pd-par-n">${x.pr}</span>
-        <span class="pd-par-t" style="position:relative;background:#F4F2EC">
-          <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#A09A93"></span>
+        <span class="pd-par-t" style="position:relative;background:#F0F2F5">
+          <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#989A9D"></span>
           <span class="pd-par-f" style="position:absolute;top:0;bottom:0;left:${neg ? 50 - w : 50}%;width:${w}%;
             background:${neg ? "#A02233" : "#2E6B3F"};border-radius:2px"></span></span>
         <span class="pd-par-v"><b style="color:${neg ? "#A02233" : "#2E6B3F"}">${x.res > 0 ? "+" : ""}${d1(x.res)}</b> pts</span></div>`;
@@ -15559,12 +15496,12 @@ VIEWS["dsr-deepdive"] = () => {
   const CY = v => cPT + cih - cih * (v - ymin) / (ymax - ymin);
   let cg = "";
   for (let k = 0; k <= 4; k++) { const y = cPT + cih - cih * k / 4;
-    cg += `<line x1="${cPL}" y1="${y}" x2="${cPL + ciw}" y2="${y}" stroke="#E4E0D5"/>
+    cg += `<line x1="${cPL}" y1="${y}" x2="${cPL + ciw}" y2="${y}" stroke="#DEE0E3"/>
       <text x="${cPL - 7}" y="${y + 4}" text-anchor="end" class="pd-ax">${d1(ymin + (ymax - ymin) * k / 4)}</text>`; }
   [0, 25, 50, 75, 100].filter(v => v <= xmax).forEach(v => {
-    cg += `<line x1="${CX(v)}" y1="${cPT}" x2="${CX(v)}" y2="${cPT + cih}" stroke="#E4E0D5"/>
+    cg += `<line x1="${CX(v)}" y1="${cPT}" x2="${CX(v)}" y2="${cPT + cih}" stroke="#DEE0E3"/>
       <text x="${CX(v)}" y="${cPT + cih + 16}" text-anchor="middle" class="pd-ax">${v}%</text>`; });
-  cg += `<line x1="${cPL}" y1="${CY(0).toFixed(1)}" x2="${cPL + ciw}" y2="${CY(0).toFixed(1)}" stroke="#75706B" stroke-width="1.2"/>
+  cg += `<line x1="${cPL}" y1="${CY(0).toFixed(1)}" x2="${cPL + ciw}" y2="${CY(0).toFixed(1)}" stroke="#6E7073" stroke-width="1.2"/>
     <text x="${cPL + 4}" y="${(CY(0) - 5).toFixed(1)}" class="pd-zone-lbl">Progression</text>
     <text x="${cPL + 4}" y="${(CY(0) + 13).toFixed(1)}" class="pd-zone-lbl">Recul</text>`;
   const my2 = dy.reduce((a, b) => a + b, 0) / dy.length, mx2 = dx.reduce((a, b) => a + b, 0) / dx.length;
@@ -15600,8 +15537,8 @@ VIEWS["dsr-deepdive"] = () => {
       const w = 46 * Math.abs(x.contrib) / cmax, neg = x.contrib < 0;
       return `<div class="pd-par" style="grid-template-columns:132px 1fr 128px">
         <span class="pd-par-n">${x.pr}</span>
-        <span class="pd-par-t" style="position:relative;background:#F4F2EC">
-          <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#A09A93"></span>
+        <span class="pd-par-t" style="position:relative;background:#F0F2F5">
+          <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#989A9D"></span>
           <span class="pd-par-f" style="position:absolute;top:0;bottom:0;left:${neg ? 50 - w : 50}%;width:${w}%;
             background:${neg ? "#A02233" : "#2E6B3F"};border-radius:2px"></span></span>
         <span class="pd-par-v"><b style="color:${neg ? "#A02233" : "#2E6B3F"}">${x.contrib > 0 ? "+" : ""}${vg(x.contrib)}</b> pt · poids ${d1(x.poids)}%</span></div>`;
@@ -15617,9 +15554,9 @@ VIEWS["dsr-deepdive"] = () => {
       C'est ce que la moyenne nationale masque et ce qu'un plan doit regarder en premier.</div>`;
 
   /* ---------- matrice de correlation ---------- */
-  const colR = r => r == null ? "#E9E6DE" : r >= .8 ? "#1F3864" : r >= .6 ? "#4E6FA0" : r >= .4 ? "#AFC0DB"
-    : r > -.4 ? "#F1EFEA" : r > -.6 ? "#DCC084" : "#A02233";
-  const txtR = r => r == null ? "#655F52" : (r >= .6 || r <= -.6) ? "#fff" : "#1B1A16";
+  const colR = r => r == null ? "#E4E6E9" : r >= .8 ? "#1F3864" : r >= .6 ? "#4E6FA0" : r >= .4 ? "#AFC0DB"
+    : r > -.4 ? "#EDEFF2" : r > -.6 ? "#DCC084" : "#A02233";
+  const txtR = r => r == null ? "#5D5F62" : (r >= .6 || r <= -.6) ? "#fff" : "#181A1D";
   const matrice = `<div style="overflow-x:auto"><table class="qc-hm" style="border-spacing:2px">
     <thead><tr><th class="l"></th>${MX.lib.map(l => `<th style="width:auto;font-size:9.5px;padding:0 4px 6px">${l}</th>`).join("")}</tr></thead>
     <tbody>${MX.m.map((row, i) => `<tr><td class="l">${row.lib}</td>${row.r.map((r, j) => `
@@ -15732,7 +15669,7 @@ VIEWS["dpsis-dsr-qual"] = () => {
     const g = Q.grille[pr] || [];
     const tds = PER.map((p, i) => {
       const v = g[i];
-      const c = v == null ? "#E9E6DE" : v > 110 ? "#A02233" : v >= 80 ? "#8FBF9F" : v >= 50 ? "#DCC084" : "#E0A48C";
+      const c = v == null ? "#E4E6E9" : v > 110 ? "#A02233" : v >= 80 ? "#8FBF9F" : v >= 50 ? "#DCC084" : "#E0A48C";
       return `<td style="background:${c}" title="${pr} · ${p} · ${v == null ? "non disponible" : d1(v) + "%"}"></td>`;
     }).join("");
     return `<tr><td class="l">${pr}</td>${tds}<td class="an">${anProv[pr] || 0}</td></tr>`; }).join("");
@@ -15744,7 +15681,7 @@ VIEWS["dpsis-dsr-qual"] = () => {
       <span><i style="background:#DCC084"></i>50 à 80%</span>
       <span><i style="background:#E0A48C"></i>Moins de 50%</span>
       <span><i style="background:#A02233"></i>Au-dessus de 110%</span>
-      <span><i style="background:#E9E6DE"></i>Non disponible</span>
+      <span><i style="background:#E4E6E9"></i>Non disponible</span>
       <span>Accouchements assistés, ${PER.length} mois</span></div>`;
 
   /* routage */
@@ -15801,15 +15738,15 @@ VIEWS["dpsis-dsr-qual"] = () => {
    verdict colore, valeur, courbe de rappel, cible et variation. Un
    indicateur sans cible chiffree porte son repere a la place. */
 function dsrTuile(o) {
-  const ragCol = { green: "#2E7D32", yellow: "#C9A227", orange: "#D97B29", red: "#B3372F", na: "#A09A93" };
+  const ragCol = { green: "#2E7D32", yellow: "#C9A227", orange: "#D97B29", red: "#B3372F", na: "#989A9D" };
   const col = ragCol[o.rag] || ragCol.na;
   const red = o.rag === "red";
   const ndv = (o.value == null || String(o.value).includes("NaN"));
   const val = ndv ? "ND" : String(o.value).replace(".", ",");
-  const verdict = o.horsBornes ? "hors bornes" : o.rag === "" ? "suivi" : ragLabel(o.rag);
+  const verdict = o.horsBornes ? "Hors bornes" : o.rag === "" ? "Suivi" : ragLabel(o.rag);
   return `<div class="ck2-tile${red ? " ck2-red" : ""}" style="--rc:${col}">
     <div class="ck2-top">
-      <span class="ck2-num">${o.n}</span>
+        <span></span>
       <span class="ck2-stat" style="color:${col}">${red ? '<span class="ck2-dot"></span>' : ''}${verdict}</span>
     </div>
     <div class="ck2-label">${o.label}</div>
@@ -16028,7 +15965,7 @@ VIEWS["dsr-apercu"] = () => {
   const insDSR = `
     <div class="ck2-ins">
       <div class="ck2-ins-tete">
-        <div class="ck2-ins-titre">◆ Lecture de la situation</div>
+        <div class="ck2-ins-titre">Lecture de la situation</div>
         <div class="ck2-ins-badges">
           ${nRouge ? `<span class="ck2-badge-rouge"><span class="ck2-dot"></span>${nRouge} au rouge</span>` : `<span class="ck2-badge-vert">Aucun au rouge</span>`}
           ${nOrange ? `<span class="ck2-badge-orange">${nOrange} sous surveillance</span>` : ""}
@@ -16141,7 +16078,7 @@ function foncLireRimSup() {
 
 const RIM_SUP_PAL = ["#B3372F", "#D97B29", "#C9A227", "#7FA83C", "#2E7D32"];
 function rimCoulSup(p) {
-  if (p == null) return "#CEC8BA";
+  if (p == null) return "#C6C8CB";
   return p >= 80 ? RIM_SUP_PAL[4] : p >= 65 ? RIM_SUP_PAL[3] : p >= 50 ? RIM_SUP_PAL[2]
        : p >= 35 ? RIM_SUP_PAL[1] : RIM_SUP_PAL[0];
 }
@@ -16154,7 +16091,7 @@ function rimCarteSup(parProv) {
     const v = parProv[id];
     const t = v == null ? cidProvNom(id) + " · ND"
       : cidProvNom(id) + " · " + String(v.p).replace(".", ",") + "% · " + v.f + " visites sur " + v.t + " attendues";
-    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + rimCoulSup(v ? v.p : null) + '" stroke="#F1EFEA" stroke-width="1.4"><title>' + t + '</title></path>';
+    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + rimCoulSup(v ? v.p : null) + '" stroke="#EDEFF2" stroke-width="1.4"><title>' + t + '</title></path>';
   }).join("");
   const lab = Object.keys(PROVINCE_PATHS).map(function (id) {
     const ctr = CID_CENTROIDES[id]; if (!ctr) return "";
@@ -16422,12 +16359,12 @@ function supNuage(idx, cle) {
     + ' · ' + p.n + ' visites</title></circle>').join("");
   const gr = [0, 0.5, 1].map(function (f) {
     const y = mt + ih - f * ih, v = ymin + f * (ymax - ymin);
-    return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#E4E0D5"/>'
-      + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#75706B">'
+    return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#DEE0E3"/>'
+      + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#6E7073">'
       + (Math.round(v * 10) / 10) + '</text>';
   }).join("");
   const ax = [0, 25, 50, 75, 100].map(function (v) {
-    return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#75706B">'
+    return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#6E7073">'
       + v + ' %</text>';
   }).join("");
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + gr + pts
@@ -16671,7 +16608,7 @@ function dsrBornes(code, per) {
   return [0.2, 0.4, 0.6, 0.8].map(f => v[Math.floor(v.length * f)]);
 }
 function dsrCoul(val, bornes, sens) {
-  if (val == null || !bornes.length) return "#CEC8BA";
+  if (val == null || !bornes.length) return "#C6C8CB";
   let k = 0;
   while (k < bornes.length && val >= bornes[k]) k++;
   return ["#B3372F", "#D97B29", "#C9A227", "#7FA83C", "#2E7D32"][sens > 0 ? k : 4 - k];
@@ -16713,14 +16650,14 @@ VIEWS["dsr-explo"] = function () {
     + ["cinquième le moins favorable", "deuxième cinquième", "cinquième médian", "quatrième cinquième", "cinquième le plus favorable"]
         .map(function (l, k) { return '<span><i style="background:'
           + ["#B3372F", "#D97B29", "#C9A227", "#7FA83C", "#2E7D32"][def.sens > 0 ? k : 4 - k] + '"></i>' + l + '</span>'; }).join("")
-    + '<span><i style="background:#CEC8BA"></i>non renseigné</span></div>' : "";
+    + '<span><i style="background:#C6C8CB"></i>non renseigné</span></div>' : "";
 
   let corps = "", sousTitre = "", note = "";
 
   if (S.vue === "carte") {
     const paths = ids.map(function (id) {
       return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + dsrCoul(vals[id], bornes, def.sens)
-        + '" stroke="' + (S.prov === id ? "#1B1A16" : "#F1EFEA") + '" stroke-width="' + (S.prov === id ? 3 : 1.4) + '"'
+        + '" stroke="' + (S.prov === id ? "#181A1D" : "#EDEFF2") + '" stroke-width="' + (S.prov === id ? 3 : 1.4) + '"'
         + ' style="cursor:pointer" onclick="window.__dsrProv=\'' + (S.prov === id ? "*" : id) + '\';renderMain()">'
         + '<title>' + cidProvNom(id) + ' · ' + (vals[id] == null ? "non renseigné" : d1(vals[id]) + uni(def.unite)) + '</title></path>';
     }).join("");
@@ -16800,21 +16737,21 @@ VIEWS["dsr-explo"] = function () {
     corps = pts.length ? '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">'
       + [0, 0.5, 1].map(function (f) {
           const y = mt + ih - f * ih;
-          return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#E4E0D5"/>'
-            + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#75706B">'
+          return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#DEE0E3"/>'
+            + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#6E7073">'
             + d1(y0 + f * (y1 - y0)) + '</text>'; }).join("")
       + pts.map(function (p) {
           const sel = S.prov === p.id;
           return '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="' + (sel ? 6.5 : 4.5)
             + '" fill="' + (sel ? "#B4913C" : "#1F3864") + '" fill-opacity="' + (sel ? 0.95 : 0.5) + '">'
             + '<title>' + cidProvNom(p.id) + ' · ' + def.lib + ' ' + d1(p.x) + ' · ' + def2.lib + ' ' + d1(p.y) + '</title></circle>'
-            + '<text x="' + (X(p.x) + 7).toFixed(1) + '" y="' + (Y(p.y) + 3).toFixed(1) + '" font-size="8.5" fill="#75706B">'
+            + '<text x="' + (X(p.x) + 7).toFixed(1) + '" y="' + (Y(p.y) + 3).toFixed(1) + '" font-size="8.5" fill="#6E7073">'
             + cidProvNom(p.id) + '</text>'; }).join("")
       + [0, 0.5, 1].map(function (f) {
           const v = x0 + f * (x1 - x0);
-          return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9.5" fill="#75706B">'
+          return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9.5" fill="#6E7073">'
             + d1(v) + '</text>'; }).join("")
-      + '<text x="' + (ml + iw / 2) + '" y="' + (H - 1) + '" text-anchor="middle" font-size="10" fill="#75706B">' + def.lib + '</text>'
+      + '<text x="' + (ml + iw / 2) + '" y="' + (H - 1) + '" text-anchor="middle" font-size="10" fill="#6E7073">' + def.lib + '</text>'
       + '</svg><div class="fn-lg"><span><i style="background:#1F3864"></i>' + pts.length + ' provinces renseignées sur les deux indicateurs</span>'
       + '<span>coefficient de rang ' + (rho == null ? "ND" : d1(rho * 10) / 10) + '</span></div>'
       : '<p>Les deux indicateurs ne sont pas renseignés ensemble sur assez de provinces.</p>';
@@ -16925,7 +16862,7 @@ function siFenetre(n) {
   return out;
 }
 function siCoul(v, mes) {
-  if (v == null) return "#CEC8BA";
+  if (v == null) return "#C6C8CB";
   if (mes === "ecart") return v <= 3 ? "#2E7D32" : v <= 8 ? "#7FA83C" : v <= 15 ? "#C9A227" : v <= 25 ? "#D97B29" : "#B3372F";
   const c = SI_MES[mes].cible;
   return v >= c ? "#2E7D32" : v >= c - 5 ? "#7FA83C" : v >= c - 15 ? "#C9A227" : v >= c - 30 ? "#D97B29" : "#B3372F";
@@ -16936,7 +16873,7 @@ function siLegende(mes) {
     : [["cible atteinte", "#2E7D32"], ["moins de 5 points sous la cible", "#7FA83C"],
        ["5 à 15 points sous", "#C9A227"], ["15 à 30 points sous", "#D97B29"], ["plus de 30 points sous", "#B3372F"]];
   return '<div class="fn-lg">' + it.map(x => '<span><i style="background:' + x[1] + '"></i>' + x[0] + '</span>').join("")
-    + '<span><i style="background:#CEC8BA"></i>non renseigné</span></div>';
+    + '<span><i style="background:#C6C8CB"></i>non renseigné</span></div>';
 }
 
 VIEWS["dpsis-explo"] = function () {
@@ -16977,7 +16914,7 @@ VIEWS["dpsis-explo"] = function () {
   if (S.vue === "carte") {
     const paths = ids.map(function (id) {
       const v = vals[id];
-      return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + siCoul(v, S.mes) + '" stroke="#F1EFEA" stroke-width="1.4"'
+      return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + siCoul(v, S.mes) + '" stroke="#EDEFF2" stroke-width="1.4"'
         + ' style="cursor:pointer" onclick="window.__siProv=\'' + id + '\';window.__siVue=\'serie\';renderMain()">'
         + '<title>' + cidProvNom(id) + ' · ' + (v == null ? "non renseigné" : d1(v) + M.unite) + '</title></path>';
     }).join("");
@@ -17041,10 +16978,10 @@ VIEWS["dpsis-explo"] = function () {
     const X = v => ml + v / 100 * iw, Y = v => mt + ih - v / 100 * ih;
     corps = pts.length ? '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">'
       + [0, 25, 50, 75, 100].map(function (g) {
-          return '<line x1="' + ml + '" y1="' + Y(g) + '" x2="' + (W - mr) + '" y2="' + Y(g) + '" stroke="#E4E0D5"/>'
-            + '<text x="' + (ml - 6) + '" y="' + (Y(g) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#75706B">' + g + '</text>'
-            + '<text x="' + X(g) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#75706B">' + g + '</text>'; }).join("")
-      + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(100) + '" y2="' + Y(100) + '" stroke="#A09A93" stroke-dasharray="4 3"/>'
+          return '<line x1="' + ml + '" y1="' + Y(g) + '" x2="' + (W - mr) + '" y2="' + Y(g) + '" stroke="#DEE0E3"/>'
+            + '<text x="' + (ml - 6) + '" y="' + (Y(g) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#6E7073">' + g + '</text>'
+            + '<text x="' + X(g) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#6E7073">' + g + '</text>'; }).join("")
+      + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(100) + '" y2="' + Y(100) + '" stroke="#989A9D" stroke-dasharray="4 3"/>'
       + '<line x1="' + X(95) + '" y1="' + mt + '" x2="' + X(95) + '" y2="' + (mt + ih) + '" stroke="#B3372F" stroke-dasharray="3 3" opacity="0.6"/>'
       + '<line x1="' + ml + '" y1="' + Y(90) + '" x2="' + (W - mr) + '" y2="' + Y(90) + '" stroke="#B3372F" stroke-dasharray="3 3" opacity="0.6"/>'
       + pts.map(function (x) {
@@ -17057,7 +16994,7 @@ VIEWS["dpsis-explo"] = function () {
           const gauche = x.c > 78;
           const nom = ((!regle && !proche) || sel)
             ? '<text x="' + (X(x.c) + (gauche ? -7 : 7)).toFixed(1) + '" y="' + (Y(x.p) + 3).toFixed(1)
-              + '" text-anchor="' + (gauche ? "end" : "start") + '" font-size="8.5" fill="#75706B">'
+              + '" text-anchor="' + (gauche ? "end" : "start") + '" font-size="8.5" fill="#6E7073">'
               + cidProvNom(x.id) + '</text>' : "";
           return '<circle cx="' + X(x.c).toFixed(1) + '" cy="' + Y(x.p).toFixed(1) + '" r="' + (sel ? 6.5 : 4.5)
             + '" fill="' + (sel ? "#B4913C" : regle ? "#2E7D32" : proche ? "#7FA83C" : "#1F3864") + '" fill-opacity="' + (sel ? 0.95 : 0.55) + '">'
@@ -17068,7 +17005,7 @@ VIEWS["dpsis-explo"] = function () {
       + '<span><i style="background:#7FA83C"></i>'
       + pts.filter(x => !(x.c >= 95 && x.p >= 90) && x.c >= 92 && x.p >= 86).length + ' provinces qui en approchent, nommées au survol</span>'
       + '<span><i style="background:#1F3864"></i>provinces écartées, nommées sur le graphique</span>'
-      + '<span><i style="background:#A09A93"></i>diagonale : tout ce qui arrive arrive à temps</span>'
+      + '<span><i style="background:#989A9D"></i>diagonale : tout ce qui arrive arrive à temps</span>'
       + '<span><i style="background:#B3372F"></i>cibles de 95 et 90 pour cent</span></div>'
       : '<p>Ce système ne porte pas les deux mesures : le nuage demande la complétude et la promptitude.</p>';
     sousTitre = "Complétude en abscisse, promptitude en ordonnée · " + cidMois(per) + " · " + sysDef.libelle;
@@ -17163,7 +17100,7 @@ const RH_ETAPES = [
 function rhFil(actif) {
   return '<div class="fn-fil">' + RH_ETAPES.map(function (e) {
     return '<button class="fn-fil-e' + (e.id === actif ? " on" : "") + '" onclick="selectSub(\'rh\',\'' + e.id + '\')">'
-      + '<span class="fn-fil-n">' + e.n + '</span><span class="fn-fil-x">'
+      + '<span class="fn-fil-x">'
       + '<span class="fn-fil-t">' + e.t + '</span><span class="fn-fil-q">' + e.q + '</span></span></button>';
   }).join("") + '</div>';
 }
@@ -17185,7 +17122,7 @@ function rhClasses(vals) {
 }
 const RH_PAL = ["#B3372F", "#D97B29", "#C9A227", "#7FA83C", "#2E7D32"];
 function rhCoul(v, bornes, inv) {
-  if (v == null) return "#CEC8BA";
+  if (v == null) return "#C6C8CB";
   let k = 0;
   while (k < bornes.length && v >= bornes[k]) k++;
   return RH_PAL[inv ? 4 - k : k];
@@ -17193,7 +17130,7 @@ function rhCoul(v, bornes, inv) {
 function rhCarte(vals, bornes, fmt, inv, titre) {
   const paths = Object.keys(PROVINCE_PATHS).map(function (id) {
     const v = vals[id];
-    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + rhCoul(v, bornes, inv) + '" stroke="#F1EFEA" stroke-width="1.4">'
+    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + rhCoul(v, bornes, inv) + '" stroke="#EDEFF2" stroke-width="1.4">'
       + '<title>' + cidProvNom(id) + ' · ' + (v == null ? "ND" : fmt(v)) + (titre ? ' · ' + titre : '') + '</title></path>';
   }).join("");
   const lab = Object.keys(PROVINCE_PATHS).map(function (id) {
@@ -17490,19 +17427,19 @@ VIEWS["rh-service"] = function () {
   const X = v => ml + (v - x0) / (x1 - x0) * iw, Y = v => mt + ih - (v - y0) / Math.max(0.001, y1 - y0) * ih;
   const nuage = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">'
     + [0, 0.5, 1].map(function (f) { const y = mt + ih - f * ih;
-        return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#E4E0D5"/>'
-          + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#75706B">'
+        return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#DEE0E3"/>'
+          + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#6E7073">'
           + rhD1(y0 + f * (y1 - y0)) + '</text>'; }).join("")
     + pts.map(function (p) {
         const cap = p.id === idInfl;
         return '<circle cx="' + X(p[dens]).toFixed(1) + '" cy="' + Y(p[serv]).toFixed(1) + '" r="' + (cap ? 6 : 4.5)
           + '" fill="' + (cap ? "#B4913C" : "#1F3864") + '" fill-opacity="' + (cap ? 0.95 : 0.55) + '">'
           + '<title>' + cidProvNom(p.id) + ' · ' + rhD2(p[dens]) + ' · ' + rhD1(p[serv]) + '</title></circle>'
-          + '<text x="' + (X(p[dens]) + 7).toFixed(1) + '" y="' + (Y(p[serv]) + 3).toFixed(1) + '" font-size="8.5" fill="#75706B">'
+          + '<text x="' + (X(p[dens]) + 7).toFixed(1) + '" y="' + (Y(p[serv]) + 3).toFixed(1) + '" font-size="8.5" fill="#6E7073">'
           + cidProvNom(p.id).slice(0, 12) + '</text>';
       }).join("")
     + [0, 0.5, 1].map(function (f) { const v = x0 + f * (x1 - x0);
-        return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#75706B">'
+        return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#6E7073">'
           + rhD2(v) + '</text>'; }).join("")
     + '</svg><div class="fn-lg"><span><i style="background:#1F3864"></i>une province</span>'
     + '<span><i style="background:#B4913C"></i>' + (idInfl ? cidProvNom(idInfl) + ", province la plus influente sur le coefficient" : "aucune") + '</span></div>';
@@ -17861,7 +17798,7 @@ function foncVerdict(p, pilier) {
   const e = conds.map(c => Object.assign({ c: c }, foncEtat(c)));
   return Object.assign({ e: e }, foncStatut(e));
 }
-const FONC_COUL = { ok: "#2E7D32", reserve: "#7FA83C", ko: "#B3372F", nd: "#75706B" };
+const FONC_COUL = { ok: "#2E7D32", reserve: "#7FA83C", ko: "#B3372F", nd: "#6E7073" };
 
 /* Les quatre lectures de la section repondent a quatre questions qui se
    suivent. Le fil les rend visibles a chaque page : la regle, puis le lieu,
@@ -17875,7 +17812,7 @@ const FONC_ETAPES = [
 function foncFil(actif) {
   return '<div class="fn-fil">' + FONC_ETAPES.map(function (e) {
     return '<button class="fn-fil-e' + (e.id === actif ? " on" : "") + '" onclick="selectSub(\'fonc\',\'' + e.id + '\')">'
-      + '<span class="fn-fil-n">' + e.n + '</span>'
+      + ''
       + '<span class="fn-fil-x"><span class="fn-fil-t">' + e.t + '</span>'
       + '<span class="fn-fil-q">' + e.q + '</span></span></button>';
   }).join("") + '</div>';
@@ -17898,7 +17835,7 @@ function foncRegle() {
     + "La fonctionnalité se lit comme une conjonction, et une condition non mesurée interdit de conclure plutôt "
     + "que de compter pour zéro.";
 }
-const FONC_ETC = { ok: "#2E7D32", mesure: "#3E6E78", ko: "#B3372F", hb: "#D97B29", nd: "#CEC8BA" };
+const FONC_ETC = { ok: "#2E7D32", mesure: "#3E6E78", ko: "#B3372F", hb: "#D97B29", nd: "#C6C8CB" };
 
 VIEWS["fonc-vue"] = () => {
   const crumbs = ["Fonctionnalité des programmes", "État de fonctionnalité"];
@@ -18266,21 +18203,21 @@ function foncAggr(R, pid, per, pil) {
 }
 
 /* ---- carte ---- */
-const FONC_INSTR_PAL = ["#E6E2D8", "#C7D2E4", "#8FA6C9", "#4E6FA0", "#1F3864"];
+const FONC_INSTR_PAL = ["#E0E2E5", "#C7D2E4", "#8FA6C9", "#4E6FA0", "#1F3864"];
 function foncCoulInstr(p) {
-  if (p == null) return "#CEC8BA";
+  if (p == null) return "#C6C8CB";
   if (p <= 0) return FONC_INSTR_PAL[0];
   return FONC_INSTR_PAL[Math.min(4, 1 + Math.floor(p / 25.001))];
 }
 function foncCoulRemp(p) {
-  if (p == null) return "#CEC8BA";
+  if (p == null) return "#C6C8CB";
   return p >= 90 ? "#2E7D32" : p >= 70 ? "#7FA83C" : p >= 50 ? "#C9A227" : p >= 30 ? "#D97B29" : "#B3372F";
 }
 function foncCoulCarte(a, mode) {
-  if (!a) return "#CEC8BA";
+  if (!a) return "#C6C8CB";
   if (mode === "instr") return foncCoulInstr(a.pInstr);
   if (mode === "remplies") return foncCoulRemp(a.pRemp);
-  return FONC_COUL[a.statut] || "#CEC8BA";
+  return FONC_COUL[a.statut] || "#C6C8CB";
 }
 const FONC_ABR = { ok: "Fonct.", reserve: "Réserve", ko: "Non f.", nd: "Non ét." };
 function foncCarteSVG(par, mode) {
@@ -18289,7 +18226,7 @@ function foncCarteSVG(par, mode) {
     const a = par[id];
     const t = a ? cidProvNom(id) + " · " + a.lib + " · " + a.nMes + " des " + a.nTot + " conditions exploitables"
                 : cidProvNom(id) + " · ND";
-    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + foncCoulCarte(a, mode) + '" stroke="#F1EFEA" stroke-width="1.4"'
+    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + foncCoulCarte(a, mode) + '" stroke="#EDEFF2" stroke-width="1.4"'
       + ' style="cursor:pointer" onclick="window.__foncProv=\'' + id + '\';renderMain()"><title>' + t + '</title></path>';
   }).join("");
   const lab = Object.keys(PROVINCE_PATHS).map(function (id) {
@@ -18366,8 +18303,8 @@ function foncSerieSVG(series, mois, ymax, fmt) {
   const Y = function (v) { return mt + ih - (v / mx) * ih; };
   const grille = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
     const y = mt + ih - f * ih;
-    return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#E4E0D5" stroke-width="1"/>'
-      + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#75706B">' + Math.round(mx * f) + '</text>';
+    return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#DEE0E3" stroke-width="1"/>'
+      + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="#6E7073">' + Math.round(mx * f) + '</text>';
   }).join("");
   const traces = series.map(function (s) {
     let d = "", ouvert = false;
@@ -18384,7 +18321,7 @@ function foncSerieSVG(series, mois, ymax, fmt) {
   const axe = mois.map(function (m, i) {
     if (i % 3 !== 0 && i !== n - 1) return "";
     const anc = i === n - 1 ? "end" : "middle";
-    return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + anc + '" font-size="9.5" fill="#75706B">' + fmt(m) + '</text>';
+    return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + anc + '" font-size="9.5" fill="#6E7073">' + fmt(m) + '</text>';
   }).join("");
   const leg = series.map(function (s) { return '<span><i style="background:' + s.coul + '"></i>' + s.lib + '</span>'; }).join("");
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + grille + traces + axe + '</svg><div class="fn-lg">' + leg + '</div>';
@@ -18872,9 +18809,9 @@ VIEWS["econometrie"] = () => {
     const AY = v => 14 + aih / 2 - (aih / 2) * v / amx, bw = aiw / ACF.length;
     let ag = `<rect x="${aPL}" y="${AY(ic).toFixed(1)}" width="${aiw}" height="${(AY(-ic) - AY(ic)).toFixed(1)}" fill="#1F3864" opacity=".08"/>`;
     [-amx, -amx / 2, 0, amx / 2, amx].forEach(v => {
-      ag += `<line x1="${aPL}" y1="${AY(v).toFixed(1)}" x2="${aPL + aiw}" y2="${AY(v).toFixed(1)}" stroke="${v === 0 ? "#75706B" : "#E4E0D5"}"/>
+      ag += `<line x1="${aPL}" y1="${AY(v).toFixed(1)}" x2="${aPL + aiw}" y2="${AY(v).toFixed(1)}" stroke="${v === 0 ? "#6E7073" : "#DEE0E3"}"/>
         <text x="${aPL - 7}" y="${(AY(v) + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${d1(v)}</text>`; });
-    ACF.forEach((a, i) => { const x = aPL + i * bw + bw / 2, col = Math.abs(a.r) > ic ? "#1F3864" : "#A09A93";
+    ACF.forEach((a, i) => { const x = aPL + i * bw + bw / 2, col = Math.abs(a.r) > ic ? "#1F3864" : "#989A9D";
       ag += `<line x1="${x.toFixed(1)}" y1="${AY(0).toFixed(1)}" x2="${x.toFixed(1)}" y2="${AY(a.r).toFixed(1)}" stroke="${col}" stroke-width="3.4"/>
         <circle cx="${x.toFixed(1)}" cy="${AY(a.r).toFixed(1)}" r="3" fill="${col}"><title>Décalage ${a.k} mois · r = ${d3(a.r)}</title></circle>`;
       if (a.k % 3 === 0 || a.k === 1) ag += `<text x="${x.toFixed(1)}" y="${14 + aih + 16}" text-anchor="middle" class="pd-ax">${a.k}</text>`; });
@@ -18883,7 +18820,7 @@ VIEWS["econometrie"] = () => {
     const nSig = ACF.filter(a => Math.abs(a.r) > ic).length;
     blocA = `<svg viewBox="0 0 ${aW} ${aH}" style="width:100%;height:auto;display:block">${ag}</svg>
       <div class="pd-leg"><span><i style="background:#1F3864"></i>Au-delà du seuil</span>
-        <span><i style="background:#A09A93"></i>Non distinguable de zéro</span>
+        <span><i style="background:#989A9D"></i>Non distinguable de zéro</span>
         <span><i style="background:#D5DCE9"></i>Bande de non-significativité, ± ${d3(ic)}</span></div>
       <div class="dd-test-note" style="margin-top:12px">
         <strong>${S.c.libelle}</strong>${ECOS.scope ? " · " + (PROVINCES.find(p => p.id === ECOS.scope) || {}).name : " · national"},
@@ -19471,24 +19408,24 @@ function cholCourbeProv(gran) {
   const y0 = PT + hC, bw = iw / cles.length;
   let g = "";
   for (let k = 0; k <= 3; k++) { const yy = y0 - hC * k / 3;
-    g += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${PL + iw}" y2="${yy.toFixed(1)}" stroke="#E4E0D5"/>
+    g += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${PL + iw}" y2="${yy.toFixed(1)}" stroke="#DEE0E3"/>
       <text x="${PL - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${Math.round(mxC * k / 3)}</text>`; }
-  g += `<line x1="${PL}" y1="${y0.toFixed(1)}" x2="${PL + iw}" y2="${y0.toFixed(1)}" stroke="#75706B" stroke-width="1.2"/>`;
+  g += `<line x1="${PL}" y1="${y0.toFixed(1)}" x2="${PL + iw}" y2="${y0.toFixed(1)}" stroke="#6E7073" stroke-width="1.2"/>`;
   [0, mxD].forEach((v, i) => { const yy = y0 + hD * (i ? 1 : 0);
-    if (i) g += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${PL + iw}" y2="${yy.toFixed(1)}" stroke="#E4E0D5"/>
+    if (i) g += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${PL + iw}" y2="${yy.toFixed(1)}" stroke="#DEE0E3"/>
       <text x="${PL - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${mxD}</text>`; });
   cles.forEach((k, i) => {
     let cum = 0;
     provs.forEach(pr => { const v = val(k, pr, "cas"); if (!v) return;
       const h = hC * v / mxC;
       g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 - cum - h).toFixed(1)}"
-        width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${CHOL_PROVC[pr] || "#A09A93"}" rx="1">
+        width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${CHOL_PROVC[pr] || "#989A9D"}" rx="1">
         <title>${k} · ${pr} · ${v} cas</title></rect>`; cum += h; });
     let cd = 0;
     provs.forEach(pr => { const v = val(k, pr, "deces"); if (!v) return;
       const h = hD * v / mxD;
       g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 + cd).toFixed(1)}"
-        width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${CHOL_PROVC[pr] || "#A09A93"}" fill-opacity=".55"
+        width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${CHOL_PROVC[pr] || "#989A9D"}" fill-opacity=".55"
         stroke="#A02233" stroke-width=".6" rx="1"><title>${k} · ${pr} · ${v} décès</title></rect>`; cd += h; });
     const pas = gran === "jour" ? Math.ceil(cles.length / 13) : 1;
     if (i % pas === 0) g += `<text x="${(PL + i * bw + bw / 2).toFixed(1)}" y="${(y0 + hD + 18).toFixed(1)}"
@@ -19497,7 +19434,7 @@ function cholCourbeProv(gran) {
   g += `<text transform="translate(13,${(PT + hC / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="pd-axt">Cas</text>
     <text transform="translate(13,${(y0 + hD / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="pd-axt">Décès</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>
-    <div class="pd-leg">${provs.map(pr => `<span><i style="background:${CHOL_PROVC[pr] || "#A09A93"}"></i>${pr}</span>`).join("")}
+    <div class="pd-leg">${provs.map(pr => `<span><i style="background:${CHOL_PROVC[pr] || "#989A9D"}"></i>${pr}</span>`).join("")}
       <span>Décès portés sous l'axe, échelle propre</span></div>`;
 }
 /* Deshydratation : profil par semaine et par province. La part des formes
@@ -19550,14 +19487,14 @@ function cholPyramideNationale() {
   const lignes = prof.map(o => {
     const r = ref.find(x => x.tranche === o.tranche);
     const rap = r && r.pct ? o.pct / r.pct : null;
-    const col = rap == null ? "#A09A93" : rap >= 1.5 ? "#A02233" : rap >= 1 ? "#D97B29" : "#2E7D32";
+    const col = rap == null ? "#989A9D" : rap >= 1.5 ? "#A02233" : rap >= 1 ? "#D97B29" : "#2E7D32";
     const w = rap == null ? 0 : Math.min(100, 50 * rap);
     return `<div class="pd-par" style="grid-template-columns:120px 62px 62px 1fr 92px">
       <span class="pd-par-n">${o.tranche}</span>
       <span class="pd-par-v" style="text-align:right">${d1(o.pct)}%</span>
       <span class="pd-par-v" style="text-align:right;color:var(--muted)">${r ? d1(r.pct) + "%" : "ND"}</span>
-      <span class="pd-par-t" style="position:relative;background:#F4F2EC">
-        <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#A09A93"></span>
+      <span class="pd-par-t" style="position:relative;background:#F0F2F5">
+        <span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#989A9D"></span>
         <span class="pd-par-f" style="width:${w.toFixed(1)}%;background:${col}"></span></span>
       <span class="pd-par-v"><b style="color:${col}">× ${rap == null ? "ND" : d2(rap)}</b></span></div>`; }).join("");
   const sur = prof.map(o => { const r = ref.find(x => x.tranche === o.tranche);
