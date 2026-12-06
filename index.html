@@ -2953,6 +2953,7 @@
   .sao-defile { overflow-x: auto; }
   .sao-table th, .sao-table td { white-space: nowrap; }
   .sao-table .sao-rang { text-align: center; font-weight: 700; color: var(--royal); width: 42px; }
+  .sao-table tr.sao-ref td { border-top: 2px solid #DEE0E3; color: var(--muted); }
   .sao-table td.num { text-align: right; }
   .pill.sao-sc { min-width: 20px; justify-content: center; padding: 1px 6px; font-weight: 700; }
   .sao-val { display: inline-block; margin-left: 6px; color: var(--muted); font-size: 11px; min-width: 30px; }
@@ -5387,12 +5388,13 @@ function sparklineData(metric, scope = "national") {
   const series = [];
   for (let m = 11; m >= 0; m--) {
     const vals = provs.map(pId => genValue(metric, pId, m)).filter(v => v != null);
-    series.push(vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null);
+    series.push(moyenneProvinces(vals));
   }
   return series;
 }
 
-// National (weighted) aggregate value · respects provinceFilter
+// Agregat national : moyenne simple des provinces renseignees, non ponderee
+// par la population. La precision suit celle des valeurs provinciales.
 function nationalAggregate(metric, scope = "national") {
   // Individual province filter takes priority
   if (state.provinceFilter) {
@@ -5405,7 +5407,12 @@ function nationalAggregate(metric, scope = "national") {
   }
   const provs = scope === "pda" ? PDA_PROVINCES : PROVINCES.map(p => p.id);
   const vals = provs.map(pId => genValue(metric, pId)).filter(v => v != null);
-  return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+  return moyenneProvinces(vals);
+}
+function moyenneProvinces(vals) {
+  if (!vals.length) return null;
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return vals.some(v => !Number.isInteger(v)) ? Math.round(m * 10) / 10 : Math.round(m);
 }
 
 /* ==============================================================
@@ -5413,7 +5420,7 @@ function nationalAggregate(metric, scope = "national") {
 ============================================================== */
 let SEUILS = {
   normal:  { vert: 1.0, jaune: 0.85, orange: 0.65 },
-  inverse: { vert: 0.5, jaune: 1.0,  orange: 1.5 },
+  inverse: { vert: 1.0, jaune: 1.25, orange: 1.5 },
   par_metrique: {}
 };
 function chargerSeuilsLocaux() {
@@ -5514,7 +5521,7 @@ function pevVueNonDisponible(crumbs, tag, titre) {
   const ligne2 = [
     ["Complétude du rapportage", "Cible 100%"],
     ["Promptitude", "Cible 80%"],
-    ["Provinces sous la cible", "sur 24 · Penta3"],
+    ["Provinces sous la cible", "sur " + PROVINCES.length + " · Penta3"],
     ["Districts sous la cible", "sur 199 · Penta3"],
   ].map(([l, t]) => carte(l, t)).join("");
   return {
@@ -5539,14 +5546,30 @@ function pevVueNonDisponible(crumbs, tag, titre) {
       </div>`,
   };
 }
+/* Le releve PEV porte une ligne nationale (TCHAD) au milieu des provinces.
+   Elle sert de reference et n'entre ni dans les decomptes ni dans les rangs. */
+const PEV_LIBELLES_TOTAL = ["TCHAD", "TOTAL", "NATIONAL", "ENSEMBLE", "PAYS"];
+function pevEstTotal(p) { return PEV_LIBELLES_TOTAL.includes(String(p.nom || "").trim().toUpperCase()); }
+function pevProvinces() { return PEV && PEV.provinces ? PEV.provinces.filter(p => !pevEstTotal(p)) : []; }
+function pevLigneNationale() { return PEV && PEV.provinces ? (PEV.provinces.find(pevEstTotal) || null) : null; }
+function pevNomAffiche(nom) {
+  const k = pevNorm(nom);
+  const p = PROVINCES.find(x => pevNorm(x.name) === k);
+  return p ? p.name : String(nom).charAt(0) + String(nom).slice(1).toLowerCase();
+}
+function pevIdProvince(nom) {
+  const k = pevNorm(nom);
+  const p = PROVINCES.find(x => pevNorm(x.name) === k);
+  return p ? p.id : null;
+}
 function pevNatCouv(code) { return (PEV && PEV.national.couvertures[code]) || null; }
 function pevProvCV(code) {
   if (!PEV) return [];
-  return PEV.provinces.map(p => ({ nom: p.nom, val: p.cv[code] })).filter(x => x.val != null).sort((a, b) => a.val - b.val);
+  return pevProvinces().map(p => ({ nom: p.nom, val: p.cv[code] })).filter(x => x.val != null).sort((a, b) => a.val - b.val);
 }
 function pevSousCible(code, cible) {
   if (!PEV) return { prov: 0, provTot: 0, dist: 0, distTot: 0 };
-  const pv = PEV.provinces.filter(p => p.cv[code] != null);
+  const pv = pevProvinces().filter(p => p.cv[code] != null);
   const ds = PEV.districts.filter(d => d.cv[code] != null);
   return { prov: pv.filter(p => p.cv[code] < cible).length, provTot: pv.length,
            dist: ds.filter(d => d.cv[code] < cible).length, distTot: ds.length };
@@ -5575,7 +5598,7 @@ const PEV_ALIAS_DIST = {
 };
 function pevNorm(s) {
   s = String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-  s = s.replace(/GH/g, "G").replace(/BAHR/g, "BARH").replace(/OU/g, "U");
+  s = s.replace(/GH/g, "G").replace(/BAHR/g, "BARH").replace(/GAZEL/g, "GAZAL").replace(/OU/g, "U");
   s = s.replace(/[-'\u2019.]/g, " ").replace(/\b(DISTRICT|SANITAIRE|DE|DU|DES|LA|LE|DS|D)\b/g, " ");
   s = s.replace(/ARRONDISSEMENT/g, "ARR").replace(/EME/g, "E").replace(/ER/g, "");
   return s.replace(/\s+/g, "");
@@ -5635,12 +5658,13 @@ function saoT(fr, en, ar) { return state.lang === "en" ? en : state.lang === "ar
 function saoValeurBrute(def, provId) {
   const v = genValue(def.metric, provId, 0);
   if (v == null || Number.isNaN(v)) return null;
-  return def.transforme === "zero_dose" ? Math.round((100 - v) * 10) / 10 : v;
+  return def.transforme === "zero_dose" ? Math.max(0, Math.round((100 - v) * 10) / 10) : v;
 }
 function saoScore(def, val) {
   if (val == null || Number.isNaN(val)) return null;
   const s = def.seuils;
-  if (def.sens === "decroissant") return val < s.vert ? 3 : val < s.jaune ? 2 : 1;
+  /* bornes incluses, comme dans ragPour : une valeur egale au seuil l'atteint */
+  if (def.sens === "decroissant") return val <= s.vert ? 3 : val <= s.jaune ? 2 : 1;
   return val >= s.vert ? 3 : val >= s.jaune ? 2 : 1;
 }
 function saoRagDeScore(sc) { return sc == null ? "na" : sc === 3 ? "green" : sc === 2 ? "yellow" : "red"; }
@@ -5681,23 +5705,43 @@ function imValeur(entite, def) {
   if (def.code === "abandon") return entite.abandon_p1p3;
   return entite.cv[def.code];
 }
+/* Controle de vraisemblance. "exclu" : valeur impossible, l'indicateur n'est
+   pas note. "signale" : valeur notee mais a lire avec reserve. */
+function imAnomalie(entite, def, val) {
+  if (val == null) return null;
+  if (def.code === "abandon" && val < 0)
+    return { type: "exclu", motif: "Abandon négatif : plus de Penta3 que de Penta1, donnée à vérifier, indicateur non noté" };
+  if ((def.code === "Penta3" || def.code === "VAR1") && val > 100)
+    return { type: "signale", motif: "Couverture supérieure à 100 % : dénominateur à vérifier" };
+  if (def.code === "zerodose" && entite.cv.Penta1 != null && entite.cv.Penta1 > 100)
+    return { type: "signale", motif: "Penta1 supérieur à 100 % : le zéro-dose ne peut pas être mesuré, valeur ramenée à 0" };
+  return null;
+}
 function imScore(def, val) {
   if (val == null) return null;
   const s = def.seuils;
   if (def.sens === "croissant") return val >= s.vert ? 3 : val >= s.jaune ? 2 : 1;
-  return val < s.vert ? 3 : val < s.jaune ? 2 : 1;
+  /* bornes incluses, comme dans ragPour : une valeur egale au seuil l'atteint */
+  return val <= s.vert ? 3 : val <= s.jaune ? 2 : 1;
 }
 function imEvalue(entite) {
   const defs = imIndicateurs();
-  const details = defs.map(d => { const v = imValeur(entite, d); return { def: d, val: v, score: imScore(d, v) }; });
+  const details = defs.map(d => {
+    const v = imValeur(entite, d);
+    const an = imAnomalie(entite, d, v);
+    return { def: d, val: v, anomalie: an, score: an && an.type === "exclu" ? null : imScore(d, v) };
+  });
   const notes = details.filter(x => x.score != null);
   const total = notes.reduce((s, x) => s + x.score, 0), N = notes.length;
   return { nom: entite.nom, province: entite.province, details, total, N, ipi: N ? Math.round((total / (N * 3)) * 1000) / 10 : null };
 }
 function imClassement(niveau) {
   if (!PEV) return [];
-  const src = niveau === "district" ? PEV.districts : PEV.provinces;
-  return src.map(imEvalue).sort((a, b) => (b.ipi == null ? -1 : b.ipi) - (a.ipi == null ? -1 : a.ipi));
+  const src = niveau === "district" ? PEV.districts : pevProvinces();
+  /* a indice egal : moins de valeurs a verifier d'abord, puis ordre alphabetique */
+  const nbAn = l => l.details.filter(d => d.anomalie).length;
+  return src.map(imEvalue).sort((a, b) =>
+    ((b.ipi == null ? -1 : b.ipi) - (a.ipi == null ? -1 : a.ipi)) || (nbAn(a) - nbAn(b)) || String(a.nom).localeCompare(String(b.nom), "fr"));
 }
 
 function saoClassement() {
@@ -7224,7 +7268,7 @@ function reinitialiserSeuils() {
   if (SEUILS_DEPOT) SEUILS = JSON.parse(JSON.stringify(SEUILS_DEPOT));
   else {
     SEUILS.normal  = { vert: 1.0, jaune: 0.85, orange: 0.65 };
-    SEUILS.inverse = { vert: 0.5, jaune: 1.0,  orange: 1.5 };
+    SEUILS.inverse = { vert: 1.0, jaune: 1.25, orange: 1.5 };
   }
   try { localStorage.removeItem("cid_seuils"); } catch (e) {}
   fermerSeuils(); renderMain();
@@ -7805,10 +7849,12 @@ function kpiExec(opts) {
 VIEWS["sao-league"] = () => {
   const tab = state.saoTab || "im";
   const pastille = (sc) => `<span class="pill ${saoRagDeScore(sc)} sao-sc">${sc == null ? "ND" : sc}</span>`;
-  const nomPropre = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+  const nomPropre = (s) => { const p = PROVINCES.find(x => x.id === s); return p ? p.name : pevNomAffiche(s); };
+  const idProv = (s) => PROVINCES.some(x => x.id === s) ? s : pevIdProvince(s);
+  const pct = (v) => fmt(v) + "\u00a0%";
 
   // ---- Rendu générique d'un classement (immunisation ou santé publique) ----
-  const rendreClassement = (lignes, colonnes, sousTitre, note) => {
+  const rendreClassement = (lignes, colonnes, sousTitre, note, reference) => {
     let rangCourant = 0, ipiPrec = null, vus = 0;
     const rangs = lignes.map(l => {
       if (l.ipi == null) return { ...l, rang: null };
@@ -7816,22 +7862,30 @@ VIEWS["sao-league"] = () => {
       return { ...l, rang: rangCourant };
     });
     const enTete = colonnes.map(c => `<th class="num" title="${c.sous || ''}">${c.nom}</th>`).join("");
-    const corps = rangs.map(l => {
+    const nbParRang = {};
+    rangs.forEach(l => { if (l.rang != null) nbParRang[l.rang] = (nbParRang[l.rang] || 0) + 1; });
+    let nbAVerifier = 0;
+    const ligne = (l, ref) => {
       const tier = saoTier(l.ipi);
-      const pda = typeof PDA_PROVINCES !== "undefined" && PDA_PROVINCES.includes(l.nom);
+      const pda = !ref && typeof PDA_PROVINCES !== "undefined" && PDA_PROVINCES.includes(idProv(l.nom));
       const cellules = colonnes.map(c => {
         const d = l.details.find(x => x.def.code === c.code);
-        return `<td class="num">${pastille(d ? d.score : null)}<span class="sao-val">${d && d.val != null ? d.val : ""}</span></td>`;
+        const an = d && d.anomalie;
+        if (an && !ref) nbAVerifier++;
+        return `<td class="num"${an ? ` title="${an.motif}"` : ""}>${pastille(d ? d.score : null)}<span class="sao-val">${d && d.val != null ? fmt(d.val) + (an ? "\u00a0†" : "") : ""}</span></td>`;
       }).join("");
-      return `<tr>
-        <td class="sao-rang">${l.rang == null ? "—" : l.rang}</td>
-        <td>${pda ? "* " : ""}${nomPropre(l.nom)}</td>
+      const exAequo = !ref && l.rang != null && nbParRang[l.rang] > 1;
+      return `<tr${ref ? ' class="sao-ref"' : ""}>
+        <td class="sao-rang"${exAequo ? ' title="Ex æquo"' : ""}>${ref || l.rang == null ? "—" : l.rang + (exAequo ? "\u00a0=" : "")}</td>
+        <td>${ref ? "<em>" + nomPropre(l.nom) + " · référence nationale</em>" : (pda ? "* " : "") + nomPropre(l.nom)}</td>
         ${cellules}
         <td class="num sao-total">${l.N ? l.total + " / " + (l.N * 3) : "—"}</td>
-        <td class="num"><strong>${l.ipi == null ? "ND" : l.ipi + "%"}</strong></td>
+        <td class="num"><strong>${l.ipi == null ? "ND" : pct(l.ipi)}</strong></td>
         <td><span class="pill ${tier}">${saoTierLabel(tier)}</span></td>
       </tr>`;
-    }).join("");
+    };
+    const corps = rangs.map(l => ligne(l, false)).join("") + (reference ? ligne(reference, true) : "");
+    if (nbAVerifier) note = (note ? note + " " : "") + `Source : contrôle de vraisemblance du CID, ${nbAVerifier} valeurs marquées † à vérifier (couverture au-dessus de 100\u00a0%, abandon négatif).`;
     const nbClasses = rangs.filter(l => l.ipi != null).length;
     return card(sousTitre.titre, `${nbClasses} provinces classées · ${sousTitre.sous}`,
       `<div class="sao-defile"><table class="tbl-s sao-table">
@@ -7845,7 +7899,8 @@ VIEWS["sao-league"] = () => {
   const contenuIm = pevDispo()
     ? rendreClassement(imClassement("province"), imCols,
         { titre: "Classement immunisation", sous: PEV.meta.periode },
-        `Établi sur les couvertures vaccinales réelles du RIM. Les cent quatre-vingt-dix-neuf districts sont également disponibles à ce grain. Un astérisque signale une province PDA.`)
+        `Source : RIM PEV, DLMVSE. Un astérisque signale une province PDA, le signe = un rang ex æquo.`,
+        pevLigneNationale() ? imEvalue(pevLigneNationale()) : null)
     : card("Classement immunisation", "Données PEV en attente", `<div class="sao-vide"><div class="sao-vide-txt">Les données de couverture vaccinale ne sont pas encore chargées.</div></div>`, "");
 
   // ---- Section SANTÉ PUBLIQUE (tous programmes, moteur multi-sources) ----
@@ -7860,11 +7915,11 @@ VIEWS["sao-league"] = () => {
 
   // ---- Méthodologie ----
   const methIm = imIndicateurs().map(d => {
-    const regle = d.sens === "croissant" ? `3 si ≥ ${d.seuils.vert} · 2 si ≥ ${d.seuils.jaune} · 1 sinon` : `3 si < ${d.seuils.vert} · 2 si < ${d.seuils.jaune} · 1 sinon`;
+    const regle = d.sens === "croissant" ? `3 si ≥ ${d.seuils.vert} · 2 si ≥ ${d.seuils.jaune} · 1 sinon` : `3 si ≤ ${d.seuils.vert} · 2 si ≤ ${d.seuils.jaune} · 1 sinon`;
     return `<tr><td><strong>${d.nom}</strong></td><td>${d.sous}</td><td>${regle}</td></tr>`;
   }).join("");
   const methSp = SAO.indicateurs.map(d => {
-    const regle = d.sens === "decroissant" ? `3 si < ${d.seuils.vert} · 2 si < ${d.seuils.jaune} · 1 sinon` : `3 si ≥ ${d.seuils.vert} · 2 si ≥ ${d.seuils.jaune} · 1 sinon`;
+    const regle = d.sens === "decroissant" ? `3 si ≤ ${d.seuils.vert} · 2 si ≤ ${d.seuils.jaune} · 1 sinon` : `3 si ≥ ${d.seuils.vert} · 2 si ≥ ${d.seuils.jaune} · 1 sinon`;
     return `<tr><td><strong>${d.id}</strong></td><td>${saoT(d.libelle_fr, d.libelle_en, d.libelle_ar)} · ${d.source}</td><td>${regle}</td></tr>`;
   }).join("");
   const methodo = card("Méthodologie", "Inspirée de l'Immunization League Table · OMS AFRO",
@@ -7873,7 +7928,7 @@ VIEWS["sao-league"] = () => {
       <table class="tbl-s"><tr><th>Indicateur</th><th>Définition</th><th>Règle de score</th></tr>${methIm}</table>
       <p style="margin-top:14px;"><strong>Santé publique.</strong> Panier transversal à tous les programmes, même barème.</p>
       <table class="tbl-s"><tr><th>Indicateur</th><th>Source</th><th>Règle de score</th></tr>${methSp}</table>
-      <p style="margin-top:14px;">Indice IPI = somme des scores rapportée au maximum atteignable sur les indicateurs renseignés. Paliers :
+      <p style="margin-top:14px;">Indice IPI = somme des scores rapportée au maximum atteignable sur les indicateurs notés. Un indicateur absent ou dont la valeur est impossible (abandon négatif) n'est pas noté. Une couverture supérieure à 100\u00a0% reste notée et porte le signe †. La ligne nationale sert de référence et n'est pas classée. À indice égal, les provinces partagent le même rang. Paliers :
         <span class="pill green">${saoTierLabel("green")} ≥ ${SAO.paliers.eleve}%</span>
         <span class="pill yellow">${saoTierLabel("yellow")} ${SAO.paliers.modere}–${SAO.paliers.eleve - 1}%</span>
         <span class="pill red">${saoTierLabel("red")} &lt; ${SAO.paliers.modere}%</span>
@@ -7881,7 +7936,7 @@ VIEWS["sao-league"] = () => {
     </div>`, "");
 
   const contenu = tab === "im" ? contenuIm : tab === "sp" ? contenuSp : methodo;
-  const ongletMeta = { im: pevDispo() ? PEV.provinces.length + " provinces" : "PEV", sp: SAO.indicateurs.length + " indicateurs", meth: "Barème" };
+  const ongletMeta = { im: pevDispo() ? pevProvinces().length + " provinces" : "PEV", sp: SAO.indicateurs.length + " indicateurs", meth: "Barème" };
 
   return {
     crumbs: ["Sao Health Challenge", tab === "im" ? "Immunisation" : tab === "sp" ? "Santé publique" : "Méthodologie"],
@@ -9265,7 +9320,7 @@ VIEWS["vacc-overview"] = (s) => {
       "Programme Élargi de Vaccination · DLMVSE", "Vaccination · Vue d'ensemble");
   }
   const CIBLE = PEV.meta.cible_couverture;
-  const rag90 = (v) => v == null ? "na" : v >= CIBLE ? "green" : v >= 80 ? "yellow" : v >= 60 ? "orange" : "red";
+  const rag90 = (v) => ragPour("couv-penta3", v, CIBLE);
   const nat = (c) => pevNatCouv(c);
   const ab = PEV.national.abandon.specifique, comp = PEV.national.qualite.completude, prom = PEV.national.qualite.promptitude;
   const p3 = nat("Penta3"), var1 = nat("VAR1"), rota3 = nat("ROTA3");
@@ -9325,7 +9380,7 @@ VIEWS["vacc-overview"] = (s) => {
           ${kpi("Penta 3" + (modeMensuel ? (state.periodMode==="quarter" ? " · T"+state.periodQuarter+" (somme des doses)" : " · " + MOIS_NOMS[state.periodMonth-1]) : ""), modeMensuel ? mCouvQ("Penta3") : (p3 ? p3.v2026 : null), "%", modeMensuel ? "Cible 90% · doses du mois / cible mensuelle" : "Cible 90% · calendrier complet", modeMensuel ? "" : deltaTxt(p3), modeMensuel ? "flat" : deltaDir(p3), rag90(modeMensuel ? mCouvQ("Penta3") : (p3 ? p3.v2026 : null)))}
           ${kpi("Rougeole (VAR1)" + (modeMensuel ? (state.periodMode==="quarter" ? " · T"+state.periodQuarter+" (somme des doses)" : " · " + MOIS_NOMS[state.periodMonth-1]) : ""), modeMensuel ? mCouvQ("VAR1") : (var1 ? var1.v2026 : null), "%", "Cible 90%", modeMensuel ? "" : deltaTxt(var1), modeMensuel ? "flat" : deltaDir(var1), rag90(modeMensuel ? mCouvQ("VAR1") : (var1 ? var1.v2026 : null)))}
           ${kpi("Rotavirus (Rota3)", rota3 ? rota3.v2026 : null, "%", "Antigène récent, en montée", deltaTxt(rota3), deltaDir(rota3), rag90(rota3 ? rota3.v2026 : null))}
-          ${kpi("Abandon Penta1-3", ab ? ab.v2026 : null, "%", "Seuil ≤ 10%", deltaTxt(ab), deltaDir(ab) === "up" ? "down" : "up", ab && ab.v2026 <= 10 ? "green" : "red", true)}
+          ${kpi("Abandon Penta1-3", ab ? ab.v2026 : null, "%", "Seuil ≤ 10%", deltaTxt(ab), deltaDir(ab) === "up" ? "down" : "up", ab ? ragPour("abandon", ab.v2026, 10, true) : "na", true)}
         </div>
         <div class="kpi-grid">
           ${kpi("Complétude du rapportage", comp ? comp.v2026 : null, "%", "Cible 100%", deltaTxt(comp), deltaDir(comp), comp && comp.v2026 >= 90 ? "green" : "yellow")}
@@ -9414,7 +9469,7 @@ VIEWS["vacc-zd"] = () => {
   // Le zero-dose se lit la ou la 1re dose de Penta n'atteint pas tous les enfants
   const sc = pevSousCible("Penta1", 90);
   const provBas = pevProvCV("Penta1").filter(x => x.val < 90).slice(0, 8);
-  const rag = (v) => v == null ? "na" : v >= 90 ? "green" : v >= 80 ? "yellow" : v >= 60 ? "orange" : "red";
+  const rag = (v) => ragPour("couv-penta1", v, 90);
   const rows = provBas.map(x => {
     const zd = Math.max(0, Math.round((100 - x.val) * 10) / 10);
     return `<tr><td>${nomPr(x.nom)}</td><td class="num"><span class="pill ${rag(x.val)}">${x.val}%</span></td><td class="num">${zd}%</td></tr>`;
@@ -9665,7 +9720,7 @@ function renderPdaDomain(domId) {
           label: ind.l.substring(0,30),
           val: ind.val,
           target: ind.obj,
-          rag: ind.obj ? rag(ind.val, ind.obj, ind.dir === "lte") : "yellow",
+          rag: ind.obj ? rag(ind.val, ind.obj, ind.dir === "lte") : "na",
           showVal: ind.val + "%",
           max: 100
         })))}
@@ -9689,7 +9744,7 @@ function renderPdaDomain(domId) {
                 ${vals.map((v, idx) => {
                   const pId = PDA_PROVINCES[idx];
                   const isFocus = focusedProv === pId;
-                  const r = ind.obj ? rag(v, ind.obj, ind.dir === "lte") : "yellow";
+                  const r = ind.obj ? rag(v, ind.obj, ind.dir === "lte") : "na";
                   return `<td class="num" style="${isFocus?'background:var(--gold-tint);':''}"><span class="pill ${r}" style="min-width:42px;text-align:center;">${v == null ? "ND" : v + "%"}</span></td>`;
                 }).join("")}
                 <td class="num"><strong>${Number.isFinite(avg) ? avg + "%" : "ND"}</strong></td>
@@ -9872,10 +9927,10 @@ VIEWS["drh-effectifs"] = () => ({
     </div>
     <div class="content">
       <div class="kpi-grid">
-        ${kpi("Ratio AS / 10 000 hab.", nationalAggregate("rh-as"), "", "Cible OMS : 23", "", "flat", "red")}
-        ${kpi("Médecins / 10 000 hab.", nationalAggregate("rh-medecins"), "", "Cible OMS : 1.5", "", "flat", "red")}
-        ${kpi("Sages-femmes / 10 000 FAP", nationalAggregate("rh-sf"), "", "Cible OMS : 5", "", "flat", "red")}
-        ${kpi("Personnel formé PEV", nationalAggregate("rh-formepev"), "%", "Cible : 90%", "", "flat", "yellow")}
+        ${kpi("Ratio AS / 10 000 hab.", nationalAggregate("rh-as"), "", "Cible OMS : 23", "", "flat", kpiStatut(nationalAggregate("rh-as"), 23, false))}
+        ${kpi("Médecins / 10 000 hab.", nationalAggregate("rh-medecins"), "", "Cible OMS : 1.5", "", "flat", kpiStatut(nationalAggregate("rh-medecins"), 1.5, false))}
+        ${kpi("Sages-femmes / 10 000 FAP", nationalAggregate("rh-sf"), "", "Cible OMS : 5", "", "flat", kpiStatut(nationalAggregate("rh-sf"), 5, false))}
+        ${kpi("Personnel formé PEV", nationalAggregate("rh-formepev"), "%", "Cible : 90%", "", "flat", kpiStatut(nationalAggregate("rh-formepev"), 90, false))}
       </div>
     </div>
   `
@@ -9891,10 +9946,10 @@ VIEWS["drh-vacance"] = () => ({
     </div>
     <div class="content">
       <div class="kpi-grid">
-        ${kpi("Vacance globale", nationalAggregate("rh-vacance"), "%", "Cible : < 10%", "", "flat", "red", true)}
-        ${kpi("Vacance médecins", nationalAggregate("rh-vacmed"), "%", "Cible : < 15%", "", "flat", "red", true)}
-        ${kpi("Vacance sages-femmes", nationalAggregate("rh-vacsf"), "%", "Cible : < 15%", "", "flat", "red", true)}
-        ${kpi("Vacance infirmiers", nationalAggregate("rh-vacinf"), "%", "Cible : < 10%", "", "flat", "orange", true)}
+        ${kpi("Vacance globale", nationalAggregate("rh-vacance"), "%", "Cible : < 10%", "", "flat", kpiStatut(nationalAggregate("rh-vacance"), 10, true), true)}
+        ${kpi("Vacance médecins", nationalAggregate("rh-vacmed"), "%", "Cible : < 15%", "", "flat", kpiStatut(nationalAggregate("rh-vacmed"), 15, true), true)}
+        ${kpi("Vacance sages-femmes", nationalAggregate("rh-vacsf"), "%", "Cible : < 15%", "", "flat", kpiStatut(nationalAggregate("rh-vacsf"), 15, true), true)}
+        ${kpi("Vacance infirmiers", nationalAggregate("rh-vacinf"), "%", "Cible : < 10%", "", "flat", kpiStatut(nationalAggregate("rh-vacinf"), 10, true), true)}
       </div>
     </div>
   `
@@ -9926,8 +9981,14 @@ function placeholderView(subId) {
 /* ==============================================================
    COMPONENT HELPERS
 ============================================================== */
+/* Statut d'une carte a partir de sa valeur et de la cible affichee */
+function kpiStatut(val, cible, inverse) {
+  const v = typeof val === "number" ? val : parseFloat(val);
+  return Number.isNaN(v) ? "na" : rag(v, cible, inverse);
+}
 function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, spark = "") {
   if (val == null || String(val).includes("NaN")) { val = "ND"; trend = "—"; dir = "flat"; ragClass = "na"; }
+  if (typeof val === "number") val = fmt(val);
   const ndTitre = val === "ND" ? ' title="Donnée non disponible pour la période sélectionnée"' : '';
   const trendCls = dir === "up" ? "up" : dir === "down" ? "down" : "flat";
   return `
@@ -13385,10 +13446,10 @@ VIEWS["explor-dd"] = () => {
   VIEWS["vacc-cold"] = () => vue(["Vaccination · PEV", "Chaîne du froid"], "Chaîne du froid · DLMVSE",
     "Fonctionnalité de la chaîne du froid",
     "Équipements fonctionnels, ruptures de température et capacité de stockage des dépôts.",
-    kpi("Équipements fonctionnels", val("cdf-fonctionnels"), "%", "Cible : 90%", "", "flat", "yellow") +
-    kpi("Dépôts sans excursion", val("cdf-excursion"), "%", "Cible : 95%", "", "flat", "orange") +
-    kpi("Capacité de stockage utilisée", val("cdf-capacite"), "%", "Seuil d'alerte : 85%", "", "flat", "green") +
-    kpi("Équipements sous maintenance", val("cdf-maintenance"), "%", "Cible : < 10%", "", "flat", "yellow", true),
+    kpi("Équipements fonctionnels", val("cdf-fonctionnels"), "%", "Cible : 90%", "", "flat", kpiStatut(val("cdf-fonctionnels"), 90, false)) +
+    kpi("Dépôts sans excursion", val("cdf-excursion"), "%", "Cible : 95%", "", "flat", kpiStatut(val("cdf-excursion"), 95, false)) +
+    kpi("Capacité de stockage utilisée", val("cdf-capacite"), "%", "Seuil d'alerte : 85%", "", "flat", kpiStatut(val("cdf-capacite"), 85, true), true) +
+    kpi("Équipements sous maintenance", val("cdf-maintenance"), "%", "Cible : < 10%", "", "flat", kpiStatut(val("cdf-maintenance"), 10, true), true),
     card("Équipements fonctionnels sur vingt-quatre mois", "Part des réfrigérateurs et congélateurs en état de marche",
          dbar("cdf-fonctionnels", 24, 90)) +
     card("Situation par province", "Dernier relevé mensuel",
@@ -13398,10 +13459,10 @@ VIEWS["explor-dd"] = () => {
   VIEWS["vacc-coord"] = () => vue(["Vaccination · PEV", "Coordination"], "Coordination · PEV",
     "Instances de coordination et engagements des partenaires",
     "Tenue des réunions, suivi des recommandations et décaissement des engagements.",
-    kpi("Réunions tenues", val("coord-reunions"), "%", "Cible : 100%", "", "flat", "green") +
-    kpi("Recommandations closes", val("coord-recomm"), "%", "Cible : 80%", "", "flat", "yellow") +
-    kpi("Engagements décaissés", val("coord-decaiss"), "%", "Cible : 90%", "", "flat", "orange") +
-    kpi("Partenaires actifs", val("coord-partenaires"), "%", "Sur les instances suivies", "", "flat", "green"),
+    kpi("Réunions tenues", val("coord-reunions"), "%", "Cible : 100%", "", "flat", kpiStatut(val("coord-reunions"), 100, false)) +
+    kpi("Recommandations closes", val("coord-recomm"), "%", "Cible : 80%", "", "flat", kpiStatut(val("coord-recomm"), 80, false)) +
+    kpi("Engagements décaissés", val("coord-decaiss"), "%", "Cible : 90%", "", "flat", kpiStatut(val("coord-decaiss"), 90, false)) +
+    kpi("Partenaires actifs", val("coord-partenaires"), "%", "Sur les instances suivies", "", "flat", "na"),
     card("Suivi des recommandations", "Part des recommandations closes dans les délais, vingt-quatre mois",
          dbar("coord-recomm", 24, 80)) +
     card("Décaissement des engagements", "Taux de décaissement mensuel", dbar("coord-decaiss", 24, 90)));
@@ -13409,10 +13470,10 @@ VIEWS["explor-dd"] = () => {
   VIEWS["prog-tb"] = () => vue(["Programmes verticaux", "PNLT · Tuberculose"], "PNLT · Tuberculose",
     "Détection, traitement et co-infection",
     "Notification des cas, succès thérapeutique et dépistage du VIH chez les patients tuberculeux.",
-    kpi("Taux de détection", val("tb-detection"), "%", "Cible : 75%", "", "flat", "orange") +
-    kpi("Succès thérapeutique", val("tb-succes"), "%", "Cible : 90%", "", "flat", "yellow") +
-    kpi("Perdus de vue", val("tb-perdus"), "%", "Cible : < 5%", "", "flat", "orange", true) +
-    kpi("Dépistage VIH des cas TB", val("tb-vih"), "%", "Cible : 95%", "", "flat", "yellow"),
+    kpi("Taux de détection", val("tb-detection"), "%", "Cible : 75%", "", "flat", kpiStatut(val("tb-detection"), 75, false)) +
+    kpi("Succès thérapeutique", val("tb-succes"), "%", "Cible : 90%", "", "flat", kpiStatut(val("tb-succes"), 90, false)) +
+    kpi("Perdus de vue", val("tb-perdus"), "%", "Cible : < 5%", "", "flat", kpiStatut(val("tb-perdus"), 5, true), true) +
+    kpi("Dépistage VIH des cas TB", val("tb-vih"), "%", "Cible : 95%", "", "flat", kpiStatut(val("tb-vih"), 95, false)),
     card("Succès thérapeutique sur vingt-quatre mois", "Cohortes mensuelles de patients sous traitement",
          dbar("tb-succes", 24, 90)) +
     card("Détection par province", "Dernier relevé mensuel",
@@ -13422,10 +13483,10 @@ VIEWS["explor-dd"] = () => {
   VIEWS["dpml-perim"] = () => vue(["Logistique · Intrants", "Péremption"], "DGPML · Gestion des péremptions",
     "Produits périmés et proches de péremption",
     "Valeur des pertes, part du stock à moins de six mois de péremption et rotation des lots.",
-    kpi("Taux de péremption", val("perim-taux"), "%", "Cible : < 2%", "", "flat", "orange", true) +
-    kpi("Stock à moins de 6 mois", val("perim-6mois"), "%", "Seuil de vigilance : 15%", "", "flat", "yellow", true) +
-    kpi("Lots tracés", val("perim-traces"), "%", "Cible : 100%", "", "flat", "green") +
-    kpi("Rotation FEFO respectée", val("perim-fefo"), "%", "Cible : 95%", "", "flat", "yellow"),
+    kpi("Taux de péremption", val("perim-taux"), "%", "Cible : < 2%", "", "flat", kpiStatut(val("perim-taux"), 2, true), true) +
+    kpi("Stock à moins de 6 mois", val("perim-6mois"), "%", "Seuil de vigilance : 15%", "", "flat", kpiStatut(val("perim-6mois"), 15, true), true) +
+    kpi("Lots tracés", val("perim-traces"), "%", "Cible : 100%", "", "flat", kpiStatut(val("perim-traces"), 100, false)) +
+    kpi("Rotation FEFO respectée", val("perim-fefo"), "%", "Cible : 95%", "", "flat", kpiStatut(val("perim-fefo"), 95, false)),
     card("Taux de péremption sur vingt-quatre mois", "Part de la valeur du stock perdue par péremption",
          dbar("perim-taux", 24, 2, true)) +
     card("Situation par province", "Dernier relevé mensuel",
@@ -13435,10 +13496,10 @@ VIEWS["explor-dd"] = () => {
   VIEWS["dsr-com"] = () => vue(["Santé Reproductive", "Santé communautaire"], "Santé communautaire · DSR",
     "Activité des agents de santé communautaire",
     "Couverture en agents, visites à domicile et références vers les formations sanitaires.",
-    kpi("Villages couverts", val("com-villages"), "%", "Cible : 80%", "", "flat", "orange") +
-    kpi("ASC actifs", val("com-asc"), "%", "Sur les ASC formés", "", "flat", "yellow") +
-    kpi("Références abouties", val("com-ref"), "%", "Cible : 70%", "", "flat", "yellow") +
-    kpi("Rapports transmis", val("com-rapports"), "%", "Cible : 95%", "", "flat", "orange"),
+    kpi("Villages couverts", val("com-villages"), "%", "Cible : 80%", "", "flat", kpiStatut(val("com-villages"), 80, false)) +
+    kpi("ASC actifs", val("com-asc"), "%", "Sur les ASC formés", "", "flat", "na") +
+    kpi("Références abouties", val("com-ref"), "%", "Cible : 70%", "", "flat", kpiStatut(val("com-ref"), 70, false)) +
+    kpi("Rapports transmis", val("com-rapports"), "%", "Cible : 95%", "", "flat", kpiStatut(val("com-rapports"), 95, false)),
     card("Couverture communautaire sur vingt-quatre mois", "Part des villages disposant d'un ASC actif",
          dbar("com-villages", 24, 80)) +
     card("Activité par province", "Dernier relevé mensuel",

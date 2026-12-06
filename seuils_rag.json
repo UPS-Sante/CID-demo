@@ -6,8 +6,8 @@
     "orange": 0.65
   },
   "inverse": {
-    "vert": 0.5,
-    "jaune": 1.0,
+    "vert": 1.0,
+    "jaune": 1.25,
     "orange": 1.5
   },
   "par_metrique": {
