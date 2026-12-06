@@ -4556,6 +4556,17 @@
 
   /* Libelles ecrits en minuscules dans les donnees : majuscule initiale seulement */
   .fn-nec::first-letter, .cs2-lib::first-letter { text-transform:uppercase; }
+
+  /* ===== Commentaires et analyses redigees : non affiches =====
+     Ces blocs commentaient un jeu de donnees precis. Ils ne valent pas pour un autre
+     releve et sont retires de l'affichage. Les sorties calculees restent. */
+  .ap-band, .ap-ins, .dd-constats, .dd-encart, .pl-note, .palu-note, .qc-d-a, .cn-ins,
+  .dsr-ck .ck2-ins, .c10-fin-t, .c10-fin-s,
+  .card:has(.pd-act), .card:has(td.ac), .card-body > p,
+  .card:has(> .card-body > p):not(:has(> .card-body > :not(p))),
+  [data-vue="cousp-deepdive"] .card:has(.dd-lim), [data-vue="vacc-deepdive"] .card:has(.dd-lim),
+  [data-vue="dpsis-pev-qual"] .sc-note, [data-vue="dpsis-dsr-qual"] .sc-note,
+  [data-vue]:not([data-vue="econometrie"]):not([data-vue="inference"]) .dd-test-note { display:none !important; }
 </style>
 </head>
 <body>
@@ -7004,7 +7015,7 @@ function renderMainNoyau() {
       v.crumbs[v.crumbs.length - 1] = v.crumbs[v.crumbs.length - 1] + ' · ' + p.name;
     }
   }
-  document.getElementById("main").innerHTML = `<div class="fade-in">${renderTopbar(v)}${renderProvinceBanner()}${v.html}</div>`;
+  document.getElementById("main").innerHTML = `<div class="fade-in" data-vue="${state.sub}">${renderTopbar(v)}${renderProvinceBanner()}${v.html}</div>`;
   // Animate bars
   requestAnimationFrame(() => {
     document.querySelectorAll(".bar-fill[data-w]").forEach(b => {
@@ -9937,7 +9948,19 @@ function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, sp
   `;
 }
 
+/* Pied de carte : seules restent la source, la cible, la mention de simulation
+   et l'aide de manipulation. Le commentaire redige n'est plus affiche. */
+function piedFactuel(pied) {
+  if (!pied) return "";
+  const texte = String(pied);
+  if (/<a |<button|onclick=/.test(texte)) return texte;
+  return texte.split(/(?<=\.)\s+(?=[A-ZÀ-Ý0-9])/)
+    .filter(p => /^(?:<[^>]+>|\s)*(?:Sources?\s*:|Cible\s*:|Jeu simulé|Valeurs simulées|Cliquer|Choisir)/.test(p))
+    .map(p => p.split(/ · (?=(?:Les|Le|La|L'|Un|Une|Des|Ce|Ces|Aucun|Aucune)\b)/)[0])
+    .join(" ");
+}
 function card(title, subtitle, body, footer) {
+  footer = piedFactuel(footer);
   return `
     <div class="card">
       <div class="card-hdr">
