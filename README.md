@@ -26,6 +26,25 @@ traitement ND demeure visible.
 
 Période couverte : juillet 2024 à juin 2026. L'affichage est borné à juin 2026.
 
+## Organisation des fichiers
+
+- `index.html` : coquille de la page (bandeau, en-tête, barre latérale).
+- `assets/css/tokens.css` : couleurs et police, source unique ; les
+  graphiques lisent ces jetons via `PAL` (`assets/js/00-socle.js`).
+- `assets/js/` : modules chargés dans l'ordre de leur numéro, `99-init.js`
+  en dernier. Le formatage des nombres passe par `cidNb`, `cidPct` et
+  `cidPctTexte` : ND pour toute absence, mention « hors bornes » au-delà de
+  100 %.
+- `data/` : jeux de données, lus par `cidJSON()` qui applique le plafond de
+  période.
+- `AUDIT.md` : audit et refonte de décembre 2026 ; détail par module dans
+  `docs/audit/`.
+
+Le site est statique : aucune étape de construction. Pour le consulter en
+local, servir le dossier avec un serveur web simple (par exemple
+`python3 -m http.server`), car les navigateurs bloquent la lecture des
+fichiers JSON ouverts directement depuis le disque.
+
 ## Retour au réel
 
 Quand un export réel arrive, il suffit de le déposer dans le dépôt de production.
