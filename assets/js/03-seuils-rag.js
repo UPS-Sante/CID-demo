@@ -1,25 +1,29 @@
 "use strict";
-/* ==============================================================
-   RAG helpers
-============================================================== */
+/* Seuils RAG, jeux de donnees charges, aides PEV et utilitaires de carte.
+   SEUILS.normal et .inverse : proportions de la cible ; par_metrique :
+   valeurs absolues lues sur seuils_rag.json, modifiables par l'utilisateur. */
 let SEUILS = {
   normal:  { vert: 1.0, jaune: 0.85, orange: 0.65 },
   inverse: { vert: 1.0, jaune: 1.25, orange: 1.5 },
   par_metrique: {}
 };
+/* Reglages propres au navigateur. localStorage peut etre refuse (navigation
+   privee, politique du poste) : les seuils du depot s'appliquent alors. */
 function chargerSeuilsLocaux() {
+  let s = null;
+  try { s = localStorage.getItem("cid_seuils"); }
+  catch (e) { console.warn("Seuils locaux inaccessibles :", e); return; }
+  if (!s) return;
   try {
-    const s = localStorage.getItem("cid_seuils");
-    if (s) {
-      const o = JSON.parse(s);
-      SEUILS.normal = o.normal || SEUILS.normal;
-      SEUILS.inverse = o.inverse || SEUILS.inverse;
-      if (o.par_metrique) Object.assign(SEUILS.par_metrique, o.par_metrique);
-    }
-  } catch (e) {}
+    const o = JSON.parse(s);
+    SEUILS.normal = o.normal || SEUILS.normal;
+    SEUILS.inverse = o.inverse || SEUILS.inverse;
+    if (o.par_metrique) Object.assign(SEUILS.par_metrique, o.par_metrique);
+  } catch (e) { console.warn("Seuils locaux illisibles, ignores :", e); }
 }
 function sauverSeuilsLocaux() {
-  try { localStorage.setItem("cid_seuils", JSON.stringify({ normal: SEUILS.normal, inverse: SEUILS.inverse, par_metrique: SEUILS.par_metrique })); } catch (e) {}
+  try { localStorage.setItem("cid_seuils", JSON.stringify({ normal: SEUILS.normal, inverse: SEUILS.inverse, par_metrique: SEUILS.par_metrique })); }
+  catch (e) { console.warn("Seuils non enregistres dans ce navigateur :", e); }
 }
 function rag(val, target, inverse = false) {
   if (val == null || Number.isNaN(val)) return "na";
@@ -44,11 +48,9 @@ let PROGM = null;
 let CHOLERA = null;
 let CHOL_A = null;
 let CHOL_S = null;
-let METEO = null;
 let CARTE_FOCUS = null;
 let PLUIE_A = null;
-let COPIL = null;   // registre des décisions du comité de pilotage
-let ckAnim = false;  // anime le cockpit après chargement des données et à chaque entrée
+let COPIL = null;   /* copil_decisions.json : registre des decisions du comite de pilotage */
 let CHOL_P = null;
 let DPSISQ = null;   /* dpsis_qualite.json : completude, promptitude, volumes, carte sanitaire */
 let SURV = null;     /* surveillance.json : taux d'attaque et letalite par maladie */
@@ -59,19 +61,16 @@ let FOSAR = null;    /* carte_fosa.json : repertoire des formations sanitaires *
 function cholDispo() { return CHOLERA && CHOLERA.global; }
 function pevDispo() { return PEV && PEV.provinces && PEV.provinces.length; }
 
-/* ---- Borne de disponibilite des donnees PEV (mode strict) ----
-   Le releve PEV est un cumul mensuel. Toute periode posterieure a la
-   derniere periode couverte doit s'afficher en ND, jamais avec les
-   chiffres de la derniere periode connue. */
+/* Couverture temporelle du releve PEV (cumul mensuel) : hors de cette
+   plage, les vues PEV affichent ND et non la derniere valeur connue. */
 function pevMoisMax() {
   if (PEV && PEV.meta && PEV.meta.mois_max) return PEV.meta.mois_max;
-  const M = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const p = (PEV && PEV.meta ? String(PEV.meta.periode || "") : "").toLowerCase();
   const an = (p.match(/(\d{4})/) || [])[1];
   let mi = -1;
-  M.forEach((nm, idx) => { if (p.includes(nm)) mi = idx; });
+  MOIS_NOMS.forEach((nm, idx) => { if (p.includes(nm.toLowerCase())) mi = idx; });
   if (an && mi >= 0) return `${an}-${String(mi + 1).padStart(2, "0")}`;
-  return "2026-06";
+  return CID_PLAFOND;
 }
 function pevMoisMin() {
   if (PEV && PEV.meta && PEV.meta.mois_min) return PEV.meta.mois_min;
@@ -95,18 +94,19 @@ function pevLibelleDispo() {
 function pevVueNonDisponible(crumbs, tag, titre) {
   const per = periodLabel();
   const dispo = pevLibelleDispo();
-  const carte = (l, t) => kpi(l, null, "", t, "—", "flat", "na");
+  const carte = (l, t) => kpi(l, null, "", t, "ND", "flat", "na");
+  const nbDistricts = PEV && PEV.districts ? PEV.districts.length : null;
   const ligne1 = [
-    ["Penta 3", "Cible 90% · calendrier complet"],
-    ["Rougeole (VAR1)", "Cible 90%"],
+    ["Penta 3", "Cible 90 % · calendrier complet"],
+    ["Rougeole (VAR1)", "Cible 90 %"],
     ["Rotavirus (Rota3)", "Antigène récent"],
-    ["Abandon Penta1-3", "Seuil ≤ 10%"],
+    ["Abandon Penta1-3", "Seuil ≤ 10 %"],
   ].map(([l, t]) => carte(l, t)).join("");
   const ligne2 = [
-    ["Complétude du rapportage", "Cible 100%"],
-    ["Promptitude", "Cible 80%"],
+    ["Complétude du rapportage", "Cible 100 %"],
+    ["Promptitude", "Cible 80 %"],
     ["Provinces sous la cible", "sur " + PROVINCES.length + " · Penta3"],
-    ["Districts sous la cible", "sur 199 · Penta3"],
+    ["Districts sous la cible", (nbDistricts ? "sur " + nbDistricts + " · " : "") + "Penta3"],
   ].map(([l, t]) => carte(l, t)).join("");
   return {
     crumbs,
@@ -121,11 +121,11 @@ function pevVueNonDisponible(crumbs, tag, titre) {
         <div class="kpi-grid">${ligne2}</div>
         ${card("Période sélectionnée hors couverture des données",
           `${per} · relevé non disponible`,
-          `<div style="padding:4px 2px;line-height:1.7;color:var(--body);">
-            Les couvertures affichées dans ce module proviennent du relevé PEV consolidé, disponible jusqu'à ${dispo}.
-            La période <strong>${per}</strong> n'a pas encore de relevé transmis et validé, conformément au cycle de données M+5.
+          `<p class="soc-texte">
+            Les couvertures de ce module proviennent du relevé PEV consolidé, disponible jusqu'à ${dispo}.
+            La période <strong>${per}</strong> n'a pas de relevé transmis et validé.
             Aucune valeur n'est reconduite d'une période antérieure : les indicateurs restent en ND jusqu'à réception du relevé correspondant.
-          </div>`,
+          </p>`,
           "Source : RIM PEV, DLMVSE.")}
       </div>`,
   };
@@ -164,11 +164,7 @@ function pevRag(val, cible, inverse) {
   const r = val / cible;
   return r >= 1 ? "green" : r >= 0.8 ? "yellow" : "red";
 }
-function derniereValeurNat(metric) {
-  for (let k = 0; k < 18; k++) { const v = valeurReelle(metric, null, k); if (v != null) return { val: v, k }; }
-  return { val: null, k: null };
-}
-// ---- Pont de connexion PEV <-> systeme de metriques (couvertures reelles RIM) ----
+/* Metriques du tableau de bord servies par le releve RIM PEV (code antigene) */
 const PEV_MAP = {
   "couv-penta3": "Penta3", "couv-penta1": "Penta1",
   "pev-BCG": "BCG", "pev-Penta1": "Penta1", "pev-Penta3": "Penta3", "pev-VPO3": "VPO3",
@@ -204,17 +200,9 @@ function estMetriquePEV(metric) { return !!(PEV_MAP[metric] && PEV); }
 function valeurPEVprov(metric, provNom) { const a = PEV_MAP[metric]; if (!a) return undefined; const p = pevProvParNom(provNom); return p ? (p.cv[a] == null ? null : p.cv[a]) : null; }
 function valeurPEVdist(metric, distNom) { const a = PEV_MAP[metric]; if (!a) return undefined; const d = pevDistParNom(distNom); return d ? (d.cv[a] == null ? null : d.cv[a]) : null; }
 
+/* Date du jour en toutes lettres (ex. "mercredi 23 décembre 2026") */
 function dateMinistre() {
-  const j = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
-  const mo = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-  const d = new Date();
-  return j[d.getDay()] + " " + d.getDate() + " " + mo[d.getMonth()] + " " + d.getFullYear();
-}
-function moisReculLabel(k) {
-  const mo = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-  let m = state.periodMonth - k, y = state.periodYear;
-  while (m < 1) { m += 12; y--; }
-  return mo[m - 1] + " " + y;
+  return new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 function districtsDe(prov) { return DISTRICTS.filter(d => d.prov === prov); }
 function bboxDistricts(prov) {
@@ -231,5 +219,4 @@ function bboxDistricts(prov) {
 }
 function setMapZoomProv(prov) { state.mapZoomProv = prov; state.provinceFilter = prov; renderMain(); }
 function setMapGrain(g) { state.mapGrain = g; if (g === "province") state.mapZoomProv = null; renderMain(); }
-function setPevAntigene(code) { state.pevAntigene = code; renderMain(); }
 function clearMapZoomProv() { state.mapZoomProv = null; renderMain(); }

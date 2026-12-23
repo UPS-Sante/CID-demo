@@ -1,13 +1,17 @@
 "use strict";
-/* ==============================================================
-   SAO HEALTH CHALLENGE · moteur de classement (ILT subnational)
-============================================================== */
+/* Sao Health Challenge : notation et classement des provinces, et moteur
+   de classement immunisation sur le releve PEV. */
 let SAO = { indicateurs: [], en_attente: [], paliers: { eleve: 80, modere: 60 } };
-function saoT(fr, en, ar) { return state.lang === "en" ? en : state.lang === "ar" ? ar : fr; }
+/* Le site est en francais seulement ; la signature garde les trois libelles
+   lus dans sao_league.json. */
+function saoT(fr) { return fr; }
 function saoValeurBrute(def, provId) {
   const v = genValue(def.metric, provId, 0);
   if (v == null || Number.isNaN(v)) return null;
-  return def.transforme === "zero_dose" ? Math.max(0, Math.round((100 - v) * 10) / 10) : v;
+  /* zero-dose = 100 - Penta1 ; Penta1 > 100 % rend la mesure impossible :
+     ND plutot qu'un zero-dose ramene a 0 en silence */
+  if (def.transforme === "zero_dose") return v > 100 ? null : Math.round((100 - v) * 10) / 10;
+  return v;
 }
 function saoScore(def, val) {
   if (val == null || Number.isNaN(val)) return null;
@@ -35,12 +39,9 @@ function saoTier(ipi) {
   return "red";
 }
 function saoTierLabel(t) {
-  return t === "green" ? saoT("Élevée", "High", "عالية")
-       : t === "yellow" ? saoT("Modérée", "Moderate", "متوسطة")
-       : t === "red" ? saoT("Faible", "Low", "منخفضة")
-       : "ND";
+  return t === "green" ? "Élevée" : t === "yellow" ? "Modérée" : t === "red" ? "Faible" : "ND";
 }
-// ---- Moteur IMMUNISATION sur donnees PEV reelles ----
+/* Moteur immunisation sur le releve PEV */
 /* Seuils lus sur le referentiel commun (bouton Seuils), valeurs de repli sinon */
 function imSeuils(metric, vert, jaune) {
   const s = SEUILS.par_metrique && SEUILS.par_metrique[metric];
@@ -55,20 +56,21 @@ function imIndicateurs() {
   ];
 }
 function imValeur(entite, def) {
-  if (def.code === "zerodose") { const p1 = entite.cv.Penta1; return p1 == null ? null : Math.max(0, Math.round((100 - p1) * 10) / 10); }
+  /* Penta1 > 100 % : zero-dose non mesurable, ND (imAnomalie le signale) */
+  if (def.code === "zerodose") { const p1 = entite.cv.Penta1; return p1 == null || p1 > 100 ? null : Math.round((100 - p1) * 10) / 10; }
   if (def.code === "abandon") return entite.abandon_p1p3;
   return entite.cv[def.code];
 }
 /* Controle de vraisemblance. "exclu" : valeur impossible, l'indicateur n'est
    pas note. "signale" : valeur notee mais a lire avec reserve. */
 function imAnomalie(entite, def, val) {
+  if (def.code === "zerodose" && entite.cv.Penta1 != null && entite.cv.Penta1 > 100)
+    return { type: "exclu", motif: "Penta1 supérieur à 100 % : le zéro-dose ne peut pas être mesuré, indicateur non noté" };
   if (val == null) return null;
   if (def.code === "abandon" && val < 0)
     return { type: "exclu", motif: "Abandon négatif : plus de Penta3 que de Penta1, donnée à vérifier, indicateur non noté" };
   if ((def.code === "Penta3" || def.code === "VAR1") && val > 100)
-    return { type: "signale", motif: "Couverture supérieure à 100 % : dénominateur à vérifier" };
-  if (def.code === "zerodose" && entite.cv.Penta1 != null && entite.cv.Penta1 > 100)
-    return { type: "exclu", motif: "Penta1 supérieur à 100 % : le zéro-dose ne peut pas être mesuré, indicateur non noté" };
+    return { type: "exclu", motif: "Couverture supérieure à 100 % : dénominateur à vérifier, indicateur non noté" };
   return null;
 }
 function imScore(def, val) {
@@ -103,7 +105,7 @@ function imClassement(niveau) {
 
 function saoClassement() {
   const lignes = PROVINCES.map(p => saoProvince(p.id));
-  // renseignees d'abord (IPI decroissant), non renseignees en fin
+  /* renseignees d'abord (IPI decroissant), non renseignees en fin */
   lignes.sort((a, b) => {
     if (a.ipi == null && b.ipi == null) return 0;
     if (a.ipi == null) return 1;
@@ -145,10 +147,13 @@ function ragCholAttaque(v) {
 }
 
 function ragLabel(r) {
-  return { green:t("rag_green"), yellow:t("rag_yellow"), orange:t("rag_orange"), red:t("rag_red"), na:"—" }[r] || "—";
+  return { green:t("rag_green"), yellow:t("rag_yellow"), orange:t("rag_orange"), red:t("rag_red") }[r] || "ND";
 }
 
+/* Nombre en ecriture francaise, decimales telles quelles (trois au plus).
+   Valeur absente : "ND", jamais 0. Pour une precision fixe, cidNb(x, dec). */
+const CID_FMT = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
 const fmt = n => {
-  const locale = state && state.lang === "en" ? "en-US" : state && state.lang === "ar" ? "ar-EG" : "fr-FR";
-  return new Intl.NumberFormat(locale).format(n);
+  if (n === null || n === undefined || n === "" || !Number.isFinite(Number(n))) return "ND";
+  return CID_FMT.format(Number(n)).replace(/\u00a0/g, "\u202f");
 };

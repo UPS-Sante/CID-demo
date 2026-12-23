@@ -1,23 +1,17 @@
 "use strict";
-/* ==============================================================
-   DUMMY DATA GENERATOR · Seeded, coherent
-============================================================== */
-// Seeded random per (province, indicator, month) · gives stable but realistic numbers
-
-// Generate value for a metric × province
+/* Valeur d'une metrique pour une province (provId null : ligne nationale)
+   et un decalage en mois : la base reelle si elle la porte, sinon la
+   valeur de demonstration. */
 function genValue(metric, provId, monthOffset = 0) {
   const reel = valeurReelle(metric, provId, monthOffset);
   if (reel !== null && reel !== undefined) return reel;
   return demoValue(metric, provId, monthOffset);
 }
 
-/* ==============================================================
-   COUCHE DEMONSTRATION · valeurs simulees, deterministes
-   Environnement de demonstration uniquement. Aucune de ces valeurs
-   ne provient d'une source officielle. Le calcul est reproductible :
-   une meme metrique, province et periode rend toujours le meme
-   nombre, ce qui permet de rejouer une simulation a l'identique.
-============================================================== */
+/* Couche de demonstration : valeurs simulees et deterministes (une meme
+   metrique, province et periode rend toujours le meme nombre). Aucune ne
+   provient d'une source officielle ; les vues qui les affichent portent la
+   mention "valeurs simulees". */
 const DEMO_PROFILS = [
   /* metriques ou une valeur basse est la performance attendue */
   [/(perdus|abandon|rupture|maintenance|perim-taux|letalite|exclu|deces)/,
@@ -25,9 +19,10 @@ const DEMO_PROFILS = [
   [/(perim-6mois|-6mois)/, { min: 5, max:26, cible:15, saison:2, derive:-4 }],
   [/^pda-/,            { min:38, max:92, cible:80, saison:4,  derive:9  }],
   [/^rh-vac/,          { min: 9, max:52, cible:12, saison:2,  derive:-6 }],
-  [/^rh-as$/,          { min: 4, max:14, cible:23, saison:0.4,derive:1.2}],
-  [/^rh-medecins$/,    { min:0.2,max:1.4,cible:1.5,saison:0.1,derive:0.2}],
-  [/^rh-sf$/,          { min: 1, max: 6, cible: 5, saison:0.3,derive:0.6}],
+  /* ratios pour 10 000 habitants : pas de borne a 100 */
+  [/^rh-as$/,          { min: 4, max:14, cible:23, saison:0.4,derive:1.2, ratio:true }],
+  [/^rh-medecins$/,    { min:0.2,max:1.4,cible:1.5,saison:0.1,derive:0.2, ratio:true }],
+  [/^rh-sf$/,          { min: 1, max: 6, cible: 5, saison:0.3,derive:0.6, ratio:true }],
   [/^rh-formepev$/,    { min:44, max:89, cible:90, saison:5,  derive:11 }],
   [/^rh-/,             { min:20, max:80, cible:70, saison:4,  derive:5  }],
   [/(couv|comp|prompt|taux|pct|score)/, { min:35, max:95, cible:90, saison:6, derive:8 }],
@@ -45,51 +40,46 @@ function demoBruit(cle) {
   h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
   return ((h >>> 0) % 100000) / 100000;
 }
-function demoValue(metric, provId, monthOffset = 0) {
-  if (!metric) return null;
+/* Valeur simulee pour un mois AAAA-MM. Les profils en pourcentage sont
+   bornes a 100 : la simulation ne fabrique pas de taux hors bornes, qui
+   se confondraient avec une anomalie de denominateur. */
+function demoValeurMois(metric, prov, per) {
   const p = demoProfil(metric);
-  const per = drMoisPrecedent(state.periodValue || "2026-06", monthOffset || 0);
   const [an, mo] = per.split("-").map(Number);
-  const prov = provId || "NAT";
-  /* quelques couples restent volontairement non renseignes pour que le
-     traitement ND reste visible en demonstration */
+  /* environ 4,5 % des couples restent non renseignes : le traitement ND
+     reste visible en demonstration */
   if (demoBruit("nd|" + metric + "|" + prov + "|" + per) > 0.955) return null;
-
   const base   = p.min + (p.max - p.min) * demoBruit("b|" + metric + "|" + prov);
-  const t      = (an * 12 + mo) - (2024 * 12 + 7);          // mois ecoules depuis juil. 2024
-  const tend   = p.derive * (t / 23);                        // derive sur 24 mois
+  const t      = (an * 12 + mo) - (2024 * 12 + 7);          // mois ecoules depuis juillet 2024
+  const tend   = p.derive * (t / 23);
   const saison = p.saison * Math.sin((mo - 1) / 12 * 2 * Math.PI);
   const alea   = (demoBruit("a|" + metric + "|" + prov + "|" + per) - 0.5) * p.saison * 1.4;
-  let v = base + tend + saison + alea;
-  v = Math.max(p.min * 0.6, Math.min(p.max * 1.08, v));
+  const haut   = p.ratio ? p.max * 1.08 : Math.min(100, p.max * 1.08);
+  const v = Math.max(p.min * 0.6, Math.min(haut, base + tend + saison + alea));
   return p.max <= 30 ? Math.round(v * 10) / 10 : Math.round(v);
 }
+/* Sur un trimestre : moyenne simple des mois renseignes, comme la couche reelle */
+function demoValue(metric, provId, monthOffset = 0) {
+  if (!metric) return null;
+  const prov = provId || "NAT";
+  const vals = drMoisCibles(monthOffset || 0).map(per => demoValeurMois(metric, prov, per)).filter(v => v != null);
+  if (!vals.length) return null;
+  if (vals.length === 1) return vals[0];
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return demoProfil(metric).max <= 30 ? Math.round(m * 10) / 10 : Math.round(m);
+}
 
-/* ==============================================================
-   COUCHE DONNEES REELLES
-============================================================== */
+/* Couche de donnees reelles, utilisee en production : data/consolide.json
+   et data/catalogue.json (absents du depot de demonstration) alimentent
+   genValue ; correspondance_indicateurs.json relie chaque metrique a son
+   libelle reel. Sans ces fichiers, toutes les valeurs restent simulees. */
 /*DR-DEBUT*/
-/* Charge data/consolide.json (produit par la synchronisation Drive)
-   et intercepte genValue : toute valeur presente dans la base reelle
-   remplace la valeur de demonstration ; le reste garde le mode demo.
-   La table correspondance_indicateurs.json relie les metriques du
-   tableau de bord aux libelles reels, sans modification de code.   */
 
-/* --------------------------------------------------------------
-   Plafond de periode. Les series de rapportage de routine ne sont pas
-   exploitees au-dela de ce mois. Juillet 2026 est ecarte tant que la
-   saisie n'est pas consolidee : series, selecteurs, cartes et libelles
-   de derniere periode s'arretent a juin 2026. Une seule constante a
-   changer pour ouvrir un mois supplementaire.
-
-   Exception : la veille epidemiologique du COUSP et les series
-   climatiques ne sont pas plafonnees. Tronquer une flambee en cours
-   reviendrait a masquer la situation sanitaire du moment, ce que le
-   plafond ne vise pas. Le registre des decisions du comite de pilotage
-   echappe aussi au plafond, ses echeances etant par nature a venir.
--------------------------------------------------------------- */
+/* Plafond de periode : les series de routine s'arretent au dernier mois
+   consolide. Exemptes : veille du COUSP, series climatiques et registre
+   des decisions du comite de pilotage (echeances a venir). */
 const CID_PLAFOND = "2026-06";
-const CID_SANS_PLAFOND = ["chol_", "cholera_", "meteo.json", "pluie_", "carte_focus.json", "copil_decisions.json"];
+const CID_SANS_PLAFOND = ["chol_", "cholera_", "pluie_", "carte_focus.json", "copil_decisions.json"];
 
 /* cles portant une borne haute de serie : leur valeur est ramenee au plafond */
 const CID_CLES_BORNE = /(mois_max|periode_max|derniere_periode_couverte|dernier_mois)/i;
@@ -138,8 +128,7 @@ function cidElaguer(o, cleParente) {
   return o;
 }
 
-/* Mois d'une annee civile, bornes au plafond. Sert aux histogrammes
-   de detail provincial, qui affichaient une colonne de trop. */
+/* Mois d'une annee civile, bornes au plafond */
 function cidMoisDeLAnnee(annee) {
   const [pa, pm] = CID_PLAFOND.split("-").map(Number);
   const fin = (annee > pa) ? 0 : (annee === pa ? pm : 12);
@@ -151,18 +140,20 @@ function cidMoisDeLAnnee(annee) {
 /* Lecture d'un jeu de donnees du dossier data/. Chaque fichier n'est
    telecharge qu'une fois ; chaque appelant recoit sa propre copie, elaguee
    au plafond sauf pour les sources exemptees. Une absence rend null et
-   laisse une trace dans la console, sans interrompre le chargement. */
+   laisse une trace dans la console (sauf option silencieux, pour les
+   fichiers dont l'absence est attendue). */
 const CID_CACHE_JSON = new Map();
-function cidJSON(u) {
+function cidJSON(u, opts) {
   const nom = String(u).replace(/^data\//, "");
   const exempt = CID_SANS_PLAFOND.some(f => nom.indexOf(f) !== -1);
+  const silencieux = !!(opts && opts.silencieux);
   if (!CID_CACHE_JSON.has(nom)) {
     CID_CACHE_JSON.set(nom, fetch("data/" + nom, { cache: "no-cache" })
       .then(r => {
-        if (!r.ok) { console.warn("Jeu de donnees absent : " + nom + " (" + r.status + ")"); return null; }
+        if (!r.ok) { if (!silencieux) console.warn("Jeu de donnees absent : " + nom + " (" + r.status + ")"); return null; }
         return r.text();
       })
-      .catch(e => { console.warn("Lecture impossible : " + nom, e); return null; }));
+      .catch(e => { if (!silencieux) console.warn("Lecture impossible : " + nom, e); return null; }));
   }
   return CID_CACHE_JSON.get(nom).then(t => {
     if (t == null) return null;
@@ -186,17 +177,27 @@ function drMoisPrecedent(periode, n) {
   return `${Math.floor(total / 12)}-${String(total % 12 + 1).padStart(2, "0")}`;
 }
 
-/* liste des mois couverts par l'etat courant (mois, trimestre ou annee) */
-function drMoisCibles(monthOffset) {
+/* Dernier mois de la periode selectionnee (mois, ou fin de trimestre) */
+function drMoisReference() {
   const v = String(state.periodValue);
-  if (state.periodMode === "quarter" && v.includes("-Q")) {
+  if (/^\d{4}-\d{2}$/.test(v)) return v;
+  if (v.includes("-Q")) {
     const [a, q] = v.split("-Q").map(Number);
-    return [1, 2, 3].map(i => `${a}-${String((q - 1) * 3 + i).padStart(2, "0")}`);
+    return `${a}-${String(q * 3).padStart(2, "0")}`;
   }
-  return [drMoisPrecedent(/^\d{4}-\d{2}$/.test(v) ? v : (DR.periodes[DR.periodes.length-1] || "2026-01"), monthOffset)];
+  return DR.periodes[DR.periodes.length - 1] || CID_PLAFOND;
+}
+/* Mois couverts par la periode selectionnee, recules de n mois : un mois,
+   ou en mode trimestre une fenetre de trois mois finissant a la fin du
+   trimestre moins n mois. */
+function drMoisCibles(monthOffset) {
+  const fin = drMoisPrecedent(drMoisReference(), monthOffset || 0);
+  if (state.periodMode === "quarter") return [2, 1, 0].map(i => drMoisPrecedent(fin, i));
+  return [fin];
 }
 
-/* valeur reelle pour (metrique, province, decalage) ; null si absente */
+/* Valeur reelle pour (metrique, province, decalage) ; null si absente.
+   Sur un trimestre : moyenne simple des mois presents (non ponderee). */
 function valeurReelle(metric, provId, monthOffset) {
   const indicateur = DR.metriques[metric];
   if (!indicateur) return null;
@@ -210,7 +211,7 @@ function valeurReelle(metric, provId, monthOffset) {
   return Math.round(valeurs.reduce((s, x) => s + x, 0) / valeurs.length * 10) / 10;
 }
 
-/* construction des tables a partir des trois fichiers publies */
+/* Construction des tables a partir des quatre fichiers publies */
 function drConstruire(consolide, catalogue, correspondance, referentiel) {
   DR.index.clear(); DR.metriques = {}; DR.provinces = {};
 
@@ -266,122 +267,63 @@ function drActualiserPeriodes() {
   if (lbl) lbl.textContent = periodLabel();
 }
 
-async function chargerDonneesReelles(essai) {
-  try {
-    /* Couche historique optionnelle : son absence ne doit pas interrompre
-       le chargement des jeux de donnees mensuels qui suivent. */
-    const [consolide, catalogue, correspondance, referentiel] = await Promise.all(
-      ["data/consolide.json", "data/catalogue.json",
-       "correspondance_indicateurs.json", "referentiel.json"]
-      .map(u => cidJSON(u)));
-    if (consolide && catalogue && correspondance && referentiel) {
-      try {
-        if (drConstruire(consolide, catalogue, correspondance, referentiel)) drActualiserPeriodes();
-      } catch (e) {}
-    }
+/* Jeux de donnees mensuels et variable globale qui recoit chacun */
+const CID_JEUX = [
+  ["sao_league.json",       j => { SAO.indicateurs = j.indicateurs || []; SAO.en_attente = j.indicateurs_en_attente || []; SAO.paliers = j.paliers || SAO.paliers; }],
+  ["districts.json",        j => { DISTRICTS = j.districts || []; }],
+  ["pev_data.json",         j => { PEV = j; }],
+  ["dsr_national.json",     j => { DSRN = j; }],
+  ["pev_mensuel.json",      j => { PEVM = j; }],
+  ["pev_mensuel_prov.json", j => { PEVP = j; }],
+  ["prog_mensuel.json",     j => { PROGM = j; }],
+  ["cholera_data.json",     j => { CHOLERA = j; }],
+  ["chol_analyse.json",     j => { CHOL_A = j; }],
+  ["chol_series.json",      j => { CHOL_S = j; }],
+  ["carte_focus.json",      j => { CARTE_FOCUS = j; }],
+  ["pluie_analyse.json",    j => { PLUIE_A = j; }],
+  ["chol_periodes.json",    j => { CHOL_P = j; }],
+  ["copil_decisions.json",  j => { COPIL = j; }],
+  ["dpsis_qualite.json",    j => { DPSISQ = j; }],
+  ["surveillance.json",     j => { SURV = j; }],
+  ["standards.json",        j => { STDS = j; }],
+  ["dsr_prov.json",         j => { DSRP = j; }],
+  ["dpml_stocks.json",      j => { DPML = j; }],
+  ["carte_fosa.json",       j => { FOSAR = j; }],
+];
+
+/* Chargement unique au demarrage, tous les fichiers en parallele. */
+async function chargerDonneesReelles() {
+  const [base, seuils, jeux] = await Promise.all([
+    Promise.all([
+      cidJSON("data/consolide.json", { silencieux: true }), cidJSON("data/catalogue.json", { silencieux: true }),
+      cidJSON("correspondance_indicateurs.json"), cidJSON("referentiel.json")]),
+    cidJSON("seuils_rag.json"),
+    Promise.all(CID_JEUX.map(([nom]) => cidJSON(nom))),
+  ]);
+
+  const [consolide, catalogue, correspondance, referentiel] = base;
+  if (consolide && catalogue && correspondance && referentiel) {
     try {
-      const sj = await cidJSON("seuils_rag.json");
-      if (sj) { SEUILS.normal = sj.normal || SEUILS.normal; SEUILS.inverse = sj.inverse || SEUILS.inverse; SEUILS.par_metrique = sj.par_metrique || {}; }
-    } catch (e) {}
-    completerSeuilsCousp();
-    SEUILS_DEPOT = JSON.parse(JSON.stringify(SEUILS));
-    chargerSeuilsLocaux();
-    try {
-      const sl = await cidJSON("sao_league.json");
-      if (sl) { SAO.indicateurs = sl.indicateurs || []; SAO.en_attente = sl.indicateurs_en_attente || []; SAO.paliers = sl.paliers || SAO.paliers; }
-    } catch (e) {}
-    try {
-      const dj = await cidJSON("districts.json");
-      if (dj) DISTRICTS = dj.districts || [];
-    } catch (e) {}
-    try {
-      const pj = await cidJSON("pev_data.json");
-      if (pj) PEV = pj;
-    } catch (e) {}
-    try {
-      const dsj = await cidJSON("dsr_national.json");
-      if (dsj) DSRN = dsj;
-    } catch (e) {}
-    try {
-      const pm = await cidJSON("pev_mensuel.json");
-      if (pm) PEVM = pm;
-    } catch (e) {}
-    try {
-      const pp = await cidJSON("pev_mensuel_prov.json");
-      if (pp) PEVP = pp;
-    } catch (e) {}
-    try {
-      const pg2 = await cidJSON("prog_mensuel.json");
-      if (pg2) PROGM = pg2;
-    } catch (e) {}
-    try {
-      const cj = await cidJSON("cholera_data.json");
-      if (cj) CHOLERA = cj;
-    } catch (e) {}
-    try {
-      const ca = await cidJSON("chol_analyse.json");
-      if (ca) CHOL_A = ca;
-    } catch (e) {}
-    try {
-      const cs = await cidJSON("chol_series.json");
-      if (cs) CHOL_S = cs;
-    } catch (e) {}
-    try {
-      const mt = await cidJSON("meteo.json");
-      if (mt) METEO = mt;
-    } catch (e) {}
-    try {
-      const cf = await cidJSON("carte_focus.json");
-      if (cf) CARTE_FOCUS = cf;
-    } catch (e) {}
-    try {
-      const pa = await cidJSON("pluie_analyse.json");
-      if (pa) PLUIE_A = pa;
-    } catch (e) {}
-    try {
-      const cp = await cidJSON("chol_periodes.json");
-      if (cp) CHOL_P = cp;
-    } catch (e) {}
-    try {
-      const cpil = await cidJSON("copil_decisions.json");
-      if (cpil) COPIL = cpil;
-    } catch (e) {}
-    try {
-      const dq = await cidJSON("dpsis_qualite.json");
-      if (dq) DPSISQ = dq;
-    } catch (e) {}
-    try {
-      const sv = await cidJSON("surveillance.json");
-      if (sv) SURV = sv;
-    } catch (e) {}
-    try {
-      const sd = await cidJSON("standards.json");
-      if (sd) STDS = sd;
-    } catch (e) {}
-    try {
-      const dp = await cidJSON("dsr_prov.json");
-      if (dp) DSRP = dp;
-    } catch (e) {}
-    try {
-      const dm = await cidJSON("dpml_stocks.json");
-      if (dm) DPML = dm;
-    } catch (e) {}
-    try {
-      const fr = await cidJSON("carte_fosa.json");
-      if (fr) FOSAR = fr;
-    } catch (e) {}
-    window.__cidCat = null;
-    window.__donneesPretes = true;
-    if (state.sub === "min-overview") ckAnim = true;
-    renderMain();
-    // rafraichissement des donnees toutes les six heures pour les onglets laisses ouverts
-    if (!window._cidRafraichissement) {
-      window._cidRafraichissement = setInterval(() => chargerDonneesReelles(1), 6 * 3600 * 1000);
-    }
-  } catch (e) {
-    // panne reseau transitoire : un nouvel essai unique apres cinq secondes
-    if (!essai) setTimeout(() => chargerDonneesReelles(1), 5000);
+      if (drConstruire(consolide, catalogue, correspondance, referentiel)) drActualiserPeriodes();
+    } catch (e) { console.warn("Base reelle illisible, valeurs simulees conservees :", e); }
+  } else {
+    console.info("Base reelle absente (consolide.json, catalogue.json) : valeurs simulees.");
   }
+
+  if (seuils) {
+    SEUILS.normal = seuils.normal || SEUILS.normal;
+    SEUILS.inverse = seuils.inverse || SEUILS.inverse;
+    SEUILS.par_metrique = seuils.par_metrique || {};
+  }
+  completerSeuilsCousp();
+  SEUILS_DEPOT = JSON.parse(JSON.stringify(SEUILS));
+  chargerSeuilsLocaux();
+
+  CID_JEUX.forEach(([nom, affecter], i) => { if (jeux[i]) affecter(jeux[i]); });
+
+  window.__cidCat = null;
+  window.__donneesPretes = true;
+  renderMain();
 }
 /* valeur pour une periode explicite AAAA-MM, sans dependre du selecteur */
 function valeurPeriodeExplicite(metric, provId, periode) {
@@ -392,15 +334,21 @@ function valeurPeriodeExplicite(metric, provId, periode) {
   const v = DR.index.get(indicateur + "|" + province + "|" + periode);
   return v === undefined ? null : v;
 }
-function valeurNatPeriode(metric, periode) {
+/* Valeur nationale d'une periode : ligne National de la base reelle, sinon
+   moyenne simple des provinces renseignees (non ponderee : la base ne porte
+   pas les denominateurs). */
+function valeurNatPeriodeInfo(metric, periode) {
   const direct = valeurPeriodeExplicite(metric, null, periode);
-  if (direct !== null) return direct;
+  if (direct !== null) return { val: direct, methode: "nationale" };
   const vals = PROVINCES.map(p => valeurPeriodeExplicite(metric, p.id, periode)).filter(v => v != null);
-  return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 : null;
+  return { val: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 : null,
+           methode: vals.length ? "moyenne" : null, n: vals.length };
 }
+function valeurNatPeriode(metric, periode) { return valeurNatPeriodeInfo(metric, periode).val; }
 /*DR-FIN*/
 
-// Map of values for a metric across all 23 provinces
+/* Valeur de chaque province pour une metrique. Metriques PEV : couverture
+   du releve RIM (sans dimension temporelle). */
 function provincesValueMap(metric) {
   const m = {};
   const pev = estMetriquePEV(metric);
@@ -411,40 +359,25 @@ function provincesValueMap(metric) {
   return m;
 }
 
-// 12-month sparkline for an indicator (national or PDA aggregate, or single province)
-function sparklineData(metric, scope = "national") {
-  // Single province filter takes priority
-  if (state.provinceFilter) {
-    const series = [];
-    for (let m = 11; m >= 0; m--) {
-      series.push(genValue(metric, state.provinceFilter, m));
-    }
-    return series;
-  }
-  const provs = scope === "pda" ? PDA_PROVINCES : PROVINCES.map(p => p.id);
-  const series = [];
-  for (let m = 11; m >= 0; m--) {
-    const vals = provs.map(pId => genValue(metric, pId, m)).filter(v => v != null);
-    series.push(moyenneProvinces(vals));
-  }
-  return series;
-}
-
-// Agregat national : moyenne simple des provinces renseignees, non ponderee
-// par la population. La precision suit celle des valeurs provinciales.
-function nationalAggregate(metric, scope = "national") {
-  // Individual province filter takes priority
-  if (state.provinceFilter) {
-    return genValue(metric, state.provinceFilter);
-  }
-  // Ligne National de la base reelle, prioritaire sur la moyenne des provinces
+/* Agregat national ou PDA. Ordre : province filtree, ligne National de la
+   base reelle, sinon moyenne simple des provinces renseignees, non ponderee
+   par la population. nationalAggregateInfo dit laquelle a servi, pour que
+   la vue puisse l'ecrire ("moyenne non ponderee de n provinces"). */
+function nationalAggregateInfo(metric, scope = "national") {
+  if (state.provinceFilter) return { val: genValue(metric, state.provinceFilter), methode: "province", n: 1 };
   if (DR.actif && scope === "national") {
     const reel = valeurReelle(metric, null, 0);
-    if (reel !== null) return reel;
+    if (reel !== null) return { val: reel, methode: "nationale", n: null };
   }
   const provs = scope === "pda" ? PDA_PROVINCES : PROVINCES.map(p => p.id);
   const vals = provs.map(pId => genValue(metric, pId)).filter(v => v != null);
-  return moyenneProvinces(vals);
+  return { val: moyenneProvinces(vals), methode: vals.length ? "moyenne" : null, n: vals.length, total: provs.length };
+}
+function nationalAggregate(metric, scope = "national") { return nationalAggregateInfo(metric, scope).val; }
+/* Libelle de methode pour une note de vue */
+function libelleMethodeAgregat(info) {
+  if (!info || info.methode !== "moyenne") return "";
+  return `moyenne non pondérée de ${info.n} province${info.n > 1 ? "s" : ""} renseignée${info.n > 1 ? "s" : ""}` + (info.total ? ` sur ${info.total}` : "");
 }
 function moyenneProvinces(vals) {
   if (!vals.length) return null;

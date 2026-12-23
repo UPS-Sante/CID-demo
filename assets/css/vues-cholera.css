@@ -1,0 +1,65 @@
+/* Vues cholera (COUSP) et vues de base : classes prefixees vc-.
+   Couleurs lues sur les jetons de assets/css/tokens.css. */
+
+/* Statut epidemiologique d'un district ou d'une province */
+.vc-st-culture, .vc-st-bg-culture { background: var(--c-critique); }
+.vc-st-tdr, .vc-st-bg-tdr { background: var(--c-vigilance); }
+.vc-st-suspect, .vc-st-bg-suspect { background: var(--c-attention); }
+.vc-st-eteint, .vc-st-bg-eteint { background: var(--c-ok); }
+.vc-st-aucun { background: var(--c-surface-2); border: 1px solid var(--c-trait); }
+.vc-st-limitrophe { background: var(--c-nd-pale); border: 1.5px dashed var(--c-attention); }
+
+/* Paliers de seuil (legendes des cartes) */
+.vc-p-green { background: var(--c-ok); }
+.vc-p-yellow { background: var(--c-attention); }
+.vc-p-orange { background: var(--c-vigilance); }
+.vc-p-red { background: var(--c-critique); }
+
+/* Degres de deshydratation */
+.vc-desh-legere { background: var(--c-ok); }
+.vc-desh-moderee { background: var(--c-vigilance); }
+.vc-desh-severe { background: var(--c-critique); }
+
+/* Legende de la courbe hebdomadaire du rapport de situation */
+.vc-pt-cas { background: var(--c-accent); }
+.vc-pt-deces { background: var(--c-critique); }
+
+/* Colonnes des barres de la courbe hebdomadaire, rendues en boutons */
+button.sr-epi-col { background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+button.sr-epi-col:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.sr-epi-col .sr-epi-wrap, .sr-epi-col .sr-epi-bar, .sr-epi-col .sr-epi-dc, .sr-epi-col .sr-epi-lab { display: block; }
+.sr-epi-col .sr-epi-wrap { display: flex; }
+
+/* Grilles des barres de proportion */
+.vc-grille-desh { grid-template-columns: 112px 1fr 118px; }
+.vc-grille-age { grid-template-columns: 120px 62px 62px 1fr 92px; }
+.vc-num { text-align: right; }
+.vc-discret { color: var(--c-discret); }
+.vc-rapport { position: relative; background: var(--c-trait-leger); }
+.vc-rapport-1 { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--c-nd); }
+.vc-bg-accent { background: var(--c-accent-moyen); }
+.vc-bg-nd { background: var(--c-nd); }
+.vc-tx-accent { color: var(--c-encre); }
+.vc-tx-nd { color: var(--c-nd); }
+
+/* Textes et figures */
+.vc-note { font-size: 11px; line-height: 1.5; color: var(--c-discret); margin-top: 8px; }
+.vc-mt { margin-top: 14px; }
+.vc-svg-plein { width: 100%; height: auto; display: block; }
+.vc-texte { padding: 4px 2px; line-height: 1.7; color: var(--c-texte); }
+.vc-ph-fenetre { font-size: 12px; color: var(--c-discret); margin-top: 6px; }
+
+/* Series mensuelles d'une province (couverture, programmes) */
+.vc-serie { display: flex; gap: 4px; padding: 6px 2px; }
+.vc-serie-col { flex: 1; text-align: center; }
+.vc-serie-zone { height: 130px; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.vc-serie-ref { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--c-nd); }
+.vc-serie-barre { width: 70%; border-radius: 2px 2px 0 0; }
+.vc-serie-mois { font-size: 11px; margin-top: 4px; }
+.vc-serie-val { font-size: 11px; font-weight: 700; }
+.vc-filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.vc-filtre { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--c-trait); cursor: pointer; background: var(--c-surface); color: var(--c-texte); font: 600 12px/1 inherit; }
+.vc-filtre[aria-pressed="true"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-surface); }
+.vc-carte-prov path { cursor: pointer; }
+.vc-focus { background: var(--c-accent-pale); }
+.vc-pill-large { min-width: 42px; text-align: center; }

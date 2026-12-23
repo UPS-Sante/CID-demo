@@ -1,14 +1,24 @@
 "use strict";
-/* ==============================================================
-   COMPONENT HELPERS
-============================================================== */
+/* Composants partages : carte d'indicateur (kpi), carte de contenu (card),
+   barres horizontales, courbes annuelles. */
+
 /* Statut d'une carte a partir de sa valeur et de la cible affichee */
 function kpiStatut(val, cible, inverse) {
   const v = typeof val === "number" ? val : parseFloat(val);
   return Number.isNaN(v) ? "na" : rag(v, cible, inverse);
 }
+
+/* Carte d'indicateur. Valeur absente : ND, sans tendance ni couleur. Un taux
+   superieur a 100 % porte la mention "hors bornes" et ne s'affiche jamais
+   en vert. */
 function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, spark = "") {
-  if (val == null || String(val).includes("NaN")) { val = "ND"; trend = "—"; dir = "flat"; ragClass = "na"; }
+  const nd = val == null || val === "ND" || String(val).includes("NaN");
+  if (nd) { val = "ND"; unit = ""; trend = ""; dir = "flat"; ragClass = "na"; }
+  /* la valeur arrive en nombre ou deja formatee (virgule, espace fine) */
+  const brut = typeof val === "string" ? val.replace(/[\s\u202f\u00a0]/g, "").replace(",", ".") : val;
+  const num = typeof brut === "number" ? brut : (/^-?\d+(\.\d+)?$/.test(brut) ? Number(brut) : null);
+  const horsBornes = num != null && /%/.test(unit || "") && num > 100;
+  if (horsBornes && ragClass === "green") ragClass = "na";
   if (typeof val === "number") val = fmt(val);
   const ndTitre = val === "ND" ? ' title="Donnée non disponible pour la période sélectionnée"' : '';
   const trendCls = dir === "up" ? "up" : dir === "down" ? "down" : "flat";
@@ -21,6 +31,7 @@ function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, sp
       <div class="kpi-val-row">
         <div class="kpi-value">${val}</div>
         <div class="kpi-unit">${unit}</div>
+        ${horsBornes ? '<span class="hors-bornes" title="Taux supérieur à 100 % : dénominateur à revoir">hors bornes</span>' : ""}
       </div>
       <div class="kpi-meta">
         <div class="kpi-target">${target}</div>
@@ -30,8 +41,9 @@ function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, sp
   `;
 }
 
-/* Pied de carte : seules restent la source, la cible, la mention de simulation
-   et l'aide de manipulation. Le commentaire redige n'est plus affiche. */
+/* Pied de carte : seules restent les phrases de source, de cible, de mention
+   de simulation et d'aide de manipulation. Le commentaire redige que les
+   vues placent encore en pied est ecarte ici (a retirer des vues). */
 function piedFactuel(pied) {
   if (!pied) return "";
   const texte = String(pied);
@@ -47,8 +59,8 @@ function card(title, subtitle, body, footer) {
     <div class="card">
       <div class="card-hdr">
         <div>
-          <div class="card-title">${title}</div>
-          <div class="card-sub">${subtitle || ''}</div>
+          <div class="card-title" role="heading" aria-level="2">${title}</div>
+          ${subtitle ? `<div class="card-sub">${subtitle}</div>` : ""}
         </div>
       </div>
       <div class="card-body">${body}</div>
@@ -57,150 +69,132 @@ function card(title, subtitle, body, footer) {
   `;
 }
 
-function aiBox(title, text, meta) {
-  // Desactive : les analyses automatiques reviendront lorsqu'un moteur
-  // d'analyse alimente par les donnees reelles sera en place.
-  return '';
-}
 
-function alert(rag, icon, title, desc, meta) {
-  // Desactive : le fil d'alertes sera branche sur un flux reel.
-  return '';
-}
-
+/* Barres horizontales. b.val absent : ND, barre vide. Sur une echelle de
+   100 (taux), une valeur superieure a 100 porte la mention "hors bornes" et
+   perd sa couleur de statut. */
 function renderBars(bars) {
   return `<div class="bar-list">
     ${bars.map(b => {
       const max = b.max || 100;
       const manque = !Number.isFinite(b.val);
-      const pct = manque ? 0 : Math.min(100, (b.val / max) * 100);
+      const horsBornes = !manque && !b.showVal && max === 100 && b.val > 100;
+      const pct = manque ? 0 : Math.max(0, Math.min(100, (b.val / max) * 100));
       const targetPct = b.target ? Math.min(100, (b.target / max) * 100) : null;
-      const ragCls = b.rag || "navy";
+      const ragCls = horsBornes ? "na" : (b.rag || "navy");
+      const dec = Number.isInteger(b.val) ? 0 : 1;
+      const texte = manque ? "ND" : (b.showVal || cidPct(b.val, dec, max === 100 ? undefined : { sansBorne: true }));
       return `
         <div class="bar-row">
           <div class="bar-label">${b.label}</div>
-          <div class="bar-track">
-            <div class="bar-fill ${ragCls}" data-w="${pct}" style="width:0%;"></div>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-fill ${ragCls}" style="width:${pct}%;"></div>
             ${targetPct ? `<div class="bar-target" style="left:${targetPct}%;"></div>` : ''}
           </div>
-          <div class="bar-val ${ragCls}">${manque ? "ND" : (b.showVal || b.val + '%')}</div>
+          <div class="bar-val ${ragCls}">${texte}</div>
         </div>
       `;
     }).join("")}
   </div>`;
 }
 
+/* Courbes sur douze mois (ou opts.labels). Points absents : ND, ni traces
+   ni relies. Le tableau des valeurs suit la figure. */
 function renderLineChart(series, opts = {}) {
   const w = 480, h = 200, p = { t:18, r:16, b:28, l:34 };
-  series = series.map(s => ({ ...s, pts: s.data.map((v, i) => ({ v, i })).filter(p => Number.isFinite(p.v)) }));
-  const allData = series.flatMap(s => s.pts.map(p => p.v));
-  if (!allData.length) return '<div style="padding:24px;color:#94A3B8;text-align:center;">ND</div>';
+  series = series.map(s => ({ ...s, pts: s.data.map((v, i) => ({ v, i })).filter(pt => Number.isFinite(pt.v)) }));
+  const allData = series.flatMap(s => s.pts.map(pt => pt.v));
+  if (!allData.length) return '<div class="soc-nd">ND : aucune valeur pour cette série.</div>';
   const min = Math.min(...allData);
   const max = Math.max(...allData);
   const range = max - min || 1;
-  const padding = range * 0.1;
-  const yMin = Math.max(0, min - padding);
-  const yMax = max + padding;
+  const yMin = Math.max(0, min - range * 0.1);
+  const yMax = max + range * 0.1;
   const yRange = yMax - yMin;
   const innerW = w - p.l - p.r;
   const innerH = h - p.t - p.b;
-  const xStep = innerW / (series[0].data.length - 1);
+  const nPts = Math.max(...series.map(s => s.data.length));
+  const xStep = nPts > 1 ? innerW / (nPts - 1) : 0;
+  const xDe = i => p.l + (nPts > 1 ? i * xStep : innerW / 2);
+  const yDe = v => p.t + innerH - ((v - yMin) / yRange) * innerH;
 
-  const months = opts.labels || ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
-  const lines = series.map((s, idx) => {
-    const path = s.pts.map((pt, k) => {
-      const x = p.l + pt.i * xStep;
-      const y = p.t + innerH - ((pt.v - yMin) / yRange) * innerH;
-      return `${k === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
-    }).join(" ");
-
-    // Area fill (only for solid lines)
-    const areaPath = (s.style !== 'dashed' && s.pts.length) ? path + ` L ${p.l + s.pts[s.pts.length-1].i * xStep} ${p.t + innerH} L ${p.l + s.pts[0].i * xStep} ${p.t + innerH} Z` : '';
-
-    const dots = s.style === 'dashed' ? '' : s.pts.map((pt) => {
-      const x = p.l + pt.i * xStep;
-      const y = p.t + innerH - ((pt.v - yMin) / yRange) * innerH;
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${s.color}" stroke="white" stroke-width="1"/>`;
-    }).join("");
-    return {
-      path, areaPath, dots,
-      name: s.name, color: s.color,
-      style: s.style || 'solid',
-      opacity: s.opacity || 1
-    };
-  });
+  const months = opts.labels || ["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+  const lines = series.map(s => ({
+    path: s.pts.map((pt, k) => `${k === 0 ? 'M' : 'L'} ${xDe(pt.i).toFixed(1)} ${yDe(pt.v).toFixed(1)}`).join(" "),
+    dots: s.style === 'dashed' ? '' : s.pts.map(pt =>
+      `<circle cx="${xDe(pt.i).toFixed(1)}" cy="${yDe(pt.v).toFixed(1)}" r="2.5" fill="${s.color}" stroke="${PAL.surface}" stroke-width="1"/>`).join(""),
+    name: s.name, color: s.color,
+    style: s.style || 'solid',
+    opacity: s.opacity || 1
+  }));
 
   const yTicks = 4;
   const grid = [];
   for (let i = 0; i <= yTicks; i++) {
     const v = yMin + (yRange * i / yTicks);
     const y = p.t + innerH - (innerH * i / yTicks);
-    grid.push(`<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.5" stroke-dasharray="2 3"/>`);
-    grid.push(`<text x="${p.l-6}" y="${(y+3).toFixed(1)}" font-size="9" fill="#989A9D" text-anchor="end" font-family="JetBrains Mono">${Math.round(v)}</text>`);
+    grid.push(`<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width="0.5"/>`);
+    grid.push(`<text x="${p.l-6}" y="${(y+3).toFixed(1)}" font-size="9" fill="${PAL.discret}" text-anchor="end">${cidNb(v, 0)}</text>`);
   }
-
   const xLabels = months.map((m, i) => {
     if (i % 2 !== 0 && i !== months.length - 1) return '';
-    const x = p.l + i * xStep;
-    return `<text x="${x.toFixed(1)}" y="${h-6}" font-size="9" fill="#989A9D" text-anchor="middle">${m}</text>`;
+    return `<text x="${xDe(i).toFixed(1)}" y="${h-6}" font-size="9" fill="${PAL.discret}" text-anchor="middle">${m}</text>`;
   }).join("");
-
-  // Areas (rendered first, behind lines)
-  const areas = lines.filter(l => l.style !== 'dashed').map((l, idx) =>
-    `<path d="${l.areaPath}" fill="${l.color}" opacity="${l.style === 'dashed' ? 0.04 : 0.08}"/>`
-  ).join("");
+  const titre = "Courbes : " + series.map(s => s.name).join(", ");
 
   return `
-    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${cidEsc(titre)}">
       ${grid.join("")}
       ${xLabels}
-      ${areas}
       ${lines.map(l => `
-        <path d="${l.path}"
-          stroke="${l.color}"
-          stroke-width="${l.style === 'dashed' ? 1.5 : 2.2}"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="${l.opacity}"
-          ${l.style === 'dashed' ? 'stroke-dasharray="4 3"' : ''}
-        />
+        <path d="${l.path}" stroke="${l.color}" stroke-width="${l.style === 'dashed' ? 1.5 : 2.2}" fill="none"
+          stroke-linecap="round" stroke-linejoin="round" opacity="${l.opacity}"
+          ${l.style === 'dashed' ? 'stroke-dasharray="4 3"' : ''}/>
       `).join("")}
       ${lines.map(l => l.dots).join("")}
     </svg>
     <div class="chart-legend">
       ${lines.map(l => `
         <div class="cl-item">
-          <span class="cl-mark" style="background:${l.color}; ${l.style === 'dashed' ? 'border:1px dashed '+l.color+'; background:transparent; height:0;' : ''}; opacity:${l.opacity}"></span>${l.name}
+          <span class="cl-mark ${l.style === 'dashed' ? 'soc-cl-tirets' : ''}" style="${l.style === 'dashed' ? 'border-color' : 'background'}:${l.color};opacity:${l.opacity}"></span>${l.name}
         </div>
       `).join("")}
     </div>
     <div class="chart-values-wrap">
-      <button class="chart-values-toggle" onclick="this.parentElement.classList.toggle('cache')">Afficher / masquer les valeurs</button>
+      <button type="button" class="chart-values-toggle" onclick="this.parentElement.classList.toggle('cache')">Afficher ou masquer les valeurs</button>
       <table class="chart-values">
-        <tr><th></th>${months.map(m => `<td><strong>${m}</strong></td>`).join("")}</tr>
-        ${series.map(s => `<tr><th>${s.name}</th>${s.data.map(v => `<td>${v == null || !Number.isFinite(v) ? "—" : v}</td>`).join("")}</tr>`).join("")}
+        <tr><th scope="col"><span class="soc-masque">Série</span></th>${months.map(m => `<th scope="col">${m}</th>`).join("")}</tr>
+        ${series.map(s => `<tr><th scope="row">${s.name}</th>${s.data.map(v => `<td>${v == null || !Number.isFinite(v) ? "ND" : fmt(v)}</td>`).join("")}</tr>`).join("")}
       </table>
     </div>
   `;
 }
 
-// Helper to build YoY chart series (current year solid + N-1 dashed)
+/* Series annuelles (annee selectionnee en trait plein, deux annees
+   precedentes en tirets) a partir de la base reelle. Sans ligne nationale,
+   la valeur est la moyenne non ponderee des provinces renseignees, et la
+   legende le dit. */
 function yoySeriesData(metric, scope = "national") {
   const annee = state.periodYear;
+  let moyenne = false;
   const serieAnnee = (a) => Array.from({ length: 12 }, (_, i) => {
     const periode = `${a}-${String(i + 1).padStart(2, "0")}`;
     if (state.provinceFilter) return valeurPeriodeExplicite(metric, state.provinceFilter, periode);
     if (scope === "pda") {
       const vals = PDA_PROVINCES.map(p => valeurPeriodeExplicite(metric, p, periode)).filter(v => v != null);
+      if (vals.length) moyenne = true;
       return vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length * 10) / 10 : null;
     }
-    return valeurNatPeriode(metric, periode);
+    const info = valeurNatPeriodeInfo(metric, periode);
+    if (info.methode === "moyenne") moyenne = true;
+    return info.val;
   });
-  const series = [{ name: `Année ${annee}`, data: serieAnnee(annee), color: "#1F3864", style: "solid", opacity: 1 }];
-  [[annee - 1, "#989A9D"], [annee - 2, "#C6C8CB"]].forEach(([a, c]) => {
+  const nom = a => `Année ${a}`;
+  const series = [{ name: nom(annee), data: serieAnnee(annee), color: PAL.accent, style: "solid", opacity: 1 }];
+  [[annee - 1, PAL.discret], [annee - 2, PAL.accentClair]].forEach(([a, c]) => {
     const d = serieAnnee(a);
-    if (d.some(v => v != null)) series.push({ name: `Année ${a}`, data: d, color: c, style: "dashed", opacity: 0.9 });
+    if (d.some(v => v != null)) series.push({ name: nom(a), data: d, color: c, style: "dashed", opacity: 0.9 });
   });
+  if (moyenne) series.forEach(s => { s.name += " (moyenne non pondérée des provinces)"; });
   return series;
 }

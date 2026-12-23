@@ -40,3 +40,9 @@ function cidPctTexte(x, dec = 1) {
   if (s === "ND") return "ND";
   return Number(x) > 100 ? s + "\u00a0% (hors bornes)" : s + "\u00a0%";
 }
+
+/* Echappement HTML de tout texte saisi ou lu dans un fichier. */
+function cidEsc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}

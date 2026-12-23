@@ -1,0 +1,66 @@
+/* Vues ressources humaines, Chantier 10 et infrastructures (lot rh-infra).
+   Couleurs tirees des jetons de tokens.css uniquement. */
+
+/* Alignements de tableau */
+.dt th.rhi-r, .ec-tbl th.rhi-r, .fn-mx th.rhi-r { text-align: right; }
+.ec-tbl th.rhi-l, .ec-tbl td.rhi-l { text-align: left; }
+.rhi-fort { font-weight: 700; }
+.dt tr.rhi-sel td, .fn-mx tr.rhi-sel td { background: var(--c-accent-pale); }
+
+/* Note de lecture sous un tableau ou une figure */
+.rhi-note { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--c-discret); }
+.rhi-note + .rhi-note { margin-top: 6px; }
+
+/* Echelle sequentielle a cinq classes (quintiles), meme ordre que RHI_SEQ en JS */
+.fn-lg i.rhi-q0 { background: var(--c-accent-pale); border: 1px solid var(--c-trait); }
+.fn-lg i.rhi-q1 { background: var(--c-serie-4); }
+.fn-lg i.rhi-q2 { background: var(--c-accent-clair); }
+.fn-lg i.rhi-q3 { background: var(--c-accent-moyen); }
+.fn-lg i.rhi-q4 { background: var(--c-accent); }
+.fn-lg i.rhi-nd { background: var(--c-nd-pale); border: 1px solid var(--c-trait); }
+
+/* Pastilles de statut pour les legendes */
+.fn-lg i.rhi-s-ok { background: var(--c-ok); }
+.fn-lg i.rhi-s-attention { background: var(--c-attention); }
+.fn-lg i.rhi-s-vigilance { background: var(--c-vigilance); }
+.fn-lg i.rhi-s-critique { background: var(--c-critique); }
+
+/* Barres horizontales (rh-bars, sup-av-g) */
+.sup-av-g i.rhi-b1 { background: var(--c-accent); }
+.sup-av-g i.rhi-b2 { background: var(--c-accent-clair); }
+
+/* Teintes de matrice, intensite croissante */
+.fn-mx td.rhi-t0 { background: var(--c-surface); }
+.fn-mx td.rhi-t1 { background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface)); }
+.fn-mx td.rhi-t2 { background: color-mix(in srgb, var(--c-accent) 22%, var(--c-surface)); }
+.fn-mx td.rhi-t3 { background: color-mix(in srgb, var(--c-accent) 36%, var(--c-surface)); }
+
+/* Jauge dans une cellule de tableau */
+.rhi-jauge { height: 9px; background: var(--c-trait-leger); border-radius: 2px; min-width: 80px; }
+.rhi-jauge i { display: block; height: 100%; background: var(--c-accent-moyen); border-radius: 2px; }
+.ec-tbl td.rhi-jauge-c { width: 30%; }
+
+/* Graphiques SVG */
+.rhi-svg { width: 100%; height: auto; }
+.rhi-svg .rhi-ax { font-size: 9.5px; fill: var(--c-discret); }
+.rhi-svg .rhi-lib { font-size: 8.5px; fill: var(--c-discret); }
+.rhi-svg .rhi-grille { stroke: var(--c-trait-leger); }
+.rhi-svg .rhi-ruban-t { font-size: 12px; font-weight: 700; fill: var(--c-surface); }
+.rhi-svg .rhi-ruban-n { font-size: 10.5px; fill: var(--c-discret); }
+.rhi-svg g.rhi-clic { cursor: pointer; }
+
+/* Second rang d'onglets */
+.chc-tabs.rhi-tabs-2 { margin-top: 10px; }
+
+/* Tableaux cote a cote */
+.rhi-grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.rhi-grille-2 > div { min-width: 0; overflow-x: auto; }
+.rhi-sous-titre { font-size: 12px; font-weight: 700; color: var(--c-encre); margin: 0 0 8px; }
+@media (max-width: 900px) { .rhi-grille-2 { grid-template-columns: 1fr; } }
+
+/* Fond de statut pour les barres (inf-c-b, ddx-l-b) */
+.rhi-st-ok { background: var(--c-ok); }
+.rhi-st-attention { background: var(--c-attention); }
+.rhi-st-vigilance { background: var(--c-vigilance); }
+.rhi-st-critique { background: var(--c-critique); }
+.rhi-st-nd { background: var(--c-nd); }

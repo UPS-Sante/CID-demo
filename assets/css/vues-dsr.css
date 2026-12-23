@@ -1,0 +1,78 @@
+/* Vues de la sante de la reproduction (DSR), registre des indicateurs,
+   qualite des series DSR. Classes prefixees dsrv-. */
+
+/* Pastille de legende : la couleur est passee par var(--c-...) */
+.dsrv-p { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.dsrv-p-vide { background: var(--c-surface); border: 1px solid var(--c-trait); }
+
+.dsrv-svg { width: 100%; height: auto; display: block; }
+.dsrv-note { font-size: 11px; color: var(--c-discret); line-height: 1.5; margin-top: 8px; }
+.dsrv-note + .dsrv-note { margin-top: 6px; }
+.dsrv-reserve { display: block; margin-top: 3px; font-size: 11px; color: var(--c-vigilance); }
+.dsrv-nd { color: var(--c-discret); }
+.dsrv-num { text-align: right; font-variant-numeric: tabular-nums; }
+.dsrv-defile { overflow-x: auto; }
+.dsrv-cliquable { cursor: pointer; }
+
+/* Registre des indicateurs : hierarchie par la typographie seule */
+.dsrv-reg { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dsrv-reg th { text-align: left; font-size: 11px; font-weight: 600; color: var(--c-discret); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--c-trait); }
+.dsrv-reg td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--c-trait-leger); vertical-align: top; color: var(--c-texte); }
+.dsrv-reg td.dsrv-reg-ind { color: var(--c-encre); font-weight: 600; width: 20%; }
+.dsrv-reg td.dsrv-reg-calc { width: 27%; }
+.dsrv-reg tr.dsrv-reg-dir td { padding-top: 22px; border-bottom: none; font-size: 15px; font-weight: 700; color: var(--c-encre); }
+.dsrv-reg tr.dsrv-reg-dir .dsrv-reg-n { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--c-discret); }
+.dsrv-reg tr.dsrv-reg-grp td { padding-top: 12px; border-bottom: none; font-size: 12.5px; font-weight: 600; color: var(--c-encre); }
+.dsrv-o { font-size: 11px; color: var(--c-discret); }
+.dsrv-bilan { margin-top: 10px; font-size: 11.5px; color: var(--c-discret); line-height: 1.5; }
+
+/* Barres horizontales (concentration, equite, variance, ecarts) */
+.dsrv-f-ok { background: var(--c-ok); }
+.dsrv-f-attention { background: var(--c-attention); }
+.dsrv-f-vigilance { background: var(--c-vigilance); }
+.dsrv-f-critique { background: var(--c-critique); }
+.dsrv-f-nd { background: var(--c-nd); }
+.dsrv-f-accent { background: var(--c-accent); }
+.dsrv-f-hb { background: var(--c-vigilance-pale); border: 1px solid var(--c-vigilance); }
+.dsrv-t-ok { color: var(--c-ok); }
+.dsrv-t-critique { color: var(--c-critique); }
+
+/* Barre centree sur zero (ecarts et contributions) */
+.dsrv-par-c { grid-template-columns: 132px 1fr 128px; }
+.dsrv-axe0 { position: relative; background: var(--c-trait-leger); }
+.dsrv-axe0-l { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--c-nd); }
+.dsrv-axe0 .pd-par-f { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+
+/* Tests d'association */
+.dsrv-inf { margin-bottom: 13px; }
+.dsrv-inf-t { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+.dsrv-inf-t b { font-weight: 600; color: var(--c-encre); }
+.dsrv-inf-t span { color: var(--c-discret); }
+.dsrv-inf svg { width: 100%; height: 26px; display: block; }
+
+/* Cascade du continuum */
+.dsrv-casc-b { top: 9px; }
+.dsrv-casc-hb { font-size: 11.5px; color: var(--c-texte); padding-top: 8px; }
+
+/* Matrice de correlation */
+.dsrv-mx { border-spacing: 2px; }
+.dsrv-mx th { width: auto; font-size: 9.5px; padding: 0 4px 6px; }
+.dsrv-mx td.dsrv-mx-c { width: auto; height: 30px; font-size: 11.5px; font-weight: 700; text-align: center; }
+
+/* Qualite des series : grille province par mois */
+.dsrv-hm th.dsrv-hm-an { font-size: 9px; }
+.dsrv-hm th.dsrv-hm-a { color: var(--c-accent); }
+
+/* Ecarts par direction productrice */
+.dsrv-dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.dsrv-dir { border: 1px solid var(--c-trait); border-radius: 6px; padding: 12px 14px; background: var(--c-surface); }
+.dsrv-dir-h { display: flex; justify-content: space-between; align-items: baseline; }
+.dsrv-dir-t { font-size: 14px; font-weight: 600; color: var(--c-encre); }
+.dsrv-dir-n { font-size: 18px; font-weight: 700; color: var(--c-encre); font-variant-numeric: tabular-nums; }
+.dsrv-dir-c { font-size: 12px; color: var(--c-texte); line-height: 1.55; margin-top: 6px; }
+
+/* Explorateur */
+.dsrv-sel td { background: var(--c-accent-pale); }
+.dsrv-carte path { cursor: pointer; }
+.dsrv-anom { font-size: 12px; line-height: 1.6; color: var(--c-texte); }
+.dsrv-anom li { margin-left: 16px; }

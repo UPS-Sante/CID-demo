@@ -7,58 +7,64 @@
 <title>CID · Démonstration · Données simulées</title>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/vues-socle.css">
+<link rel="stylesheet" href="assets/css/vues-cholera.css">
+<link rel="stylesheet" href="assets/css/vues-pev.css">
+<link rel="stylesheet" href="assets/css/vues-dsr.css">
+<link rel="stylesheet" href="assets/css/vues-transversal.css">
+<link rel="stylesheet" href="assets/css/vues-outils.css">
+<link rel="stylesheet" href="assets/css/vues-rh-infra.css">
 </head>
 <body>
 
-<!-- ============================ HEADER ============================ -->
-<div id="demo-bandeau">
-  <b>Démonstration</b><span class="db-sep">|</span>
-  <span>Certaines valeurs sont simulées et n'ont pas de valeur officielle</span>
+<a class="lien-evitement" href="#main">Aller au contenu</a>
+
+<!-- Bandeau de demonstration -->
+<div id="demo-bandeau" role="note">
+  <b>Démonstration</b><span>&nbsp;: valeurs en partie simulées, sans valeur officielle</span>
 </div>
+
+<!-- En-tete -->
 <header class="header">
-  <button class="sb-hamburger" onclick="toggleSidebar()" aria-label="Afficher ou masquer le menu" title="Afficher ou masquer le menu">
-    <span></span><span></span><span></span>
+  <button type="button" class="sb-hamburger" onclick="toggleSidebar()" aria-controls="menu-lateral" aria-label="Afficher ou masquer le menu" title="Afficher ou masquer le menu">
+    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
   </button>
   <div class="header-left">
-    <img class="h-armoiries" src="assets/img/armoiries-tchad.png" alt="Santé Tchad">
-    <div>
+    <img class="h-armoiries" src="assets/img/armoiries-tchad.png" alt="Armoiries de la République du Tchad">
+    <div class="h-titres">
       <div class="h-title" id="h-app-title">Centre d'Intelligence des Données</div>
-      <div class="h-sub" id="h-app-subtitle">UPS-Santé</div>
+      <div class="h-sub" id="h-app-subtitle">UPS-Santé · Ministère de la Santé Publique et de la Prévention</div>
     </div>
   </div>
   <div class="h-right">
     <div class="h-pill h-etat"><span id="h-period">Juin 2026</span></div>
     <div class="h-pill h-etat"><span id="h-scope">National</span></div>
     <div class="h-ctrl" id="h-controls"></div>
-    <img class="h-ups" src="assets/img/logo-ups-sante.png" alt="UPS-Santé">
+    <img class="h-ups" src="assets/img/logo-ups-sante.png" alt="Logo de l'UPS-Santé">
   </div>
 </header>
 
-<!-- ============================ LAYOUT ============================ -->
 <div class="layout">
 
-  <!-- =========================== SIDEBAR =========================== -->
-  <div class="sb-backdrop" onclick="toggleSidebar()"></div>
+  <!-- Barre laterale -->
+  <div class="sb-backdrop" onclick="toggleSidebar()" aria-hidden="true"></div>
 
-  <aside class="sb">
+  <aside class="sb" id="menu-lateral" aria-label="Menu des programmes">
     <div class="sb-search">
       <div class="sb-search-wrap">
-        <input class="sb-search-box" id="search-input" placeholder="Rechercher un indicateur..." />
+        <input class="sb-search-box" id="search-input" type="search" autocomplete="off" placeholder="Filtrer le menu" aria-label="Filtrer les pages du menu">
       </div>
     </div>
-    <div class="sb-section" id="lbl-programs" style="display:none">Programmes</div>
-    <div id="prog-list"></div>
+    <div class="sb-section" id="lbl-programs" hidden>Programmes</div>
+    <nav id="prog-list" aria-label="Programmes"></nav>
     <div class="sb-footer">
       <div class="sb-footer-title" id="lbl-cycle-title">Cycle de données</div>
-      <span id="lbl-cycle-desc">M+5 · Données transmises J+1 à J+5 · Extraction J+5 · Production rapports J+7</span><br>
-      <span id="lbl-next-review">Prochaine revue : Mer. 20 mai · 12h00</span>
+      <span id="lbl-cycle-desc">Dernier mois consolidé : juin 2026. Valeurs en partie simulées (démonstration).</span>
     </div>
   </aside>
 
-  <!-- ============================ MAIN ============================ -->
-  <main class="main" id="main">
-    <!-- Content injected by JS -->
-  </main>
+  <!-- Contenu, rendu par les modules JS -->
+  <main class="main" id="main" tabindex="-1"></main>
 
 </div>
 

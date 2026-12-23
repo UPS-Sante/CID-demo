@@ -1,7 +1,5 @@
 "use strict";
-/* ==============================================================
-   MAP · Size / Zoom / Pan interactive controls
-============================================================== */
+/* Carte : taille, zoom, deplacement ; onglets defilants ; barre laterale. */
 function currentMapViewBox() {
   if (state.mapZoomProv) {
     const vb = bboxDistricts(state.mapZoomProv);
@@ -74,7 +72,7 @@ function mapZoomReset() {
 }
 
 function mapZoomTowards(svg, px, py, factor) {
-  // px, py ∈ [0,1] within the svg rect
+  /* px, py : position relative dans le cadre du SVG, entre 0 et 1 */
   const parts = MAP_VIEWBOX.split(' ').map(Number);
   const bx = parts[0], by = parts[1], bw = parts[2], bh = parts[3];
   const w = bw / state.mapZoom;
@@ -96,40 +94,36 @@ function mapZoomTowards(svg, px, py, factor) {
   applyMapView();
 }
 
+/* Onglets et tableaux qui debordent : attributs data-overflow-left/right
+   lus par la feuille de style, onglet actif ramene dans le champ. Un seul
+   ecouteur de redimensionnement pour toute la page. */
+const CID_DEFILANTS = [
+  { selector: '.pda-tabs', activeSel: '.pda-tab.on' },
+  { selector: '.card-body table', activeSel: null },
+];
+function majDebordement(el) {
+  el.setAttribute('data-overflow-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'true' : 'false');
+  el.setAttribute('data-overflow-left', el.scrollLeft > 1 ? 'true' : 'false');
+}
+function majTousDebordements() {
+  CID_DEFILANTS.forEach(({ selector }) => document.querySelectorAll(selector).forEach(majDebordement));
+}
 function setupScrollableTabs() {
-  // Generic horizontal-scroll affordance: posts data-overflow-left/right on the element
-  // so CSS can show edge-fade hints, and auto-scrolls active items into view.
-  const targets = [
-    { selector: '.pda-tabs', activeSel: '.pda-tab.on' },
-    { selector: '.card-body table', activeSel: null },
-  ];
-  targets.forEach(({ selector, activeSel }) => {
+  CID_DEFILANTS.forEach(({ selector, activeSel }) => {
     document.querySelectorAll(selector).forEach(el => {
-      const update = () => {
-        const overR = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-        const overL = el.scrollLeft > 1;
-        el.setAttribute('data-overflow-right', overR ? 'true' : 'false');
-        el.setAttribute('data-overflow-left',  overL ? 'true' : 'false');
-      };
-      update();
+      majDebordement(el);
       if (!el.__scrollBound) {
         el.__scrollBound = true;
-        el.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update, { passive: true });
+        el.addEventListener('scroll', () => majDebordement(el), { passive: true });
       }
-      // Auto-scroll active item into view (tabs only · tables don't have one)
-      if (activeSel) {
-        const active = el.querySelector(activeSel);
-        if (active) {
-          const aRect = active.getBoundingClientRect();
-          const eRect = el.getBoundingClientRect();
-          if (aRect.left < eRect.left || aRect.right > eRect.right) {
-            const target = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
-            el.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-          }
+      const active = activeSel ? el.querySelector(activeSel) : null;
+      if (active) {
+        const aRect = active.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        if (aRect.left < eRect.left || aRect.right > eRect.right) {
+          el.scrollLeft = Math.max(0, active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2);
         }
       }
-      requestAnimationFrame(update);
     });
   });
 }
@@ -139,24 +133,24 @@ function setupMapInteractions() {
     if (svg.__interactiveBound) return;
     svg.__interactiveBound = true;
 
-    const pointers = new Map();   // id → {x,y}
+    const pointers = new Map();   /* pointerId vers {x, y} */
     let lastPinchDist = null;
-    let dragStart = null;          // {x,y,panX,panY}
+    let dragStart = null;          /* {x, y, panX, panY} au debut du deplacement */
     let moved = false;
     let suppressNextClick = false;
 
     svg.addEventListener('pointerdown', (e) => {
-      // mouse: only left button starts a pan/click; touch & pen always pass
+      /* souris : bouton gauche seulement ; toucher et stylet passent */
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      svg.setPointerCapture(e.pointerId);
       if (pointers.size === 1) {
         dragStart = { x: e.clientX, y: e.clientY, panX: state.mapPanX, panY: state.mapPanY };
         moved = false;
       } else if (pointers.size === 2) {
         const pts = [...pointers.values()];
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        dragStart = null; // pinch overrides pan
+        dragStart = null; /* le pincement remplace le deplacement */
       }
     });
 
@@ -203,13 +197,13 @@ function setupMapInteractions() {
     const endPointer = (e) => {
       if (!pointers.has(e.pointerId)) return;
       pointers.delete(e.pointerId);
-      try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
       if (pointers.size < 2) lastPinchDist = null;
       if (pointers.size === 0) {
         svg.classList.remove('is-panning');
         if (moved) {
           suppressNextClick = true;
-          // Update zoom pct + button disabled states once pan ends
+          /* etat des boutons de zoom a la fin du deplacement */
           applyMapView();
         }
         dragStart = null;
@@ -221,7 +215,7 @@ function setupMapInteractions() {
       if (pointers.size === 0) { dragStart = null; svg.classList.remove('is-panning'); }
     });
 
-    // Block click that follows a pan-drag, to keep province selection unambiguous
+    /* un clic qui suit un deplacement ne selectionne pas de province */
     svg.addEventListener('click', (e) => {
       if (suppressNextClick) {
         suppressNextClick = false;
@@ -230,8 +224,10 @@ function setupMapInteractions() {
       }
     }, true);
 
-    // Wheel zoom (desktop). passive:false so we can preventDefault and avoid page scroll
+    /* Zoom a la molette avec Ctrl (ou Cmd) seulement, ce qui couvre aussi le
+       pincement du pave tactile : la molette seule fait defiler la page. */
     svg.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.85 : 1.18;
       const rect = svg.getBoundingClientRect();
@@ -242,22 +238,29 @@ function setupMapInteractions() {
   });
 }
 
+/* Etat d'ouverture de la barre laterale annonce sur le bouton menu */
+function majBoutonMenu() {
+  const b = document.querySelector(".sb-hamburger");
+  if (!b) return;
+  const ouverte = window.innerWidth <= 900 ? document.body.classList.contains("sb-open") : !document.body.classList.contains("sb-hidden");
+  b.setAttribute("aria-expanded", ouverte ? "true" : "false");
+}
+
 function toggleSidebar() {
   if (window.innerWidth <= 900) document.body.classList.toggle("sb-open");
   else document.body.classList.toggle("sb-hidden");
-  if (state.sub === "min-overview") setTimeout(ajusterCockpit, 320);
+  majBoutonMenu();
 }
 
-/* Sur grand ecran, la barre se replie sur le cockpit du Ministre pour une vue epuree,
-   et reapparait sur les autres vues ; un clic sur le menu la rappelle a tout moment. */
+/* La barre laterale reste ouverte sur grand ecran, quelle que soit la vue :
+   seul le bouton menu la replie. */
 function majBarreCockpit() {
-  if (window.innerWidth <= 900) return;
-  if (state.sub === "min-overview") document.body.classList.add("sb-hidden");
-  else document.body.classList.remove("sb-hidden");
+  majBoutonMenu();
 }
 
 function closeSidebarOnMobile() {
   if (window.innerWidth <= 900) document.body.classList.remove("sb-open");
+  majBoutonMenu();
 }
 
 function setMinSection(s) {

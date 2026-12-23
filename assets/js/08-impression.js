@@ -1,29 +1,29 @@
 "use strict";
-/* ==============================================================
-   ATELIER D'IMPRESSION
-   Apercu page par page avant impression : ajustement automatique
-   a la page, puis reglages manuels bloc par bloc (masquer,
-   elargir, deplacer) et echelle globale.
-============================================================== */
+/* Atelier d'impression : apercu page par page, ajustement automatique a la
+   page, reglages bloc par bloc (masquer, elargir, deplacer), echelle globale.
+   Suivi des commandes de periode et de perimetre du bandeau. */
 function ouvrirAtelier(paysage) {
   const zone = document.getElementById("zone-impression");
   if (!zone || document.querySelector(".atelier-overlay")) return;
   const overlay = document.createElement("div");
   overlay.className = "atelier-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Préparation du PDF");
   overlay.innerHTML = `
     <div class="atelier-barre">
       <div class="atelier-titre">Préparation du PDF · ${periodLabel()}</div>
       <div class="atelier-outils">
         <label class="atelier-echelle">Échelle
-          <input type="range" min="60" max="110" value="100" oninput="reglerEchelle(this.value)">
+          <input type="range" min="60" max="110" value="100" oninput="reglerEchelle(this.value)" aria-describedby="atelier-echelle-val">
           <span id="atelier-echelle-val">100%</span>
         </label>
-        <button class="tb-btn" onclick="ajusterAuto()">Ajuster automatiquement</button>
-        <button class="tb-btn" onclick="retablirBlocs()">Rétablir les blocs masqués</button>
-        <button class="tb-btn" onclick="fermerAtelier()">Fermer</button>
-        <button class="tb-btn tb-btn-principal" onclick="atelierImprimer()">Imprimer / Enregistrer en PDF</button>
+        <button type="button" class="tb-btn" onclick="ajusterAuto()">Ajuster automatiquement</button>
+        <button type="button" class="tb-btn" onclick="retablirBlocs()">Rétablir les blocs masqués</button>
+        <button type="button" class="tb-btn" onclick="fermerAtelier()">Fermer</button>
+        <button type="button" class="tb-btn tb-btn-principal" onclick="atelierImprimer()">Imprimer ou enregistrer en PDF</button>
       </div>
-      <div class="atelier-note">Survolez un bloc pour le masquer (✕), l'élargir (⤢) ou le déplacer (◀ ▶). L'ajustement automatique réduit chaque section pour qu'elle tienne sur sa page.</div>
+      <div class="atelier-note">Chaque bloc porte ses commandes : déplacer avant ou après, pleine largeur, masquer. L'ajustement automatique réduit chaque section pour qu'elle tienne sur sa page.</div>
     </div>
     <div class="atelier-defile"></div>`;
   document.body.appendChild(overlay);
@@ -35,10 +35,10 @@ function ouvrirAtelier(paysage) {
     const outils = document.createElement("div");
     outils.className = "bloc-outils";
     outils.innerHTML = `
-      <button title="Déplacer vers l'avant" onclick="deplacerBloc(this, -1)">◀</button>
-      <button title="Déplacer vers l'arrière" onclick="deplacerBloc(this, 1)">▶</button>
-      <button title="Pleine largeur / largeur normale" onclick="basculerLargeur(this)">⤢</button>
-      <button title="Masquer ce bloc" onclick="masquerBloc(this)">✕</button>`;
+      <button type="button" title="Déplacer vers l'avant" aria-label="Déplacer le bloc vers l'avant" onclick="deplacerBloc(this, -1)">◀</button>
+      <button type="button" title="Déplacer vers l'arrière" aria-label="Déplacer le bloc vers l'arrière" onclick="deplacerBloc(this, 1)">▶</button>
+      <button type="button" title="Pleine largeur ou largeur normale" aria-label="Basculer la pleine largeur du bloc" onclick="basculerLargeur(this)">⤢</button>
+      <button type="button" title="Masquer ce bloc" aria-label="Masquer le bloc" onclick="masquerBloc(this)">✕</button>`;
     bloc.appendChild(outils);
   });
   ajusterAuto();
@@ -80,11 +80,8 @@ function ajusterAuto() {
   document.querySelectorAll("#zone-impression .page-imprimee").forEach(p => {
     p.style.zoom = 1;
     const h = p.scrollHeight;
-    if (h > hauteurPage) {
-      const echelle = Math.max(0.62, hauteurPage / h);
-      /* on ne reduit que si la section tient alors sur sa page ; sinon elle coule sur plusieurs pages proprement */
-      if (echelle >= 0.62) p.style.zoom = Math.round(echelle * 100) / 100;
-    }
+    /* reduction plafonnee a 62 % ; au-dela la section coule sur plusieurs pages */
+    if (h > hauteurPage) p.style.zoom = Math.round(Math.max(0.62, hauteurPage / h) * 100) / 100;
   });
   const lbl = document.getElementById("atelier-echelle-val");
   if (lbl) lbl.textContent = "auto";
@@ -99,7 +96,10 @@ function atelierImprimer() {
   document.body.classList.add("impression-multi");
   const ancienTitre = document.title;
   document.title = `CID_${state.periodValue}`;
+  let nettoye = false;
   const nettoyer = () => {
+    if (nettoye) return;
+    nettoye = true;
     document.body.classList.remove("impression-multi");
     document.title = ancienTitre;
     _impressionEnCours = false;
@@ -108,6 +108,7 @@ function atelierImprimer() {
   };
   window.addEventListener("afterprint", nettoyer);
   window.print();
+  /* afterprint manque sur certains navigateurs : nettoyage de secours */
   setTimeout(nettoyer, 3000);
 }
 
@@ -137,12 +138,7 @@ function setPeriodPart(p) {
 
 function setProvinceFilter(provId) {
   state.provinceFilter = provId;
-  if (provId) {
-    const p = PROVINCES.find(x => x.id === provId);
-    document.getElementById("h-scope").textContent = p ? p.name : "National";
-  } else {
-    document.getElementById("h-scope").textContent = "National";
-  }
+  majPortee();
   renderMain();
 }
 
