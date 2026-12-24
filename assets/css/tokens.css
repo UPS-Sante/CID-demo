@@ -1,0 +1,47 @@
+/* Jetons de couleur et de typographie : source unique pour la feuille de
+   style et pour les graphiques dessines en JavaScript (assets/js/00-socle.js).
+   Charte gouvernementale officielle non retrouvee : l'accent reprend l'indigo
+   du drapeau national (valeur publique #00205B, non verifiee aupres du SGG),
+   proche du bleu du logo UPS-Sante. Le jaune et le rouge du drapeau ne
+   servent pas de decor ; le rouge est reserve au statut critique.
+   Contrastes sur blanc : texte, discret, statuts et nd au moins 4,5:1. */
+:root {
+  /* Neutres */
+  --c-encre: #1A1D21;
+  --c-texte: #3A3F45;
+  --c-discret: #5B6169;
+  --c-trait: #D5D8DC;
+  --c-trait-leger: #E9EBEE;
+  --c-fond: #F4F5F6;
+  --c-surface: #FFFFFF;
+  --c-surface-2: #F8F9FA;
+
+  /* Accent institutionnel */
+  --c-accent: #00205B;
+  --c-accent-moyen: #3B5683;
+  --c-accent-clair: #8C9BB5;
+  --c-accent-pale: #E7EAF0;
+
+  /* Statuts : une seule gamme pour tout le site */
+  --c-ok: #2F6B45;
+  --c-ok-pale: #E2EEE6;
+  --c-attention: #785C00;
+  --c-attention-pale: #F4EDD5;
+  --c-vigilance: #954A16;
+  --c-vigilance-pale: #F5E5D8;
+  --c-critique: #A3262F;
+  --c-critique-pale: #F3DDDE;
+  --c-nd: #6E737A;
+  --c-nd-pale: #EDEEF0;
+
+  /* Voile sous les dialogues et le tiroir de navigation */
+  --c-voile: rgba(26, 29, 33, 0.45);
+
+  /* Series sans statut (courbes, barres comparees) */
+  --c-serie-1: #00205B;
+  --c-serie-2: #6F86AE;
+  --c-serie-3: #8A8F96;
+  --c-serie-4: #B9C3D4;
+
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}

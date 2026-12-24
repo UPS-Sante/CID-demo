@@ -1,0 +1,42 @@
+/* Vues du lot outils : fonctionnalite des programmes (fonc-*), cadre
+   d'indicateurs, tests econometriques et tests d'inference. */
+
+/* Couleurs de verdict et d'etat de condition (pastilles, jauges, frises) */
+.vo-s-ok { background: var(--c-ok); }
+.vo-s-reserve { background: var(--c-attention); }
+.vo-s-ko { background: var(--c-critique); }
+.vo-s-nd { background: var(--c-nd); }
+.vo-e-ok { background: var(--c-ok); }
+.vo-e-ko { background: var(--c-critique); }
+.vo-e-hb { background: var(--c-vigilance); }
+.vo-e-nd { background: var(--c-trait); }
+.vo-t-ok { color: var(--c-ok); }
+.vo-t-reserve { color: var(--c-attention); }
+.vo-t-ko { color: var(--c-critique); }
+.vo-t-nd { color: var(--c-discret); }
+
+/* Paliers par quart des cartes (sans valeur de cible) */
+.vo-q1 { background: var(--c-accent-pale); }
+.vo-q2 { background: var(--c-accent-clair); }
+.vo-q3 { background: var(--c-accent-moyen); }
+.vo-q4 { background: var(--c-accent); }
+
+/* Textes et tableaux */
+.dt th.vo-d { text-align: right; }
+.vo-nd { color: var(--c-discret); }
+.vo-sous { font-size: 11px; color: var(--c-discret); }
+.vo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fn-nec { color: var(--c-texte); background: none; border: 1px solid var(--c-trait); font-weight: 600; }
+.vo-svg { width: 100%; height: auto; display: block; }
+.vo-prov { cursor: pointer; }
+.vo-prov:focus { outline: none; stroke: var(--c-encre); stroke-width: 2.4; }
+
+/* Verdicts des tests : la couleur ne porte pas de jugement de valeur */
+.inf-r.vo-sig b { color: var(--c-encre); }
+.inf-r.vo-ind b { color: var(--c-discret); }
+.vo-mt { margin-top: 12px; }
+.vo-mb { margin-bottom: 12px; }
+
+/* Titres sans filet ni couleur d'accent : la hierarchie passe par la typographie */
+.vo-lim .dd-lim-t { border-bottom: none; padding-bottom: 0; color: var(--c-encre); }
+.inf-sq { color: var(--c-discret); font-weight: 600; }
