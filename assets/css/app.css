@@ -327,13 +327,22 @@ body.sb-open .sb-hamburger span:nth-child(3) { transform: translateY(-6px) rotat
   .prog-head, .subprog { min-height: 44px; }
   .sb-search-box { min-height: 40px; font-size: 16px; }
 }
-@media (max-width: 640px) {
-  .h-sub, .h-seg.h-mode, .h-sel.h-sel-vue { display: none; }
+/* Sous 760 px l'en-tete passe sur deux rangees : identite, puis reglages
+   de periode et de perimetre, tous conserves et defilables. */
+@media (max-width: 760px) {
+  :root { --header-h: 104px; }
+  .header { flex-wrap: wrap; align-content: center; row-gap: 6px; padding: 6px 12px; }
+  .header-left { flex: 1 1 0; }
+  .h-sub { display: none; }
+  .h-title { white-space: normal; }
+  .h-right { flex: 1 0 100%; margin-left: 0; overflow-x: auto; }
+  .h-ctrl { flex-wrap: nowrap; }
+  .h-sel.h-sel-vue { min-width: 140px; max-width: none; }
 }
-@media (max-width: 480px) {
-  .h-titres { display: none; }
-  .h-sel.h-sel-an { min-width: 64px; max-width: 72px; }
-  .h-sel.h-sel-part { min-width: 92px; max-width: 110px; }
+@media (max-width: 420px) {
+  .h-armoiries { height: 28px; }
+  .h-title { font-size: 13px; }
+  .h-seg button { padding: 4px 6px; }
 }
 
 /* ---------- Mode mural : barre laterale ---------- */
@@ -943,7 +952,7 @@ body.mural .subprog { font-size: 16px; }
 /* Contenu */
 .content { padding: 18px 22px 32px; }
 /* Compteurs */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .kpi {
   background: var(--c-surface);
   border-radius: var(--radius);
@@ -984,7 +993,7 @@ body.mural .subprog { font-size: 16px; }
 .card-hdr { padding: 14px 16px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .card-title { font-weight: 700; color: var(--c-encre); font-size: 16px; }
 .card-sub { font-size: 12px; color: var(--c-discret); margin-top: 2px; }
-.card-body { padding: 14px 16px; }
+.card-body { padding: 14px 16px; overflow-x: auto; }
 .card-foot {
   padding: 10px 16px;
   background: var(--c-surface-2);
@@ -993,7 +1002,10 @@ body.mural .subprog { font-size: 16px; }
   color: var(--c-discret);
 }
 /* Grilles */
-.g-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
+.g-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 1100px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.g-2-1 > *, .grid-2 > *, .kpi-grid > * { min-width: 0; }
 /* Carte des provinces (SVG) */
 .map-wrap { position: relative; background: var(--c-surface-2); padding: 56px 16px 18px; }
 .map-svg-wrap { max-width: 520px; margin: 0 auto; position: relative; touch-action: none; }
@@ -1871,7 +1883,7 @@ body.atelier-actif #zone-impression .chart-values-toggle {
   vertical-align: 1px;
 }
 .fn-det { font-size: 12px; font-weight: 400; color: var(--c-discret); line-height: 1.4; margin-top: 2px; }
-.fn-tbl .fn-v {
+.fn-tbl .fn-v { min-width: 72px;
   text-align: right;
   white-space: nowrap;
   font-weight: 700;
@@ -1879,7 +1891,7 @@ body.atelier-actif #zone-impression .chart-values-toggle {
   padding-right: 10px;
 }
 .fn-cible { font-weight: 400; color: var(--c-discret); }
-.fn-s { font-size: 12px; color: var(--c-discret); text-align: right; white-space: nowrap; }
+.fn-s { width: 30%; font-size: 12px; color: var(--c-discret); text-align: right; overflow-wrap: anywhere; padding-left: 8px; }
 .fn-pt {
   display: inline-block;
   width: 9px;
@@ -3278,12 +3290,7 @@ body.mural .kpi-grid.g6 .kpi-label { font-size: 12px; }
   .g-2-1 { grid-template-columns: 1fr; }
 }
 @media (min-width: 1101px) {
-  .g-2-1 { grid-template-columns: 1.6fr 1fr; }
-}
-/* Ecran etroit : carte a largeur de dessin */
-@media (max-width: 900px) {
-  .cid-carte-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .cid-carte-wrap > svg[viewBox] { min-width: 600px; }
+  .g-2-1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 }
 /* Carte pays en pleine largeur */
 .cid-fig-carte { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; }
@@ -3316,9 +3323,9 @@ body.mural .kpi-grid.g6 .kpi-label { font-size: 12px; }
   .ck2-count { text-align: left; }
   .ck2-srcs { display: block; line-height: 1.9; }
 }
-/* Plancher de hauteur de la carte */
+/* Hauteur de la carte pays bornee a l'ecran */
 @media (min-width: 1100px) {
-  .cid-fig-carte { height: clamp(740px, 76vh, 900px); width: auto; max-width: 100%; margin: 0 auto; display: block; }
+  .cid-fig-carte { height: auto; width: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; display: block; }
 }
 
 /* ---------- Grilles restantes sur petit ecran ---------- */

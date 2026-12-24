@@ -44,6 +44,18 @@ function rendreCliquablesAccessibles(racine) {
   });
 }
 
+/* Un graphique SVG dessine dans un viewBox ne s'agrandit pas au-dela de
+   1,25 fois sa largeur de dessin : au-dela, cartes et histogrammes
+   deviennent demesures. Les SVG qui fixent eux-memes leur taille, et les
+   cartes dont la taille est reglee par l'utilisateur, sont laisses tels. */
+function bornerGraphiques(racine) {
+  racine.querySelectorAll("svg[viewBox]").forEach(svg => {
+    if (svg.hasAttribute("width") || svg.closest(".map-svg-wrap")) return;
+    const vb = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
+    if (vb.length === 4 && vb[2] > 60) svg.style.maxWidth = Math.round(vb[2] * 1.25) + "px";
+  });
+}
+
 function renderMainNoyau() {
   const view = VIEWS[state.sub] || (() => placeholderView(state.sub));
   const v = view(state);
@@ -65,6 +77,7 @@ function renderMainNoyau() {
   /* largeur des barres posee directement, sans animation */
   main.querySelectorAll(".bar-fill[data-w], .pda-prov-bar-fill[data-w]").forEach(b => { b.style.width = b.dataset.w + "%"; });
   rendreCliquablesAccessibles(main);
+  bornerGraphiques(main);
   setupMapInteractions();
   setupScrollableTabs();
 }
