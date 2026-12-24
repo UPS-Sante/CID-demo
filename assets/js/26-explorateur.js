@@ -8,7 +8,7 @@
 function tvValInd(ind, v, html) {
   if (v == null) return "ND";
   if (ind.unite === "%") return html === false ? cidPctTexte(v, 1) : cidPct(v, 1);
-  return cidNb(v, Number.isInteger(v) ? 0 : 1);
+  return cidNbTypo(v, Number.isInteger(v) ? 0 : 1);
 }
 
 VIEWS["explor-comp"] = () => {
@@ -35,14 +35,15 @@ VIEWS["explor-comp"] = () => {
     `<button type="button" class="cid-chip mini ${provs.includes(p.id) ? "on" : ""}" aria-pressed="${provs.includes(p.id)}" title="${cidEsc(p.name)}" onclick="(function(){const a=window.__cmpProvs;const i=a.indexOf('${p.id}');if(i>=0)a.splice(i,1);else{if(a.length>=4)a.shift();a.push('${p.id}');}renderMain();})()">${cidEsc(p.short)}</button>`
   ).join("");
 
-  const couleurs = [PAL.serie1, PAL.serie2, PAL.serie4, PAL.encre];
+  /* palette monochrome : teinte et trait distinguent les quatre provinces */
+  const traits = [[PAL.serie1, "solid"], [PAL.serie2, "solid"], [PAL.serie1, "dashed"], [PAL.serie2, "dashed"]];
   const series = provs.map((id, i) => ({
-    name: cidProvNom(id), color: couleurs[i % 4], style: "solid",
+    name: cidProvNom(id), color: traits[i % 4][0], style: traits[i % 4][1],
     data: cidAnnee(ind.serie(id) || {}, Number(annee))
   }));
   if (ind.natDispo) {
     const nat = ind.serie(null);
-    if (nat) series.push({ name: "National", color: PAL.serie3, style: "dash", data: cidAnnee(nat, Number(annee)) });
+    if (nat) series.push({ name: "National", color: PAL.serie3, style: "solid", data: cidAnnee(nat, Number(annee)) });
   }
   const aDonnees = series.some(s => s.data.some(v => v != null));
 
@@ -76,12 +77,13 @@ VIEWS["explor-comp"] = () => {
   return { crumbs, html: et + `<div class="ph-sub">Jusqu'à quatre provinces sur une série mensuelle, avec la valeur nationale quand la source la porte. Le classement mensuel porte sur les ${PROVINCES.length} provinces.</div></div>
     <div class="content">
       <div class="cid-outils">
-        <select class="cid-select" aria-label="Indicateur" onchange="window.__cmpInd=this.value;window.__cmpMois=null;renderMain()">${options}</select>
+        <label class="tv-lib-champ" for="cid-cmp-ind">Indicateur</label>
+        <select id="cid-cmp-ind" class="cid-select" onchange="window.__cmpInd=this.value;window.__cmpMois=null;renderMain()">${options}</select>
         ${cidChips(annees.map(a => ({ v: a, l: a })), "__cmpAn", annee)}
       </div>
       <div class="cid-provs">${provChips}</div>
       ${card(cidEsc(ind.libelle) + " · " + annee, "Source : " + cidEsc(ind.src) + " · unité : " + cidEsc(ind.unite),
-        aDonnees ? renderLineChart(series) : '<div class="cid-res-note">Aucune valeur pour cette année sur les provinces choisies.</div>', "")}
+        aDonnees ? renderLineChart(series, { w: 900 }) : '<div class="cid-res-note">Aucune valeur pour cette année sur les provinces choisies.</div>', "")}
       ${cidChips([{ v: "", l: "Sans classement" }].concat(Array.from({ length: 12 }, (_, m) => ({ v: String(m + 1).padStart(2, "0"), l: CID_MOIS_C[m] }))), "__cmpMois", zoom || "")}
       ${zoomHTML}
       ${card("Valeurs mensuelles · " + annee, "ND pour toute valeur absente de la source", `
@@ -109,10 +111,10 @@ VIEWS["explor-alert"] = () => {
 
   const items = visibles.map(a => `
     <div class="cid-al-carte ${a.niv}">
-      <div class="cid-al-carte-tete">${cidPastille(a.niv)}<span class="cid-al-dom">${cidEsc(a.dom)}</span><span class="cid-al-per">${a.periode ? cidMoisC(String(a.periode).slice(0, 7)) + (a.age != null ? ", relevé de " + a.age + " mois" : "") : "sans période"}</span></div>
+      <div class="cid-al-carte-tete">${cidPastille(a.niv)}<span class="cid-al-dom">${cidEsc(a.dom)}</span><span class="cid-al-per">${a.periode ? "Relevé de " + cidMois(String(a.periode).slice(0, 7)) + (a.age != null ? ", ancienneté " + a.age + " mois" : "") : "sans période"}</span></div>
       <div class="cid-al-titre">${cidEsc(a.txt)}</div>
       <div class="cid-al-det">${cidEsc(a.det)}</div>
-      <button type="button" class="cid-lien" onclick="selectSub('${a.prog}','${a.sub}')">ouvrir la vue de détail</button>
+      <button type="button" class="cid-lien" onclick="selectSub('${a.prog}','${a.sub}')">Ouvrir la vue de détail</button>
     </div>`).join("");
 
   const nAl = id => A.filter(a => a.regle === id).length;
@@ -160,11 +162,11 @@ VIEWS["explor-rech"] = () => {
     }
   }
   window.__cidCSV["recherche"] = { entetes: ["type", "domaine_ou_province", "libelle", "unite_ou_district", "source"], lignes:
-    indicateurs.map(c => ["indicateur", c.dom, c.libelle, c.unite, c.src]).concat(fosa.map(f => ["fosa", f[0], f[2], f[1], FOSAR.meta.source])) };
+    indicateurs.map(c => ["indicateur", c.dom, c.libelle, c.unite, c.src]).concat(fosa.map(f => ["fosa", cidNomProvince(f[0]), f[2], f[1], cidSourceLisible(FOSAR.meta.source)])) };
 
   const lignesInd = indicateurs.map(c => `<tr><td class="l">${cidEsc(c.libelle)}</td><td>${cidEsc(c.dom)}</td><td>${cidEsc(c.unite)}</td>
-    <td><button type="button" class="cid-lien" onclick="window.__cmpInd=${cidEsc(JSON.stringify(c.id))};selectSub('explor','explor-comp')">comparer les provinces</button></td></tr>`).join("");
-  const lignesFosa = fosa.slice(0, 60).map(f => `<tr><td>${cidEsc(f[0])}</td><td>${cidEsc(f[1])}</td><td class="l">${cidEsc(f[2])}</td></tr>`).join("");
+    <td><button type="button" class="cid-lien" onclick="window.__cmpInd=${cidEsc(JSON.stringify(c.id))};selectSub('explor','explor-comp')">Comparer les provinces</button></td></tr>`).join("");
+  const lignesFosa = fosa.slice(0, 60).map(f => `<tr><td>${cidEsc(cidNomProvince(f[0]))}</td><td>${cidEsc(f[1])}</td><td class="l">${cidEsc(f[2])}</td></tr>`).join("");
 
   return { crumbs, html: `
     <div class="ph"><div class="ph-tag">Recherche · CID</div><div class="ph-title">Recherche transversale</div>
@@ -234,19 +236,6 @@ VIEWS["explor-mdo"] = () => {
   /* Serie nationale sur les douze derniers mois disponibles. */
   const pers = Object.keys(SURV.valeurs).filter(p => p <= per).sort().slice(-12);
   const serie = pers.map(p => attOuInc(((SURV.valeurs[p] || {})["National"] || {})[code]));
-  const smax = Math.max(0.0001, ...serie.filter(x => x != null));
-  const CW = 680, CH = 84, PL = 34, PB = 15, bw = (CW - PL - 4) / Math.max(1, serie.length);
-  let cg = "";
-  for (let k = 0; k <= 2; k++) { const yy = 4 + (CH - PB - 4) * (1 - k / 2);
-    cg += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width=".8"/>
-      <text x="${PL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${PAL.discret}">${cidNb(smax * k / 2, 1)}</text>`; }
-  serie.forEach((v, k) => {
-    if (v != null) { const h = (CH - PB - 4) * v / smax;
-      cg += `<rect x="${(PL + k * bw + bw * .16).toFixed(1)}" y="${(CH - PB - h).toFixed(1)}" width="${(bw * .68).toFixed(1)}"
-        height="${h.toFixed(1)}" fill="${mdoCoul(v, smax)}"><title>${cidMois(pers[k])} : ${cidNb(v, 1)} pour 100 000</title></rect>`; }
-    if (k % 2 === 0 || k === serie.length - 1)
-      cg += `<text x="${(PL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="${PAL.discret}">${cidMoisC(pers[k]).split(" ")[0]}</text>`;
-  });
 
   const paths = PROVINCES.map(p => {
     const geo = PROVINCE_PATHS[p.id]; if (!geo) return "";
@@ -254,10 +243,11 @@ VIEWS["explor-mdo"] = () => {
     return `<path d="${geo.d}" fill="${mdoCoul(o.att, vmax)}" stroke="${PAL.surface}" stroke-width="1.2"
       ><title>${cidEsc(p.name + " · " + (o.att == null ? "aucun relevé" : cidNb(o.att, 1) + " pour 100 000" + (o.let != null ? ", létalité " + cidPctTexte(o.let, 1) : "")))}</title></path>`;
   }).join("");
-  const lab = PROVINCES.map(p => {
-    const geo = PROVINCE_PATHS[p.id], o = lig.find(x => x.id === p.id);
-    if (!geo || o.att == null || o.att <= 0) return "";
-    return `<text x="${geo.cx}" y="${geo.cy + 4}" text-anchor="middle" class="tv-mdo-lbl${o.att >= vmax * 0.45 ? " fort" : ""}" pointer-events="none">${cidNb(o.att, 1)}</text>`;
+  /* etiquettes des seules provinces ayant notifie : nom court et taux */
+  const lab = touch.map(o => {
+    const c = CID_CENTROIDES[o.id]; if (!c) return "";
+    return `<g class="cid-map-lbl" pointer-events="none"><text x="${c[0]}" y="${c[1] - 5}" text-anchor="middle">${cidEsc(cidProvCourt(o.id))}</text>
+      <text x="${c[0]}" y="${c[1] + 10}" text-anchor="middle" class="v">${cidNb(o.att, 1)}</text></g>`;
   }).join("");
 
   const onglets = MDO_LISTE.map(m =>
@@ -267,48 +257,31 @@ VIEWS["explor-mdo"] = () => {
   const q = [0.25, 0.5, 0.75, 1].map(x => vmax * x);
   const legende = `<div class="chol-st-legende">
     <span class="chol-st-lib"><span class="chol-st-pastille" style="background:${R[0]}"></span>Aucun cas notifié</span>
-    ${q.map((v, i) => `<span class="chol-st-lib"><span class="chol-st-pastille" style="background:${R[i + 1]}"></span>jusqu'à ${cidNb(v, 1)}</span>`).join("")}
+    ${q.map((v, i) => `<span class="chol-st-lib"><span class="chol-st-pastille" style="background:${R[i + 1]}"></span>jusqu'à ${cidNb(v, 1)} pour 100 000</span>`).join("")}
     <span class="chol-st-lib"><span class="chol-st-pastille" style="background:${PAL.nd}"></span>Province sans relevé</span></div>`;
 
-  return { crumbs, html: et + `<div class="ph-sub">Six maladies à potentiel épidémique ou évitables par la vaccination, province par province.
+  const tableau = touch.length ? `<div class="cid-table-defile"><table class="dt"><thead><tr><th>Province</th><th class="tv-num">Taux pour 100 000</th><th class="tv-num">Létalité</th></tr></thead>
+    <tbody>${touch.map(x => `<tr><td class="l">${x.nom}</td><td class="num">${cidNb(x.att, 1)}</td><td class="num">${x.let == null ? "ND" : cidPct(x.let, 1)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="cid-res-note">Aucune province n'a notifié de cas sur la période.</div>`;
+
+  return { crumbs, html: et + `<div class="ph-sub">Six maladies à potentiel épidémique ou évitables par la vaccination, province par province, ${cidMois(per)}.
       La source ne porte que des taux pour 100 000 habitants, sans effectif de cas.</div></div>
     <div class="content">
       <div class="chc-tabs">${onglets}</div>
-      <div class="chol-nat-cadre tv-mt">
-        <div class="cn-tete">
-          <div class="cn-titre">${M.l} · ${cidMois(per)}<span>Surveillance intégrée des maladies · relevé DHIS2</span></div>
-          <div class="cn-kpis">
-            ${[["Taux d'attaque national", attOuInc(nat) == null ? "ND" : cidNb(attOuInc(nat), 1), "pour 100 000 habitants"],
-               ["Létalité nationale", nat.let != null ? cidPctTexte(nat.let, 1) : "ND", nat.let != null ? "parmi les cas notifiés" : "non renseignée ce mois"],
-               ["Provinces ayant notifié", touch.length + " sur " + avec.length, abs.length ? abs.length + " sans relevé" : "toutes renseignées"],
-               ["Taux le plus élevé", touch.length ? touch[0].nom : "aucune province", touch.length ? cidNb(touch[0].att, 1) + " pour 100 000" : "aucun cas notifié"],
-               ["Effectifs de cas", "ND", "absents de l'export, taux seuls"]
-              ].map(([l, v, d]) => `<div class="cn-k"><div class="cn-k-l">${l}</div><div class="cn-k-v">${v}</div><div class="cn-k-d">${d}</div></div>`).join("")}
-          </div>
-        </div>
-        <div class="cn-corps">
-          <div class="cn-carte"><svg viewBox="${MAP_VIEWBOX}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du taux par province">${paths}${lab}</svg></div>
-          <div class="cn-droite">
-            <div class="cn-bloc">
-              <div class="cn-bloc-t">Provinces ayant notifié<span class="cn-bloc-s">taux pour 100 000, ordre décroissant, cinq premières</span></div>
-              <table class="cn-tbl"><thead><tr><th>Province</th><th>Taux</th><th>Létalité</th></tr></thead>
-              <tbody>${touch.slice(0, 5).map(x => `<tr>
-                <td class="l">${x.nom}</td>
-                <td class="cn-b"><div class="cn-bar"><span style="width:${(x.att / vmax * 100).toFixed(0)}%;background:${mdoCoul(x.att, vmax)}"></span></div><span>${cidNb(x.att, 1)}</span></td>
-                <td class="num">${x.let == null ? "ND" : cidPctTexte(x.let, 1)}</td></tr>`).join("")
-                || `<tr><td colspan="3" class="l">Aucune province n'a notifié de cas sur la période.</td></tr>`}</tbody></table>
-            </div>
-            <div class="cn-bloc">
-              <div class="cn-bloc-t">Évolution nationale<span class="cn-bloc-s">douze derniers mois, taux pour 100 000</span></div>
-              <svg viewBox="0 0 ${CW} ${CH}" class="tv-svg" role="img" aria-label="Évolution nationale sur douze mois">${cg}</svg>
-            </div>
-          </div>
-        </div>
-        <div class="cn-pied">
-          ${legende}
-          <span class="cn-src">Source : ${cidEsc(SURV.meta.source)}, ${cidMois(per)}</span>
-        </div>
+      <div class="kpi-grid tv-mt">
+        ${kpi("Taux national · " + M.l, attOuInc(nat) == null ? null : cidNb(attOuInc(nat), 1), "pour 100 000", cidMois(per), "", "flat", "")}
+        ${kpi("Létalité nationale", nat.let == null ? null : cidNb(nat.let, 1), "%", nat.let != null ? "parmi les cas notifiés" : "non renseignée ce mois", "", "flat", "")}
+        ${kpi("Provinces ayant notifié", touch.length, "", "sur " + avec.length + " provinces renseignées" + (abs.length ? ", " + abs.length + " sans relevé" : ""), "", "flat", "")}
+        ${kpi("Taux le plus élevé", touch.length ? cidNb(touch[0].att, 1) : null, touch.length ? "pour 100 000" : "", touch.length ? touch[0].nom : "aucun cas notifié", "", "flat", "")}
       </div>
+      <div class="g-2-1">
+        ${card(M.l + " · taux par province", "Teinte selon le taux pour 100 000 habitants, " + cidMois(per),
+          `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du taux par province">${paths}${lab}</svg>${legende}`,
+          "Source : " + cidEsc(cidSourceLisible(SURV.meta.source)) + ".")}
+        ${card("Provinces ayant notifié", "Taux pour 100 000, ordre décroissant", tableau, "")}
+      </div>
+      ${card("Évolution nationale · " + M.l, "Douze derniers mois disponibles, taux pour 100 000 habitants",
+        renderLineChart([{ name: "National", data: serie, color: PAL.accent, style: "solid" }], { labels: pers.map(p => cidMoisC(p)), w: 900 }), "")}
     </div>` };
 };
 
@@ -425,7 +398,7 @@ VIEWS["explor-dd"] = () => {
          ["Sans période de référence", sansPer.length, sansPer.length ? "à rattacher à un relevé daté" : "aucune"]
         ].map(([l, v, d]) => `<div class="ddx-st"><div class="ddx-st-l">${l}</div><div class="ddx-st-v">${v}</div><div class="ddx-st-d">${d}</div></div>`).join("")}
     </div>
-    ${anciennes.length ? `<ul class="tv-liste">${anciennes.map(a => `<li>${cidEsc(a.txt)} (${cidMoisC(String(a.periode).slice(0, 7))}, ${a.age} mois)</li>`).join("")}</ul>` : ""}`;
+    ${anciennes.length ? `<ul class="tv-liste">${anciennes.map(a => `<li>${cidEsc(a.txt)} (relevé de ${cidMois(String(a.periode).slice(0, 7))}, ancienneté ${a.age} mois)</li>`).join("")}</ul>` : ""}`;
 
   return { crumbs, html: et + `<div class="ph-sub">${A.length} alerte${A.length > 1 ? "s" : ""} au registre et ${cat.length} indicateurs au catalogue : répartition des alertes par nature, niveau de traitement et fraîcheur, puis dispersion d'un indicateur entre provinces.</div></div>
     <div class="content">
@@ -444,7 +417,8 @@ VIEWS["explor-dd"] = () => {
         </div>`, "")}
       ${card("Fraîcheur des relevés", "Ancienneté du relevé qui fonde chaque alerte", fraicheur, "")}
       <div class="cid-outils">
-        <select class="cid-select" aria-label="Indicateur analysé" onchange="setExplDdInd(this.value)">${sel}</select>
+        <label class="tv-lib-champ" for="cid-dd-ind">Indicateur analysé</label>
+        <select id="cid-dd-ind" class="cid-select" onchange="setExplDdInd(this.value)">${sel}</select>
       </div>
       ${card("Écart entre provinces", ind ? cidEsc(ind.libelle) + " · unité " + cidEsc(ind.unite) + " · source " + cidEsc(ind.src) : "",
         dispHTML + (lectureDisp ? `<p class="cid-res-note">${lectureDisp}</p>` : ""), "")}

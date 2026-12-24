@@ -67,6 +67,11 @@ function renderMainNoyau() {
     const i = v.html.indexOf(marque);
     if (i >= 0) v.html = v.html.slice(0, i + marque.length) + rail + v.html.slice(i + marque.length);
   }
+  /* fil d'Ariane : libelles du menu (section, page), puis le detail
+     propre a la vue au-dela du deuxieme niveau */
+  const prog = PROGRAMS.find(x => x.id === state.program);
+  const page = prog && prog.sub ? prog.sub.find(s => s.id === state.sub) : null;
+  if (prog && page) v.crumbs = (prog.sub.length > 1 || prog.label !== page.label ? [prog.label, page.label] : [prog.label]).concat((v.crumbs || []).slice(2));
   if (state.provinceFilter) {
     const p = PROVINCES.find(x => x.id === state.provinceFilter);
     const dernier = v.crumbs.length - 1;

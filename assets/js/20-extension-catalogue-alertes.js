@@ -19,10 +19,8 @@ const CANON_PROV = {};
 Object.keys(PROV_CANON).forEach(k => { CANON_PROV[PROV_CANON[k]] = k; });
 
 function cidProvNom(id) { const p = PROVINCES.find(x => x.id === id); return p ? p.name : id; }
-/* Nom court pour les etiquettes de carte (Mayo-Kebbi-O., Logone-Or.) */
-function cidProvCourt(id) {
-  return cidProvNom(id).replace(/^(Logone)[- ](Occ|Or)\S*/, "$1-$2.").replace(/^(Mayo[- ]Kebbi|Ennedi)[- ](\S)\S*/, "$1-$2.");
-}
+/* Nom court du referentiel (PROVINCES[].short) pour les etiquettes */
+function cidProvCourt(id) { const p = PROVINCES.find(x => x.id === id); return p ? p.short : id; }
 
 
 /* ---- temps ---- */
@@ -97,8 +95,8 @@ function cidCible(cle) {
 }
 function cidSourceSeuil(cle) {
   const c = CID_CIBLES[cle];
-  if (cidSeuilsDe(cle)) return "seuils_rag.json, " + c.metrique;
-  return "réglage général de seuils_rag.json sur une cible de " + cidNb(cidCible(cle), 0) + (c.aValider ? ", cible à valider" : "");
+  if (cidSeuilsDe(cle)) return "référentiel des seuils, paliers propres à l'indicateur";
+  return "référentiel des seuils, paliers généraux sur une cible de " + cidNb(cidCible(cle), 0) + (c.aValider ? ", cible à valider" : "");
 }
 /* Statut RAG ; "hb" pour un taux au-dela de 100 %, qui ne recoit jamais
    la couleur d'une reussite. */
@@ -156,6 +154,33 @@ function cidEchelleVolume(valeurs) {
     rampe[Math.min(4, Math.floor((v / max) * 4.999))];
 }
 
+/* Legende de cidEchelleVolume : cinq classes de largeur egale jusqu'au
+   maximum, puis zero, negatif et ND quand ils figurent. */
+function cidLegendeVolume(valeurs, unite) {
+  const v = Object.values(valeurs).filter(x => x != null);
+  const pos = v.filter(x => x > 0);
+  if (!pos.length) return "";
+  const max = Math.max(...pos);
+  const rampe = [PAL.accentPale, PAL.serie4, PAL.accentClair, PAL.accentMoyen, PAL.accent];
+  const b = k => cidNb(max * k / 5);
+  const it = rampe.map((c, k) => `<span><i style="background:${c}"></i>${k === 0 ? "jusqu'à " + b(1) : k === 4 ? "plus de " + b(4) : b(k) + " à " + b(k + 1)}</span>`);
+  if (v.some(x => x === 0)) it.push(`<span><i style="background:${PAL.traitLeger}"></i>zéro</span>`);
+  if (v.some(x => x < 0)) it.push(`<span><i style="background:${PAL.critique}"></i>valeur négative</span>`);
+  if (Object.values(valeurs).some(x => x == null)) it.push(`<span><i style="background:${PAL.nd}"></i>ND</span>`);
+  return `<div class="fn-lg">${unite ? `<span>${cidEsc(unite)} :</span>` : ""}${it.join("")}</div>`;
+}
+/* Source lisible : sans nom de fichier ni mention du depot de travail. */
+function cidSourceLisible(txt) {
+  const brut = String(txt == null ? "ND" : txt);
+  const net = brut
+    .replace(/\s*\(?[\w.-]+\.(?:csv|json|xlsx?|CSV|XLSX?)\)?/g, "")
+    .replace(/,?\s*d[ée]p[ôo]t Drive(?:\s+[A-Z]{3,})?/g, "")
+    .replace(/analyse de gap/g, "analyse des écarts")
+    .replace(/\s*\(orgunit [^)]*\)/gi, "")
+    .replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").replace(/^[\s·,;:]+/, "").trim();
+  return net ? net.charAt(0).toUpperCase() + net.slice(1) : brut.replace(/\.(?:csv|json|xlsx?)$/i, "");
+}
+
 /* ---- chips de selection ---- */
 function cidChips(items, cle, actif) {
   return `<div class="cid-chips">` + items.map(it =>
@@ -188,13 +213,20 @@ function cidBoutonCSV(id, nom) {
    Chaque entree expose une serie mensuelle par province (identifiant
    carte) ou nationale (null). Construit sur les seuls jeux charges.
 ============================================================== */
+/* Libelle d'indicateur lu dans un export : majuscules de titre ramenees
+   en minuscules (sigles conserves), tiret de plage remplace. */
+function cidLibIndicateur(l) {
+  return String(l == null ? "ND" : l)
+    .replace(/(\s)(L'|D')?(\p{Lu})(\p{Ll}{2,})/gu, (m, e, art, a, b) => e + (art ? art.toLowerCase() : "") + a.toLowerCase() + b)
+    .replace(/\s*-\s+/g, " à ").replace(/(\d)\s?%/g, "$1\u00a0%").replace(/\s{2,}/g, " ").trim();
+}
 function cidCatalogue() {
   const cat = [];
   if (DSRP) {
     Object.keys(DSRP.indicateurs).forEach(code => {
       const d = DSRP.indicateurs[code];
       cat.push({
-        id: "dsr:" + code, dom: "Santé reproductive · DSR", libelle: d.libelle, unite: d.unite,
+        id: "dsr:" + code, dom: "Santé reproductive · DSR", libelle: cidLibIndicateur(d.libelle), unite: d.unite,
         src: "DHIS2 provincial DSR", natDispo: false,
         serie: id => {
           if (id == null) return null;
@@ -208,7 +240,7 @@ function cidCatalogue() {
     Object.keys(DSRN.indicateurs).forEach(code => {
       const d = DSRN.indicateurs[code];
       cat.push({
-        id: "dsrn:" + code, dom: "Santé reproductive · national", libelle: d.libelle + " (national)", unite: d.unite,
+        id: "dsrn:" + code, dom: "Santé reproductive · national", libelle: cidLibIndicateur(DSRP && DSRP.indicateurs[code] ? DSRP.indicateurs[code].libelle : d.libelle) + " · national", unite: d.unite,
         src: "DHIS2 national DSR", natDispo: true,
         serie: id => id == null ? d.serie : null
       });
@@ -255,7 +287,7 @@ function cidCatalogue() {
   if (DPML) {
     DPML.produits.forEach(pr => {
       cat.push({
-        id: "dpml:" + pr.code, dom: "Logistique · DGPML", libelle: "Stock fin de mois · " + pr.libelle, unite: "unités",
+        id: "dpml:" + pr.code, dom: "Logistique · DGPML", libelle: "Stock de fin de mois · " + cidLibIndicateur(pr.libelle) + (pr.code === "ess_quinine_inj" ? " (dosage non précisé)" : ""), unite: "unités",
         src: "DHIS2 DGPML", natDispo: true,
         serie: id => {
           const cible = id == null ? "National" : PROV_CANON[id];
@@ -268,7 +300,7 @@ function cidCatalogue() {
     PEVP.meta.antigenes.forEach(ag => {
       cat.push({
         id: "pev:" + ag, dom: "Vaccination · PEV", libelle: "Couverture mensuelle " + ag, unite: "%",
-        src: PEVP.meta.source, natDispo: true,
+        src: cidSourceLisible(PEVP.meta.source), natDispo: true,
         serie: id => {
           if (id == null) return (PEVP.national.couv || {})[ag] || null;
           const pv = PEVP.provinces[id];
@@ -290,7 +322,7 @@ function cidCat() { if (!window.__cidCat) window.__cidCat = cidCatalogue(); retu
    le plus defavorable des unites concernees. Textes en clair, echappes
    au rendu.
 ============================================================== */
-const CID_SEUIL_CID = "règle du CID, seuil à valider (absent de seuils_rag.json)";
+const CID_SEUIL_CID = "règle du CID, seuil à valider (absent du référentiel des seuils)";
 const CID_REGLES = [
   {
     id: "penta3", dom: "Vaccination", lib: "Provinces sous le seuil vert de couverture Penta 3 (cumul RIM)",
@@ -312,7 +344,7 @@ const CID_REGLES = [
     eval: pousse => {
       const g = CHOL_P.global, let_ = cholLetalite(g.deces, g.cas), st = cidStatut("cholLet", let_);
       if (!CID_NIV_DE_STATUT[st]) return;
-      const provs = (g.provinces || []).map(p => p.nom).join(" et ");
+      const provs = (g.provinces || []).map(p => cidNomProvince(p.nom)).join(" et ");
       pousse(CID_NIV_DE_STATUT[st], "Létalité du choléra à " + cidPctTexte(let_, 1) + ", seuil vert " + cidPctTexte(cidCible("cholLet"), 0),
         cidNb(g.cas) + " cas et " + cidNb(g.deces) + " décès cumulés" + (CHOL_P.meta ? " du " + cidDate(CHOL_P.meta.debut) + " au " + cidDate(CHOL_P.meta.fin) : "") + (provs ? ", " + provs : "") + ".",
         "cousp", "cousp-sitrep", (CHOL_P.meta && CHOL_P.meta.fin) || null, "performance", "cabinet");

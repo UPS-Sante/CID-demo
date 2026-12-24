@@ -54,7 +54,7 @@ VIEWS["sao-league"] = () => {
         const d = l.details.find(x => x.def.code === c.code);
         const an = d && d.anomalie;
         if (an && !ref) nbAVerifier++;
-        return `<td class="num"${an ? ` title="${an.motif}"` : ""}>${pastille(d ? d.score : null, an)}<span class="sao-val">${d && d.val != null ? cidNb(d.val, 1) + (an ? "\u00a0†" : "") : an ? "ND\u00a0†" : ""}</span></td>`;
+        return `<td class="num"${an ? ` title="${an.motif}"` : ""}>${pastille(d ? d.score : null, an)}<span class="sao-val">${d && d.val != null ? cidNbTypo(d.val, 1) + (an ? "\u00a0†" : "") : an ? "ND\u00a0†" : ""}</span></td>`;
       }).join("");
       const exAequo = !ref && l.rang != null && nbParRang[l.rang] > 1;
       return `<tr${ref ? ' class="sao-ref"' : ""}>
@@ -73,16 +73,17 @@ VIEWS["sao-league"] = () => {
       `<div class="sao-defile"><table class="tbl-s sao-table">
         <tr><th class="sao-rang">Rang</th><th>Province</th>${enTete}<th class="num">Score</th><th class="num">IPI</th><th>Performance</th></tr>
         ${corps}
-      </table></div>`, note);
+      </table></div>
+      <div class="vc-note">Rang suivi de « = » : ex æquo. * : province PDA. † : valeur à vérifier, non notée. Score : somme des notes sur le maximum atteignable. IPI : ce score rapporté au maximum, en pourcentage.</div>`, note);
   };
 
   const imCols = imIndicateurs().map(d => ({ code: d.code, nom: d.nom, sous: d.sous }));
   const contenuIm = pevDispo()
     ? rendreClassement(imClassement("province"), imCols,
-        { titre: "Classement immunisation", sous: PEV.meta.periode },
-        `Source : RIM PEV, DLMVSE. Un astérisque signale une province PDA, le signe = un rang ex æquo.`,
+        { titre: "Classement vaccinal", sous: PEV.meta.periode },
+        `Source : RIM PEV, DLMVSE.`,
         pevLigneNationale() ? imEvalue(pevLigneNationale()) : null)
-    : card("Classement immunisation", "Données PEV en attente", `<div class="sao-vide"><div class="sao-vide-txt">Les données de couverture vaccinale ne sont pas encore chargées.</div></div>`, "");
+    : card("Classement vaccinal", "Données PEV en attente", `<div class="sao-vide"><div class="sao-vide-txt">Les données de couverture vaccinale ne sont pas encore chargées.</div></div>`, "");
 
   const spCols = SAO.indicateurs.map(d => ({ code: d.code, nom: d.id + " · " + saoT(d.libelle_fr, d.libelle_en, d.libelle_ar), sous: d.source }));
   const spLignes = saoClassement().map(l => ({
@@ -96,9 +97,9 @@ VIEWS["sao-league"] = () => {
   const regle = (d, dec) => dec ? `3 si ≤ ${d.seuils.vert} · 2 si ≤ ${d.seuils.jaune} · 1 sinon` : `3 si ≥ ${d.seuils.vert} · 2 si ≥ ${d.seuils.jaune} · 1 sinon`;
   const methIm = imIndicateurs().map(d => `<tr><td><strong>${d.nom}</strong></td><td>${d.sous}</td><td>${regle(d, d.sens !== "croissant")}</td></tr>`).join("");
   const methSp = SAO.indicateurs.map(d => `<tr><td><strong>${d.id}</strong></td><td>${saoT(d.libelle_fr, d.libelle_en, d.libelle_ar)} · ${d.source}</td><td>${regle(d, d.sens === "decroissant")}</td></tr>`).join("");
-  const methodo = card("Méthodologie", "Inspirée de l'Immunization League Table · OMS AFRO",
+  const methodo = card("Méthodologie", "Inspirée du classement vaccinal infranational de l'OMS AFRO",
     `<div class="sao-methodo-note">
-      <p><strong>Immunisation.</strong> Classement fondé sur ${imIndicateurs().length} indicateurs vaccinaux issus du RIM, chacun noté de 1 à 3.</p>
+      <p><strong>Vaccination.</strong> Classement fondé sur ${imIndicateurs().length} indicateurs vaccinaux issus du RIM, chacun noté de 1 à 3.</p>
       <table class="tbl-s"><tr><th>Indicateur</th><th>Définition</th><th>Règle de score</th></tr>${methIm}</table>
       <p class="vc-mt"><strong>Santé publique.</strong> Panier transversal à tous les programmes, même barème.</p>
       <table class="tbl-s"><tr><th>Indicateur</th><th>Source</th><th>Règle de score</th></tr>${methSp}</table>
@@ -113,15 +114,15 @@ VIEWS["sao-league"] = () => {
   const onglet = (id, lib, meta) => `<button class="exec-tab ${tab === id ? 'on' : ''}" aria-pressed="${tab === id}" onclick="setSaoTab('${id}')">
       <div class="et-text"><div class="et-label">${lib}</div><div class="et-meta">${meta}</div></div></button>`;
   return {
-    crumbs: ["Sao Health Challenge", tab === "im" ? "Immunisation" : tab === "sp" ? "Santé publique" : "Méthodologie"],
+    crumbs: ["Défi santé Sao", "Classement des provinces", tab === "im" ? "Vaccination" : tab === "sp" ? "Santé publique" : "Méthodologie"],
     html: `
       <div class="ph ph-exec">
         <div class="ph-tag">Classement de performance</div>
-        <div class="ph-title">Sao Health Challenge</div>
-        <div class="ph-sub">Classement des provinces sur le modèle de l'Immunization League Table de l'OMS, en deux volets : la performance vaccinale, puis la santé publique tous programmes.</div>
+        <div class="ph-title">Défi santé Sao</div>
+        <div class="ph-sub">Classement des provinces sur le modèle du classement vaccinal infranational de l'OMS AFRO, en deux volets : la performance vaccinale, puis la santé publique tous programmes.</div>
       </div>
       <div class="exec-tabs sao-tabs">
-        ${onglet("im", "Immunisation", pevDispo() ? pevProvinces().length + " provinces" : "PEV")}
+        ${onglet("im", "Vaccination", pevDispo() ? pevProvinces().length + " provinces" : "PEV")}
         ${onglet("sp", "Santé publique", SAO.indicateurs.length + " indicateurs")}
         ${onglet("meth", "Méthodologie", "Barème")}
       </div>
@@ -162,7 +163,7 @@ function vcMoisLib(per) { const [a, mo] = per.split("-").map(Number); return MOI
 /* Evolution relative en pour cent, ND si une valeur manque ou si la
    reference est nulle. */
 function vcEvol(v, w) { return v != null && w != null && w !== 0 ? (v - w) / w * 100 : null; }
-function vcEvolTxt(e) { return e == null ? "ND" : (e > 0 ? "+" : "") + cidNb(e, 1) + "\u00a0%"; }
+function vcEvolTxt(e) { return e == null ? "ND" : cidNbSigne(e, 1) + "\u00a0%"; }
 
 VIEWS["vacc-intrants"] = () => {
   const crumbs = ["Vaccination · PEV", "Vaccins & intrants"];
@@ -173,7 +174,7 @@ VIEWS["vacc-intrants"] = () => {
     return { crumbs, html: et + `<div class="ph-sub">Aucun relevé pour ${periodLabel()}. Série disponible de ${vcMoisLib(PEVM.meta.mois_min)} à ${vcMoisLib(PEVM.meta.mois_max)}.</div></div>
       <div class="content">${card("Période hors couverture des données", periodLabel() + " · relevé non disponible",
       `<div class="vc-texte">Les doses administrées et les stocks proviennent du relevé mensuel de supervision PEV. Aucune valeur n'est reconduite hors de la période couverte.</div>`,
-      "Source : " + PEVM.meta.source)}</div>` };
+      "Source : " + cidSourceLisible(PEVM.meta.source))}</div>` };
   }
   const kv = (t, k) => {
     const v = PEVM.vaccines[k][per], e = vcEvol(v, PEVM.vaccines[k][prev]);
@@ -196,7 +197,7 @@ VIEWS["vacc-intrants"] = () => {
       `<table class="dt"><thead><tr><th>Province</th><th class="num">Penta</th><th class="num">BCG</th><th class="num">Stock Penta fin de mois</th></tr></thead><tbody>` +
       tri.map(c => { const p = PEVM.provinces[c];
         return `<tr><td class="l">${cidProvNom(c)}</td><td class="num">${f(p.vac_Penta)}</td><td class="num">${f(p.vac_BCG)}</td><td class="num">${f(p.st_Penta)}</td></tr>`; }).join("") + `</tbody></table>`,
-      "Source : " + PEVM.meta.source);
+      "Source : " + cidSourceLisible(PEVM.meta.source));
   }
   return { crumbs, html: et + `<div class="ph-sub">Relevé mensuel national · ${periodLabel()} · série non cumulée, ${vcMoisLib(PEVM.meta.mois_min)} à ${vcMoisLib(PEVM.meta.mois_max)}.</div></div>
     <div class="content">
@@ -204,7 +205,7 @@ VIEWS["vacc-intrants"] = () => {
       ${detail}
       ${card("Stocks de fin de mois par vaccin · " + periodLabel(), "Comparaison au mois précédent",
         `<table class="dt"><thead><tr><th>Vaccin</th><th class="num">${periodLabel()}</th><th class="num">${vcMoisLib(prev)}</th><th class="num">Évolution</th></tr></thead><tbody>${rows}</tbody></table>`,
-        `Source : ${PEVM.meta.source}`)}
+        `Source : ${cidSourceLisible(PEVM.meta.source)}`)}
     </div>` };
 };
 
@@ -230,7 +231,7 @@ VIEWS["vacc-cold"] = function () {
         '<div class="si-mx-wrap"><table class="ec-tbl"><thead><tr><th>Province</th><th>Appareils</th><th>À l\'arrêt</th><th>Part</th><th>Formations dotées</th><th>Couverture du parc</th></tr></thead><tbody>'
         + pire.map(p => `<tr><td class="l">${cidProvNom(p.id)}</td><td>${cidNb(p.n)}</td><td>${cidNb(p.ar)}</td><td>${cidPct(p.part_hs)}</td><td>${cidNb(p.fosa)}</td><td>${cidPct(p.couv_parc)}</td></tr>`).join("")
         + '</tbody></table></div>',
-        "Source : " + M.source + " · " + M.version + ".")
+        "Source : " + cidSourceLisible(M.source) + " · " + M.version + ".")
     + '</div>' };
 };
 
@@ -334,7 +335,7 @@ VIEWS["cousp-surv"] = () => {
       </div>
       <div class="cfr-variations">
         <div class="cfr-var"><span class="cfr-var-lib">Depuis la semaine précédente</span>
-          <span class="cfr-var-val ${delta == null ? "" : sens(delta, 0)}">${delta == null ? "ND" : (delta > 0 ? "+" : "") + cidNb(delta, 1) + " point" + (Math.abs(delta) >= 2 ? "s" : "")}</span></div>
+          <span class="cfr-var-val ${delta == null ? "" : sens(delta, 0)}">${delta == null ? "ND" : cidPts(delta)}</span></div>
         <div class="cfr-var"><span class="cfr-var-lib">Létalité cumulée</span>
           <span class="cfr-var-val">${cidPct(cholLetalite(C.deces, C.cas))}</span></div>
         ${sP ? `<div class="cfr-var"><span class="cfr-var-lib">Cas notifiés, S${sP.sem} puis S${sD.sem}</span>
@@ -345,7 +346,7 @@ VIEWS["cousp-surv"] = () => {
   const maxH = Math.max(1, ...sems.map(x => x.cas));
   const courbe = sems.map(x => `<div class="epi-col"><div class="epi-bar-wrap"><div class="epi-bar" style="height:${(x.cas / maxH * 100).toFixed(1)}%"><span class="epi-val">${cidNb(x.cas)}</span></div></div><div class="epi-lab">S${x.sem}</div></div>`).join("");
   const provRows = C.provinces.map(o => { const cfr = cholLetalite(o.deces, o.cas);
-    return `<tr><td><strong>${o.nom}</strong></td><td class="num">${cidNb(o.cas)}</td><td class="num">${cidNb(o.deces)}</td><td class="num"><span class="pill ${ragChol(cfr)}">${cidPct(cfr)}</span></td></tr>`; }).join("");
+    return `<tr><td><strong>${cidNomProvince(o.nom)}</strong></td><td class="num">${cidNb(o.cas)}</td><td class="num">${cidNb(o.deces)}</td><td class="num"><span class="pill ${ragChol(cfr)}">${cidPct(cfr)}</span></td></tr>`; }).join("");
   const ligne = (l, n, part) => `<tr><td>${l}</td><td class="num">${cidNb(n)}</td><td class="num">${part}</td></tr>`;
 
   return {
@@ -354,7 +355,7 @@ VIEWS["cousp-surv"] = () => {
       <div class="ph">
         <div class="ph-tag">Riposte au choléra · COUSP</div>
         <div class="ph-title">Riposte au choléra</div>
-        <div class="ph-sub">Liste linéaire de surveillance · ${cholListe(C.provinces.map(x => x.nom))} · situation au ${dateChol(p.fin)}. ${cholMentionPeriode()}</div>
+        <div class="ph-sub">Liste linéaire de surveillance · ${cholListe(C.provinces.map(x => cidNomProvince(x.nom)))} · situation au ${dateChol(p.fin)}. ${cholMentionPeriode()}</div>
       </div>
       <div class="content">
         ${cholChiffresCles(p)}
@@ -372,7 +373,7 @@ VIEWS["cousp-surv"] = () => {
         </div>
         <div class="grid-2">
           ${card("Structure démographique des cas", "Pyramide des âges, " + cidNb(C.cas) + " cas notifiés",
-            CHOL_S ? pyramideAges(CHOL_S.pyramide) : `<div class="vc-note">Pyramide non chargée (chol_series.json).</div>`, "")}
+            CHOL_S ? pyramideAges(CHOL_S.pyramide) : `<div class="vc-note">Pyramide des âges non chargée.</div>`, "")}
           ${card("Prise en charge", "Suivi des cas notifiés",
             `<table class="tbl-s">
               <tr><th>Indicateur</th><th class="num">Effectif</th><th class="num">Part</th></tr>
@@ -384,7 +385,7 @@ VIEWS["cousp-surv"] = () => {
               ${ligne("Décès", C.deces, cidPct(cholLetalite(C.deces, C.cas)) + " des cas")}
               ${ligne("Issue non renseignée", sansIssue, cidPct(cholPart(sansIssue, C.cas), 0) + " des cas")}
             </table>`,
-            "Source : liste linéaire de surveillance du COUSP ; hospitalisations : cholera_data.json ; examens : rapport de situation.")}
+            "Source : liste linéaire de surveillance du COUSP ; hospitalisations : synthèse de la liste linéaire ; examens : rapport de situation.")}
         </div>
       </div>
     `
@@ -443,9 +444,9 @@ function pyramideAges(pyr) {
   const maxV = Math.max(1, ...pyr.map(p => Math.max(p.H, p.F)));
   const lignes = pyr.slice().reverse().map(p => `
     <div class="pyr-ligne">
-      <div class="pyr-cote pyr-g"><div class="pyr-bar pyr-h" style="width:${(p.H / maxV * 100).toFixed(0)}%" title="${cidNb(p.H)} hommes"></div><span class="pyr-n">${cidNb(p.H)}</span></div>
+      <div class="pyr-cote pyr-g"><div class="pyr-bar pyr-h" style="width:${(p.H / maxV * 100).toFixed(0)}%" title="${cholPluriel(p.H, "homme", "hommes")}"></div><span class="pyr-n">${cidNb(p.H)}</span></div>
       <div class="pyr-lab">${p.tranche}</div>
-      <div class="pyr-cote pyr-d"><div class="pyr-bar pyr-f" style="width:${(p.F / maxV * 100).toFixed(0)}%" title="${cidNb(p.F)} femmes"></div><span class="pyr-n">${cidNb(p.F)}</span></div>
+      <div class="pyr-cote pyr-d"><div class="pyr-bar pyr-f" style="width:${(p.F / maxV * 100).toFixed(0)}%" title="${cholPluriel(p.F, "femme", "femmes")}"></div><span class="pyr-n">${cidNb(p.F)}</span></div>
     </div>`).join("");
   return `<div class="pyr-bloc">
     <div class="pyr-entete"><span class="pyr-lg">Masculin</span><span class="pyr-lc">Tranche d'âge</span><span class="pyr-ld">Féminin</span></div>
@@ -465,16 +466,20 @@ function renderCarteCholera() {
     if (!info) return `<path class="cf-hors" d="${d.d}"><title>${nomA} : aucun cas notifié</title></path>`;
     return `<path class="cf-dist" fill="${CHOL_STATUT[info.statut].c}" d="${d.d}"><title>${nomA} : ${cidNb(info.cas)} cas notifiés, ${cidNb(info.deces)} décès, létalité ${cidPctTexte(info.cfr)}, ${cholLibStatut(info.statut)}${info.actif ? ", " + cidNb(info.recents) + " cas en " + cholLibRecents(p) : ""}</title></path>`;
   }).join("");
-  const reperes = F.districts.filter(d => parTrace[d.nom] && parTrace[d.nom].actif && parTrace[d.nom].recents > 0).map(d => {
+  /* foyers actifs : point sur la carte, nom et cas recents listes dessous
+     (les districts de N'Djamena sont trop proches pour une etiquette) */
+  const actifs = F.districts.filter(d => parTrace[d.nom] && parTrace[d.nom].actif && parTrace[d.nom].recents > 0);
+  const reperes = actifs.map(d => {
     const c = cholCentroide(d); if (!c) return "";
-    const i = parTrace[d.nom];
-    return `<g class="cf-halo"><circle class="cf-coeur" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="5"></circle><text class="cf-etiq" x="${(c[0] + 14).toFixed(1)}" y="${(c[1] + 4).toFixed(1)}">${cholNomAffiche(d.nom).replace("N'Djamena ", "N'Dj. ")} · ${cidNb(i.recents)} cas</text></g>`;
+    return `<circle class="cf-coeur" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="9"></circle>`;
   }).join("");
+  const liste = actifs.length ? `<ul class="vc-foyers">${actifs.map(d => `<li><span class="vc-foyer-pt" aria-hidden="true"></span>${cidEsc(cholNomAffiche(d.nom))} : ${cholPluriel(parTrace[d.nom].recents, "cas", "cas")} en ${cholLibRecents(p)}</li>`).join("")}</ul>` : "";
   return `
     <div class="chol-carte-wrap">
       <svg class="chol-carte" viewBox="0 0 ${F.w} ${F.h}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte de la zone épidémique au ${dateChol(p.fin)}">
         <g>${formes}</g><g>${reperes}</g>
       </svg>
+      ${liste}
       ${cholLegendeStatut(CHOL_LEG_AUCUN)}
     </div>`;
 }
@@ -487,12 +492,12 @@ function renderAnalysePluie() {
   const sensOpposes = A.provinces.length === 2 && Math.sign(A.provinces[0].rho) !== Math.sign(A.provinces[1].rho);
   const rMin = A.r_min_detectable && A.r_min_detectable["n" + A.n_semaines];
   const verdict = `<div class="pl-verdict">
-    <div class="pl-verdict-t">${signif.length ? "Association significative pour " + cholListe(signif.map(p => p.nom)) : "Aucune association démontrée"}</div>
+    <div class="pl-verdict-t">${signif.length ? "Association significative pour " + cholListe(signif.map(p => cidNomProvince(p.nom))) : "Aucune association démontrée"}</div>
     <div class="pl-verdict-c">Sur les ${A.n_semaines} semaines où pluviométrie et cas se recouvrent, ${signif.length ? cholPluriel(signif.length, "corrélation atteint", "corrélations atteignent") : "aucune corrélation n'atteint"} le seuil de signification de 5 %.${rMin ? ` Avec ${A.n_semaines} semaines, seule une corrélation d'au moins ${cidNb(rMin, 2)} serait détectable.` : ""}${sensOpposes ? " Les coefficients des deux provinces sont de signe opposé : elles ne se regroupent pas." : ""}</div>
   </div>`;
   const provRows = A.provinces.map(p => `<tr>
-      <td><strong>${p.nom}</strong></td>
-      <td class="num">${p.rho >= 0 ? "+" : ""}${cidNb(p.rho, 3)}</td>
+      <td><strong>${cidNomProvince(p.nom)}</strong></td>
+      <td class="num">${cidNbSigne(p.rho, 3)}</td>
       <td class="num">${cidNb(p.p, 3)}</td>
       <td><span class="pill ${p.p < 0.05 ? "green" : "na"}">${p.p < 0.05 ? "significatif" : "non significatif"}</span></td>
     </tr>`).join("");
@@ -506,12 +511,12 @@ function renderAnalysePluie() {
         </div>
         <span class="pl-sem">S${sem}</span>
       </div>`).join("");
-    return `<div class="pl-serie"><div class="pl-serie-t">${s.province}</div><div class="pl-graph">${cols}</div></div>`;
+    return `<div class="pl-serie"><div class="pl-serie-t">${cidNomProvince(s.province)}</div><div class="pl-graph">${cols}</div></div>`;
   }).join("");
   const cl = A.classement, maxMM = Math.max(1, ...cl.map(c => c.mm));
   const barres = cl.map((c, i) => `<div class="pl-rang ${c.touchee ? "pl-touchee" : ""}">
       <span class="pl-rang-n">${i + 1}</span>
-      <span class="pl-rang-nom">${c.nom}</span>
+      <span class="pl-rang-nom">${cidNomProvince(c.nom)}</span>
       <div class="pl-rang-barre"><div class="pl-rang-fill" style="width:${(c.mm / maxMM * 100).toFixed(0)}%"></div></div>
       <span class="pl-rang-mm">${cidNb(c.mm)}</span>
       ${c.touchee ? '<span class="pl-rang-tag">épidémie</span>' : ""}
@@ -570,7 +575,7 @@ function cholProvinces(p) {
   cholEtatDistricts(p).forEach(d => {
     const id = CHOL_PROV_ID[d.prov];
     if (!id) { const n = d.prov || d.nom; if (inconnues.indexOf(n) < 0) inconnues.push(n); return; }
-    const o = out[id] || (out[id] = { id, nom: d.prov, cas: 0, deces: 0, districts: [], recents: 0, statut: "eteint" });
+    const o = out[id] || (out[id] = { id, nom: cidNomProvince(d.prov), cas: 0, deces: 0, districts: [], recents: 0, statut: "eteint" });
     o.cas += d.cas; o.deces += d.deces; o.recents += d.recents;
     o.districts.push(d);
     if (CHOL_STATUT[d.statut].rang > CHOL_STATUT[o.statut].rang) o.statut = d.statut;
@@ -643,14 +648,14 @@ function cholCarteNationale(p) {
     const geo = PROVINCE_PATHS[o.id];
     const pv = PROVINCES.find(x => x.id === o.id) || { short: o.nom };
     const c = CHOL_STATUT[o.statut].c, r = 10 + 14 * Math.sqrt(o.cas / cmax);
-    const lx = 470, ly = yBase + (i - (touch.length - 1) / 2) * 62;
+    const lx = 440, ly = yBase + (i - (touch.length - 1) / 2) * 76;
     return `<g pointer-events="none">
       <line x1="${geo.cx}" y1="${geo.cy}" x2="${lx - 8}" y2="${ly}" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3"/>
       <circle cx="${geo.cx}" cy="${geo.cy}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".26" stroke="${c}" stroke-width="2.6"/>
       <circle cx="${geo.cx}" cy="${geo.cy}" r="3.6" fill="${c}" stroke="${PAL.surface}" stroke-width="1.3"/>
-      <text x="${lx}" y="${ly - 6}" font-size="19" font-weight="700" fill="${PAL.encre}">${pv.short}</text>
-      <text x="${lx}" y="${ly + 14}" font-size="17" font-weight="700" fill="${PAL.encre}">${cidNb(o.cas)} cas · ${cidNb(o.deces)} décès</text>
-      <text x="${lx}" y="${ly + 32}" font-size="15" fill="${PAL.discret}">${cholLibStatut(o.statut)}</text>
+      <text x="${lx}" y="${ly - 8}" font-size="22" font-weight="700" fill="${PAL.encre}">${pv.short}</text>
+      <text x="${lx}" y="${ly + 16}" font-size="20" font-weight="700" fill="${PAL.encre}">${cidNb(o.cas)} cas · ${cidNb(o.deces)} décès</text>
+      <text x="${lx}" y="${ly + 38}" font-size="19" fill="${PAL.discret}">${cholLibStatut(o.statut)}</text>
     </g>`;
   }).join("");
 
@@ -672,13 +677,14 @@ function cholCarteNationale(p) {
   });
   const ordreProv = touch.map(o => o.id);
   const totSem = serie.map(o => ordreProv.reduce((a, id) => a + (o[id] || 0), 0));
-  const pmax = Math.max(1, ...totSem), kPic = totSem.indexOf(Math.max(...totSem));
-  const CW = 600, CH = 112, CPL = 26, CPB = 16;
+  const picVal = Math.max(1, ...totSem), kPic = totSem.indexOf(Math.max(...totSem));
+  const ech = cidGraduations(0, picVal, 3), pmax = ech.max;
+  const CW = 420, CH = 130, CPL = 34, CPB = 20;
   const bw = (CW - CPL - 4) / Math.max(1, semCles.length);
   let cg = "";
-  for (let k = 0; k <= 2; k++) { const yy = 4 + (CH - CPB - 4) * (1 - k / 2);
+  ech.ticks.forEach(t => { const yy = 4 + (CH - CPB - 4) * (1 - t / pmax);
     cg += `<line x1="${CPL}" y1="${yy.toFixed(1)}" x2="${CW - 4}" y2="${yy.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width=".8"/>
-      <text x="${CPL - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${PAL.discret}">${cidNb(pmax * k / 2)}</text>`; }
+      <text x="${CPL - 4}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${PAL.discret}">${cidNb(t)}</text>`; });
   semCles.forEach((c, k) => {
     const sm = parseInt(c.split("-S")[1], 10);
     let y0 = CH - CPB;
@@ -688,7 +694,7 @@ function cholCarteNationale(p) {
       cg += `<rect x="${(CPL + k * bw + bw * .16).toFixed(1)}" y="${y0.toFixed(1)}" width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${CHOL_STATUT[par[id].statut].c}"><title>S${sm} · ${par[id].nom} : ${cidNb(v)} cas</title></rect>`;
     });
     if (k % 2 === 0 || k === semCles.length - 1)
-      cg += `<text x="${(CPL + k * bw + bw * .5).toFixed(1)}" y="${CH - 4}" text-anchor="middle" font-size="9" fill="${PAL.discret}">S${sm}</text>`;
+      cg += `<text x="${(CPL + k * bw + bw * .5).toFixed(1)}" y="${CH - 5}" text-anchor="middle" font-size="11" fill="${PAL.discret}">S${sm}</text>`;
   });
   const sPic = semCles[kPic] ? parseInt(semCles[kPic].split("-S")[1], 10) : null;
 
@@ -713,7 +719,7 @@ function cholCarteNationale(p) {
           <tbody>${poids}</tbody></table>
         </div>
         <div class="cn-bloc">
-          <div class="cn-bloc-t">Courbe épidémique par province${semCles.length ? `<span class="cn-bloc-s">semaines ${parseInt(semCles[0].split("-S")[1], 10)} à ${parseInt(semFin.split("-S")[1], 10)}${sPic ? `, pic de ${cidNb(pmax)} cas en S${sPic}` : ""}</span>` : ""}</div>
+          <div class="cn-bloc-t">Courbe épidémique par province${semCles.length ? `<span class="cn-bloc-s">semaines ${parseInt(semCles[0].split("-S")[1], 10)} à ${parseInt(semFin.split("-S")[1], 10)}${sPic ? `, pic de ${cidNb(picVal)} cas en S${sPic}` : ""}</span>` : ""}</div>
           <svg viewBox="0 0 ${CW} ${CH}" class="vc-svg-plein" role="img" aria-label="Cas hebdomadaires par province">${cg}</svg>
         </div>
       </div>

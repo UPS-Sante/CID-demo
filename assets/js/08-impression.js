@@ -16,7 +16,7 @@ function ouvrirAtelier(paysage) {
       <div class="atelier-outils">
         <label class="atelier-echelle">Échelle
           <input type="range" min="60" max="110" value="100" oninput="reglerEchelle(this.value)" aria-describedby="atelier-echelle-val">
-          <span id="atelier-echelle-val">100%</span>
+          <span id="atelier-echelle-val">100\u00a0%</span>
         </label>
         <button type="button" class="tb-btn" onclick="ajusterAuto()">Ajuster automatiquement</button>
         <button type="button" class="tb-btn" onclick="retablirBlocs()">Rétablir les blocs masqués</button>
@@ -72,7 +72,7 @@ function retablirBlocs() {
 function reglerEchelle(v) {
   document.querySelectorAll("#zone-impression .page-imprimee").forEach(p => { p.style.zoom = v / 100; });
   const lbl = document.getElementById("atelier-echelle-val");
-  if (lbl) lbl.textContent = v + "%";
+  if (lbl) lbl.textContent = v + "\u00a0%";
 }
 function ajusterAuto() {
   const paysage = document.body.classList.contains("impression-paysage");

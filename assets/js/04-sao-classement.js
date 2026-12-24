@@ -1,5 +1,5 @@
 "use strict";
-/* Sao Health Challenge : notation et classement des provinces, et moteur
+/* Defi sante Sao : notation et classement des provinces, et moteur
    de classement immunisation sur le releve PEV. */
 let SAO = { indicateurs: [], en_attente: [], paliers: { eleve: 80, modere: 60 } };
 /* Le site est en francais seulement ; la signature garde les trois libelles

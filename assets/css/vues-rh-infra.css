@@ -18,6 +18,8 @@
 .fn-lg i.rhi-q3 { background: var(--c-accent-moyen); }
 .fn-lg i.rhi-q4 { background: var(--c-accent); }
 .fn-lg i.rhi-nd { background: var(--c-nd-pale); border: 1px solid var(--c-trait); }
+.fn-lg i.rhi-nd-plein { background: var(--c-nd); }
+.fn-lg i.rhi-zero { background: var(--c-trait-leger); border: 1px solid var(--c-trait); }
 
 /* Pastilles de statut pour les legendes */
 .fn-lg i.rhi-s-ok { background: var(--c-ok); }
@@ -25,8 +27,8 @@
 .fn-lg i.rhi-s-vigilance { background: var(--c-vigilance); }
 .fn-lg i.rhi-s-critique { background: var(--c-critique); }
 
-/* Barres horizontales (rh-bars, sup-av-g) */
-.sup-av-g i.rhi-b1 { background: var(--c-accent); }
+/* Barres horizontales (rh-bars, sup-av-g) et barres centrees (rh-fam-g) */
+.sup-av-g i.rhi-b1, .rh-fam-g i.rhi-b1 { background: var(--c-accent); }
 .sup-av-g i.rhi-b2 { background: var(--c-accent-clair); }
 
 /* Teintes de matrice, intensite croissante */
@@ -42,8 +44,8 @@
 
 /* Graphiques SVG */
 .rhi-svg { width: 100%; height: auto; }
-.rhi-svg .rhi-ax { font-size: 9.5px; fill: var(--c-discret); }
-.rhi-svg .rhi-lib { font-size: 8.5px; fill: var(--c-discret); }
+.rhi-svg .rhi-ax { font-size: 10.5px; fill: var(--c-discret); }
+.rhi-svg .rhi-lib { font-size: 10px; fill: var(--c-texte); }
 .rhi-svg .rhi-grille { stroke: var(--c-trait-leger); }
 .rhi-svg .rhi-ruban-t { font-size: 12px; font-weight: 700; fill: var(--c-surface); }
 .rhi-svg .rhi-ruban-n { font-size: 10.5px; fill: var(--c-discret); }
@@ -64,3 +66,29 @@
 .rhi-st-vigilance { background: var(--c-vigilance); }
 .rhi-st-critique { background: var(--c-critique); }
 .rhi-st-nd { background: var(--c-nd); }
+
+/* Cartes de navigation des huit vues RH : quatre colonnes, deux rangees */
+.fn-fil.rhi-fil { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .fn-fil.rhi-fil { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fn-fil.rhi-fil { grid-template-columns: 1fr; } }
+
+/* Etiquettes des cartes provinciales (rhiEtiqCarte) : encre sur halo clair,
+   comme .cid-map-lbl. Corps en unites du repere 600 x 946,5 : la carte,
+   bornee a 72vh, est rendue a environ 0,68 sur un ecran de 1440 x 900,
+   soit 11 a 12 px. */
+.rhi-carte-lbl text {
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--c-encre);
+  paint-order: stroke;
+  stroke: var(--c-surface);
+  stroke-width: 3.6px;
+  stroke-linejoin: round;
+}
+.rhi-carte-lbl text.v { font-size: 17.5px; font-weight: 700; }
+
+/* Grilles d'indicateurs a cinq ou six tuiles : une rangee de cinq, deux de trois */
+@media (min-width: 1281px) {
+  .kpi-grid.rhi-g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .kpi-grid.rhi-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

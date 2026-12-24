@@ -8,6 +8,25 @@ function kpiStatut(val, cible, inverse) {
   return Number.isNaN(v) ? "na" : rag(v, cible, inverse);
 }
 
+/* Nombre signe : "+" devant un positif, signe moins typographique devant
+   un negatif, rien devant zero. ND pour une valeur absente. */
+function cidNbSigne(x, dec = 0) {
+  const t = cidNb(x, dec);
+  if (t === "ND") return t;
+  if (!/[1-9]/.test(t)) return t.replace(/^-/, "");
+  return t.replace(/^-/, "\u2212").replace(/^(?=\d)/, "+");
+}
+
+/* Ecart signe en points de pourcentage, accorde : "pt" en deca de 2. */
+function cidPts(d, dec = 1) {
+  if (d == null || !Number.isFinite(Number(d))) return "ND";
+  return cidNbSigne(d, dec) + "\u00a0pt" + (Math.abs(Number(d)) >= 2 ? "s" : "");
+}
+
+/* Nombre avec le signe moins typographique pour un negatif (cidNb rend le
+   trait d'union). */
+function cidNbTypo(x, dec = 0) { return cidNb(x, dec).replace(/^-(?=\d)/, "\u2212"); }
+
 /* Carte d'indicateur. Valeur absente : ND, sans tendance ni couleur. Un taux
    superieur a 100 % porte la mention "hors bornes" et ne s'affiche jamais
    en vert. */
@@ -15,7 +34,7 @@ function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, sp
   const nd = val == null || val === "ND" || String(val).includes("NaN");
   if (nd) { val = "ND"; unit = ""; trend = ""; dir = "flat"; ragClass = "na"; }
   /* la valeur arrive en nombre ou deja formatee (virgule, espace fine) */
-  const brut = typeof val === "string" ? val.replace(/[\s\u202f\u00a0]/g, "").replace(",", ".") : val;
+  const brut = typeof val === "string" ? val.replace(/[\s\u202f\u00a0]/g, "").replace("\u2212", "-").replace(",", ".") : val;
   const num = typeof brut === "number" ? brut : (/^-?\d+(\.\d+)?$/.test(brut) ? Number(brut) : null);
   const horsBornes = num != null && /%/.test(unit || "") && num > 100;
   if (horsBornes && ragClass === "green") ragClass = "na";
@@ -29,7 +48,7 @@ function kpi(label, val, unit, target, trend, dir, ragClass, inverse = false, sp
         ${spark ? `<div class="kpi-spark">${spark}</div>` : ""}
       </div>
       <div class="kpi-val-row">
-        <div class="kpi-value">${val}</div>
+        <div class="kpi-value${val === "ND" ? " nd" : ""}">${val}</div>
         <div class="kpi-unit">${unit}</div>
         ${horsBornes ? '<span class="hors-bornes" title="Taux supérieur à 100 % : dénominateur à revoir">hors bornes</span>' : ""}
       </div>
@@ -98,19 +117,36 @@ function renderBars(bars) {
   </div>`;
 }
 
+/* Echelle a graduations rondes (1, 2 ou 5 x 10^n) couvrant [vmin, vmax].
+   Une serie positive part de zero quand l'ecart le justifie. Rend min,
+   max, ticks (valeurs) et dec (decimales a afficher). */
+function cidGraduations(vmin, vmax, nVise = 4) {
+  if (!Number.isFinite(vmin) || !Number.isFinite(vmax)) return { min: 0, max: 1, ticks: [0, 1], dec: 0 };
+  if (vmin === vmax) { const d = Math.abs(vmin) || 1; vmin -= d * 0.1; vmax += d * 0.1; }
+  if (vmin >= 0 && vmin < (vmax - vmin)) vmin = 0;
+  const brut = (vmax - vmin) / nVise;
+  const e = Math.pow(10, Math.floor(Math.log10(brut)));
+  const pas = [1, 2, 5, 10].map(k => k * e).find(x => x >= brut) || 10 * e;
+  const min = Math.floor(vmin / pas) * pas, max = Math.ceil(vmax / pas) * pas;
+  const ticks = [];
+  for (let v = min; v <= max + pas / 2; v += pas) ticks.push(Math.round(v / pas) * pas);
+  const dec = pas >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(pas)));
+  return { min, max: max > min ? max : min + pas, ticks, dec };
+}
+
 /* Courbes sur douze mois (ou opts.labels). Points absents : ND, ni traces
-   ni relies. Le tableau des valeurs suit la figure. */
+   ni relies. Le tableau des valeurs suit la figure, replie par defaut.
+   opts.w : largeur de dessin pour une carte pleine largeur (la figure
+   suit alors la largeur du conteneur, voir .chart-svg-large). */
 function renderLineChart(series, opts = {}) {
-  const w = 480, h = 200, p = { t:18, r:16, b:28, l:34 };
-  series = series.map(s => ({ ...s, pts: s.data.map((v, i) => ({ v, i })).filter(pt => Number.isFinite(pt.v)) }));
+  const w = opts.w || 480, h = 200, p = { t:18, r:16, b:30, l:44 };
+  /* "dash" accepte comme synonyme de "dashed" */
+  series = series.map(s => ({ ...s, style: s.style === "dash" ? "dashed" : s.style, pts: s.data.map((v, i) => ({ v, i })).filter(pt => Number.isFinite(pt.v)) }));
   const allData = series.flatMap(s => s.pts.map(pt => pt.v));
   if (!allData.length) return '<div class="soc-nd">ND : aucune valeur pour cette série.</div>';
-  const min = Math.min(...allData);
-  const max = Math.max(...allData);
-  const range = max - min || 1;
-  const yMin = Math.max(0, min - range * 0.1);
-  const yMax = max + range * 0.1;
-  const yRange = yMax - yMin;
+  const ech = cidGraduations(Math.min(...allData), Math.max(...allData));
+  const decVal = allData.every(Number.isInteger) ? 0 : 1;
+  const yMin = ech.min, yRange = ech.max - ech.min;
   const innerW = w - p.l - p.r;
   const innerH = h - p.t - p.b;
   const nPts = Math.max(...series.map(s => s.data.length));
@@ -128,22 +164,21 @@ function renderLineChart(series, opts = {}) {
     opacity: s.opacity || 1
   }));
 
-  const yTicks = 4;
-  const grid = [];
-  for (let i = 0; i <= yTicks; i++) {
-    const v = yMin + (yRange * i / yTicks);
-    const y = p.t + innerH - (innerH * i / yTicks);
-    grid.push(`<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width="0.5"/>`);
-    grid.push(`<text x="${p.l-6}" y="${(y+3).toFixed(1)}" font-size="9" fill="${PAL.discret}" text-anchor="end">${cidNb(v, 0)}</text>`);
-  }
+  /* le SVG est borne a 200 px de haut : le corps 11 du dessin s'affiche
+     a 11 px au plus */
+  const grid = ech.ticks.map(v => {
+    const y = yDe(v);
+    return `<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width="0.5"/>`
+      + `<text x="${p.l-6}" y="${(y+4).toFixed(1)}" font-size="11" fill="${PAL.discret}" text-anchor="end">${cidNb(v, ech.dec)}</text>`;
+  });
   const xLabels = months.map((m, i) => {
     if (i % 2 !== 0 && i !== months.length - 1) return '';
-    return `<text x="${xDe(i).toFixed(1)}" y="${h-6}" font-size="9" fill="${PAL.discret}" text-anchor="middle">${m}</text>`;
+    return `<text x="${xDe(i).toFixed(1)}" y="${h-8}" font-size="11" fill="${PAL.discret}" text-anchor="middle">${m}</text>`;
   }).join("");
   const titre = "Courbes : " + series.map(s => s.name).join(", ");
 
   return `
-    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${cidEsc(titre)}">
+    <svg class="chart-svg${opts.w ? " chart-svg-large" : ""}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${cidEsc(titre)}">
       ${grid.join("")}
       ${xLabels}
       ${lines.map(l => `
@@ -160,12 +195,12 @@ function renderLineChart(series, opts = {}) {
         </div>
       `).join("")}
     </div>
-    <div class="chart-values-wrap">
-      <button type="button" class="chart-values-toggle" onclick="this.parentElement.classList.toggle('cache')">Afficher ou masquer les valeurs</button>
-      <table class="chart-values">
+    <div class="chart-values-wrap cache">
+      <button type="button" class="chart-values-toggle" aria-expanded="false" onclick="const w=this.parentElement;w.classList.toggle('cache');this.setAttribute('aria-expanded',String(!w.classList.contains('cache')))">Afficher ou masquer les valeurs</button>
+      <div class="chart-values-defile"><table class="chart-values">
         <tr><th scope="col"><span class="soc-masque">Série</span></th>${months.map(m => `<th scope="col">${m}</th>`).join("")}</tr>
-        ${series.map(s => `<tr><th scope="row">${s.name}</th>${s.data.map(v => `<td>${v == null || !Number.isFinite(v) ? "ND" : fmt(v)}</td>`).join("")}</tr>`).join("")}
-      </table>
+        ${series.map(s => `<tr><th scope="row">${s.name}</th>${s.data.map(v => `<td>${v == null || !Number.isFinite(v) ? "ND" : cidNb(v, decVal)}</td>`).join("")}</tr>`).join("")}
+      </table></div>
     </div>
   `;
 }

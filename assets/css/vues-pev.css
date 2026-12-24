@@ -55,3 +55,38 @@
 .sup-mx td.pev-mx-cr1 { background: var(--c-critique-pale); }
 .sup-mx td.pev-mx-ok2 { background: var(--c-ok); color: var(--c-surface); }
 .sup-mx td.pev-mx-cr2 { background: var(--c-critique); color: var(--c-surface); }
+
+/* Colonnes numeriques : l'en-tete suit l'alignement des valeurs, quelle
+   que soit la feuille du tableau (.dt, .tbl-s, .qc-tbl) */
+table th.pev-num, table td.pev-num { text-align: right; }
+
+/* Nuage couverture x stock : corps du dessin releve pour rester a 11 px
+   au moins quand la carte occupe la colonne large de .pd-grid2 */
+.pev-nuage .pd-ax, .pev-nuage .pd-zone-lbl, .pev-nuage .pd-axt, .pev-nuage .pd-pt-lbl { font-size: 12.5px; }
+
+/* Retention entre doses : abandon et mention hors bornes en troisieme
+   colonne, hors du fond des barres */
+.pd-c-row.pev-casc { grid-template-columns: 150px minmax(0, 1fr) 250px; }
+.pev-casc-perte { font-size: 12px; font-weight: 600; color: var(--c-critique); line-height: 1.4; }
+.pev-casc-perte .hors-bornes { display: block; margin-left: 0; }
+@media (max-width: 700px) {
+  .pd-c-row.pev-casc { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Valeur textuelle d'une carte d'indicateur (verdict, mois, periode) */
+.pev-kpi-txt { display: inline-block; font-size: 17px; line-height: 1.25; white-space: normal; }
+.pev-kpi-var { margin-top: 3px; }
+
+/* Simulateur : la colonne de droite ne deborde pas de la grille */
+.sc-grid > * { min-width: 0; }
+
+/* Courbes : le tableau des valeurs defile dans la carte */
+.pev-courbe { overflow-x: auto; max-width: 100%; }
+.pev-courbe .chart-values { width: auto; min-width: 100%; }
+.pev-courbe .chart-values td { white-space: nowrap; }
+
+/* Matrice province x mois : rangee des annees, initiales des mois,
+   separation a chaque janvier */
+.qc-hm th.pev-q-annee { text-align: left; padding: 0 0 2px 2px; font-size: 12px; color: var(--c-encre); }
+.qc-hm th.pev-q-mois { font-size: 11px; font-weight: 600; padding: 0 0 4px; }
+.qc-hm td.pev-q-an, .qc-hm th.pev-q-an { border-left: 3px solid var(--c-surface); }

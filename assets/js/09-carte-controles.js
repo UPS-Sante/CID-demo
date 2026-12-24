@@ -30,7 +30,7 @@ function applyMapView() {
   document.querySelectorAll('.map-svg').forEach(svg => svg.setAttribute('viewBox', vb));
   document.querySelectorAll('.map-svg-wrap').forEach(w => w.setAttribute('data-size', state.mapSize));
   document.querySelectorAll('.map-tb-zoom-pct').forEach(z => {
-    z.textContent = Math.round(state.mapZoom * 100) + '%';
+    z.textContent = Math.round(state.mapZoom * 100) + "\u00a0%";
   });
   document.querySelectorAll('[data-map-size-btn]').forEach(b => {
     b.classList.toggle('on', b.dataset.mapSizeBtn === state.mapSize);
@@ -98,7 +98,6 @@ function mapZoomTowards(svg, px, py, factor) {
    lus par la feuille de style, onglet actif ramene dans le champ. Un seul
    ecouteur de redimensionnement pour toute la page. */
 const CID_DEFILANTS = [
-  { selector: '.pda-tabs', activeSel: '.pda-tab.on' },
   { selector: '.card-body table', activeSel: null },
 ];
 function majDebordement(el) {

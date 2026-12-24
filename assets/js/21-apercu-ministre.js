@@ -13,14 +13,17 @@ function tvMoisAtypique(valeurs, v) {
   if (v == null || !st || st.n < 6) return false;
   return v > st.borneHaute || v < st.borneBasse;
 }
-function tvDelta(v, prec, unite) {
+/* Variation signee ; "pt" s'accorde (pts au-dela de 1). dec : decimales,
+   les memes que la valeur affichee. */
+function tvDelta(v, prec, unite, dec = 1) {
   if (v == null || prec == null) return { txt: "ND", sens: "flat" };
   const d = v - prec;
-  return { txt: (d > 0 ? "+" : d < 0 ? "−" : "") + cidNb(Math.abs(d), 1) + (unite ? " " + unite : ""), sens: d > 0 ? "up" : d < 0 ? "down" : "flat" };
+  const u = unite === "pt" && Math.abs(d) >= 2 ? "pts" : unite;
+  return { txt: cidNbSigne(d, dec) + (u ? "\u00a0" + u : ""), sens: d > 0 ? "up" : d < 0 ? "down" : "flat" };
 }
 
 VIEWS["min-overview"] = () => {
-  const crumbs = ["Cabinet du Ministre", "Tableau de bord"];
+  const crumbs = ["Aperçu ministériel"];
 
   /* Fraicheur des sources chargees */
   const sources = [
@@ -31,12 +34,12 @@ VIEWS["min-overview"] = () => {
     { l: "DGPML", ok: !!DPML, p: DPML ? DPML.meta.stocks_mois_max : null },
     { l: "COUSP", ok: !!(CHOL_P && CHOL_P.meta), p: CHOL_P && CHOL_P.meta ? CHOL_P.meta.fin : null },
   ];
-  const ticker = sources.map(s => `<span class="cid-src ${s.ok ? "ok" : "off"}">${s.l}<em>${s.ok ? (s.p ? cidMoisC(String(s.p).slice(0, 7)) : "ND") : "non chargée"}</em></span>`).join("");
+  const ticker = sources.map(s => `<span class="cid-src ${s.ok ? "ok" : "off"}">${s.l}<em>${s.ok ? (s.p ? cidMois(String(s.p).slice(0, 7)) : "ND") : "non chargée"}</em></span>`).join("");
 
   const bandeau = `
     <div class="ck2-hero">
       <div class="ck2-hero-l">
-        <div class="ck2-hero-kicker">Delivery Unit · Ministère de la Santé Publique et de la Prévention</div>
+        <div class="ck2-hero-kicker">UPS-Santé · Ministère de la Santé Publique et de la Prévention</div>
         <div class="ck2-hero-titre">Tableau de bord du Ministre</div>
         <div class="ck2-srcs">${dateMinistre()} · Dernier mois par source : ${ticker}</div>
         <div class="tv-avis">Environnement de démonstration : certaines valeurs sont simulées et n'ont pas de valeur officielle.</div>
@@ -71,7 +74,7 @@ VIEWS["min-overview"] = () => {
     const d = ind ? cidDerniere(ind.serie, DSRN.meta.mois_max) : { p: null, v: null };
     const prec = d.p ? ind.serie[cidPrec(d.p)] : null;
     const fen = ind && d.p ? cidSerieN(ind.serie, d.p, 12) : [];
-    const dl = tvDelta(d.v, prec, taux ? "pt" : "");
+    const dl = tvDelta(d.v, prec, taux ? "pt" : "", taux || Math.abs(d.v) < 1000 ? 1 : 0);
     const c = CID_CIBLES[cle];
     kpis.push({
       label: lib, cat: "Santé maternelle · DSR", v: d.v, taux, unite,
@@ -131,7 +134,7 @@ VIEWS["min-overview"] = () => {
     kpis.push({
       label: "Stock d'amoxicilline adulte", cat: "Logistique · DGPML", v: d.v, taux: false, unite: "unités",
       st: "na", cible: "Aucun seuil défini",
-      delta: var_ == null ? "ND" : (var_ > 0 ? "+" : var_ < 0 ? "−" : "") + cidNb(Math.abs(var_), 0) + " % sur un mois", sens: var_ == null ? "flat" : var_ > 0 ? "up" : var_ < 0 ? "down" : "flat",
+      delta: var_ == null ? "ND" : cidNbSigne(var_, 0) + "\u00a0% sur un mois", sens: var_ == null ? "flat" : var_ > 0 ? "up" : var_ < 0 ? "down" : "flat",
       source: "DGPML · " + cidMois(d.p), spark: d.p ? cidSerieN(serie, d.p, 12) : [], lien: ["dpml", "dpml-dispo"]
     });
   })();
@@ -186,14 +189,14 @@ VIEWS["min-overview"] = () => {
     }).join("") + `</svg>`;
   })() : "";
   const stCholLet = chol ? cidStatut("cholLet", cholLet) : "na";
-  const provsChol = chol && chol.provinces ? chol.provinces.map(p => cidEsc(p.nom)).join(" et ") : "";
+  const provsChol = chol && chol.provinces ? chol.provinces.map(p => cidEsc(cidNomProvince(p.nom))).join(" et ") : "";
   const bandeChol = chol ? `
     <div class="tv-chol">
       <div class="tv-chol-txt">
         <h2 class="tv-h2">Choléra${provsChol ? " · " + provsChol : ""}</h2>
         <div class="tv-chol-sous">Liste linéaire COUSP du ${CHOL_P.meta ? cidDate(CHOL_P.meta.debut) + " au " + cidDate(CHOL_P.meta.fin) : "ND"}</div>
         ${cholCourbe ? `<div class="tv-chol-courbe-t">Cas hebdomadaires, pic de ${cidNb(cMax)} cas en semaine ${semL[picI] || "ND"}</div>${cholCourbe}
-          <div class="tv-chol-axe"><span>S${semL[0] || ""}</span><span>S${semL[semL.length - 1] || ""}</span></div>` : ""}
+          <div class="tv-chol-axe" style="grid-template-columns:repeat(${semL.length},minmax(0,1fr))" aria-hidden="true">${semL.map(l => `<span>S${l}</span>`).join("")}</div>` : ""}
         <dl class="tv-chol-stats">
           <div><dt>Cas cumulés</dt><dd>${cidNb(chol.cas)}</dd></div>
           <div><dt>Décès</dt><dd>${cidNb(chol.deces)}</dd></div>

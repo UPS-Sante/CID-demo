@@ -56,7 +56,7 @@ function dsrSpearman(xs, ys) {
 }
 
 VIEWS["dsr-explo"] = function () {
-  const crumbs = ["Santé Reproductive", "Explorateur des indicateurs"];
+  const crumbs = ["Santé reproductive", "Explorateur des indicateurs"];
   const et = dsrEntete("Santé de la reproduction · DSR", "Explorateur des indicateurs");
   if (!DSRP) return { crumbs, html: et + '<div class="ph-sub">Relevé provincial en cours de chargement.</div></div>' };
 
@@ -76,7 +76,7 @@ VIEWS["dsr-explo"] = function () {
   const etendue = dispo.length ? Math.max(...dispo.map(id => vals[id])) - Math.min(...dispo.map(id => vals[id])) : null;
   const nHB = dispo.filter(id => dsrHorsBornes(vals[id], u)).length;
 
-  const barre = '<div class="fn-f">'
+  const barre = '<div class="fn-f dsrv-explo-f">'
     + cidListeFiltre("Indicateur", I.map(x => ({ v: x.code, l: x.lib })), "__dsrInd", S.ind)
     + (S.vue === "nuage" ? cidListeFiltre("Croisé avec", I.filter(x => x.code !== S.ind).map(x => ({ v: x.code, l: x.lib })), "__dsrInd2", S.ind2) : "")
     + cidListeFiltre("Province", [{ v: "*", l: "Toutes" }].concat(
@@ -111,12 +111,12 @@ VIEWS["dsr-explo"] = function () {
       return def.sens > 0 ? a.moy - b.moy : b.moy - a.moy;
     });
     corps = '<div class="si-mx-wrap"><table class="fn-mx si-mx"><thead><tr><th scope="col">Province</th>'
-      + mois.map(m => `<th scope="col" class="c" title="${cidMois(m)}">${m.slice(5) === "01" ? m.slice(2, 4) + "·" : ""}${m.slice(5)}</th>`).join("")
+      + mois.map(m => `<th scope="col" class="c${m.slice(5) === "01" ? " dsrv-mx-jan" : ""}" title="${cidMois(m)}">${m.slice(5) === "01" ? m.slice(0, 4) : CID_MOIS_C[Number(m.slice(5)) - 1].charAt(0)}</th>`).join("")
       + '<th scope="col" class="c">Moyenne</th></tr></thead><tbody>'
       + lignes.map(r => `<tr${S.prov === r.id ? ' class="dsrv-sel"' : ""}><td>${cidProvNom(r.id)}</td>`
-          + r.ser.map((v, i) => `<td class="c si-cell" style="background:${dsrVar(nom(v))}" title="${cidProvNom(r.id)} · ${cidMois(mois[i])} · ${v == null ? "non renseigné" : fmtT(v)}"></td>`).join("")
+          + r.ser.map((v, i) => `<td class="c si-cell${mois[i].slice(5) === "01" ? " dsrv-mx-jan" : ""}" style="background:${dsrVar(nom(v))}" title="${cidProvNom(r.id)} · ${cidMois(mois[i])} · ${v == null ? "non renseigné" : fmtT(v)}"></td>`).join("")
           + `<td class="c">${fmt(r.moy)}</td></tr>`).join("") + '</tbody></table></div>' + legende;
-    sousTitre = def.lib + " · " + S.prof + " mois jusqu'à " + cidMois(per);
+    sousTitre = def.lib + " · " + S.prof + " mois jusqu'à " + cidMois(per) + " · initiale du mois en tête de colonne, année au mois de janvier";
     note = "Couleurs calculées sur les classes du mois affiché ; moyenne simple des mois renseignés de chaque province. Les cases grises en fin de série sont des mois non encore saisis.";
   }
 
@@ -134,26 +134,30 @@ VIEWS["dsr-explo"] = function () {
   if (S.vue === "nuage") {
     const per2 = dsrDernierMois(S.ind2);
     const pts = ids.map(id => ({ id, x: dsrValeur(id, S.ind, per), y: dsrValeur(id, S.ind2, per2) })).filter(p => p.x != null && p.y != null);
-    const W = 860, H = 400, ml = 52, mr = 18, mt = 14, mb = 38, iw = W - ml - mr, ih = H - mt - mb;
-    const x1 = Math.max(1, ...pts.map(p => p.x)) * 1.08, y1 = Math.max(1, ...pts.map(p => p.y)) * 1.08;
-    const X = v => ml + v / x1 * iw, Y = v => mt + ih - v / y1 * ih;
+    const W = 860, H = 420, ml = 58, mr = 18, mt = 26, mb = 44, iw = W - ml - mr, ih = H - mt - mb;
+    const ex = cidGraduations(Math.min(0, ...pts.map(p => p.x)), Math.max(1, ...pts.map(p => p.x))),
+      ey = cidGraduations(Math.min(0, ...pts.map(p => p.y)), Math.max(1, ...pts.map(p => p.y)));
+    const X = v => ml + (v - ex.min) / (ex.max - ex.min) * iw, Y = v => mt + ih - (v - ey.min) / (ey.max - ey.min) * ih;
     const rho = dsrSpearman(pts.map(p => p.x), pts.map(p => p.y));
-    const axe = f => `<line x1="${ml}" y1="${mt + ih - f * ih}" x2="${W - mr}" y2="${mt + ih - f * ih}" stroke="${PAL.traitLeger}"/>
-      <text x="${ml - 6}" y="${mt + ih - f * ih + 3.5}" text-anchor="end" font-size="9.5" fill="${PAL.discret}">${cidNb(f * y1, 1)}</text>
-      <text x="${X(f * x1).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="${PAL.discret}">${cidNb(f * x1, 1)}</text>`;
+    const grad = ey.ticks.map(t => `<line x1="${ml}" y1="${Y(t).toFixed(1)}" x2="${W - mr}" y2="${Y(t).toFixed(1)}" stroke="${PAL.traitLeger}"/>
+      <text x="${ml - 6}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${PAL.discret}">${pevNb(t, ey.dec)}</text>`).join("")
+      + ex.ticks.map(t => `<text x="${X(t).toFixed(1)}" y="${mt + ih + 16}" text-anchor="middle" font-size="11" fill="${PAL.discret}">${pevNb(t, ex.dec)}</text>`).join("");
+    const etq = pevEtiqueteur({ x0: ml, x1: W - 4, y0: mt, y1: mt + ih }, 6, 13);
     corps = pts.length ? `<svg viewBox="0 0 ${W} ${H}" class="dsrv-svg" role="img" aria-label="${def.lib} et ${def2.lib} par province">`
-      + [0, 0.5, 1].map(axe).join("")
+      + grad
       + pts.map(p => {
-          const sel = S.prov === p.id;
-          return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${sel ? 6.5 : 4.5}" fill="${sel ? PAL.serie2 : PAL.accent}" fill-opacity="${sel ? 0.95 : 0.5}">
-            <title>${cidProvNom(p.id)} · ${def.lib} ${fmtT(p.x)} · ${def2.lib} ${dsrFmtTexte(p.y, def2.unite)}</title></circle>
-            <text x="${(X(p.x) + 7).toFixed(1)}" y="${(Y(p.y) + 3).toFixed(1)}" font-size="8.5" fill="${PAL.discret}">${cidProvNom(p.id)}</text>`;
+          const sel = S.prov === p.id, cx = X(p.x), cy = Y(p.y), nomP = cidProvNom(p.id);
+          const pos = etq.placer(cx, cy, sel ? 6.5 : 4.5, nomP);
+          return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${sel ? 6.5 : 4.5}" fill="${sel ? PAL.serie2 : PAL.accent}" fill-opacity="${sel ? 0.95 : 0.5}">
+            <title>${nomP} · ${def.lib} ${fmtT(p.x)} · ${def2.lib} ${dsrFmtTexte(p.y, def2.unite)}</title></circle>`
+            + (pos ? `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" font-size="11" fill="${PAL.texte}">${nomP}</text>` : "");
         }).join("")
-      + `<text x="${ml + iw / 2}" y="${H - 1}" text-anchor="middle" font-size="10" fill="${PAL.discret}">${def.lib}</text></svg>`
-      + `<div class="fn-lg"><span>${dsrPastille("accent")}${pts.length} provinces renseignées sur les deux indicateurs</span><span>coefficient de rang ${rho == null ? "ND" : cidNb(rho, 2)}</span></div>`
+      + `<text x="${ml}" y="14" font-size="11" font-weight="600" fill="${PAL.texte}">${def2.lib} (${def2.unite || "ND"})</text>`
+      + `<text x="${ml + iw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="${PAL.texte}">${def.lib} (${u || "ND"})</text></svg>`
+      + `<div class="fn-lg"><span>${dsrPastille("accent")}${pts.length} provinces renseignées sur les deux indicateurs</span><span>coefficient de rang ${rho == null ? "ND" : pevNb(rho, 2)}</span><span>nom de province affiché quand la place le permet, sinon au survol</span></div>`
       : '<p>Les deux indicateurs ne sont pas renseignés ensemble sur assez de provinces.</p>';
     sousTitre = def.lib + " (" + cidMois(per) + ") en abscisse, " + def2.lib.toLowerCase() + " (" + cidMois(per2) + ") en ordonnée";
-    note = `Coefficient de rang de Spearman : ${rho == null ? "ND" : cidNb(rho, 2)} sur ${pts.length} provinces. Un coefficient ne dit rien d'une cause.`;
+    note = `Coefficient de rang de Spearman : ${rho == null ? "ND" : pevNb(rho, 2)} sur ${pts.length} provinces. Un coefficient ne dit rien d'une cause.`;
   }
 
   if (S.vue === "tableau") {
@@ -188,13 +192,13 @@ VIEWS["dsr-explo"] = function () {
     + '<div class="kpi-grid">'
     + dsrKpi("Médiane des provinces", med, u, "Non pondérée, " + dispo.length + " provinces · " + cidMois(per))
     + (S.prov ? dsrKpi("Province retenue", vals[S.prov], u, cidProvNom(S.prov))
-        : kpi("Province retenue", "Aucune", "", "Cliquer une province sur la carte ou la choisir dans la liste", "", "flat", "na"))
-    + dsrKpi("Étendue entre provinces", etendue, u === "%" ? "pts" : u, "Écart entre la plus haute et la plus basse" + (nHB ? ", valeurs hors bornes comprises" : ""))
+        : kpi("Province retenue", '<span class="pev-kpi-txt">Aucune</span>', "", "Cliquer une province sur la carte ou la choisir dans la liste", "", "flat", "na"))
+    + dsrKpi("Étendue entre provinces", etendue, u === "%" ? "points" : u, "Écart entre la plus haute et la plus basse" + (nHB ? ", valeurs hors bornes comprises" : ""))
     + kpi("Provinces non renseignées", ids.length - dispo.length, "/ " + ids.length, "Sur cet indicateur au mois affiché", "", "flat", "na")
     + '</div>'
     + card(DSR_VUES[S.vue] + " · " + def.lib, sousTitre, corps + (note ? `<div class="dsrv-note">${note}</div>` : ""), "")
     + (anom.length ? card("Signalements sur cet indicateur", anom.length + " valeur" + (anom.length > 1 ? "s" : "") + " signalée" + (anom.length > 1 ? "s" : "") + " dans le relevé, affichée" + (anom.length > 1 ? "s" : "") + " sans correction",
-        '<ul class="dsrv-anom">' + anom.slice(0, 10).map(a => `<li><strong>${a.province || ""}</strong> · ${cidMois(a.periode)} : ${fmt(a.valeur)}, ${typeLib[a.type] || a.type}</li>`).join("")
+        '<ul class="dsrv-anom">' + anom.slice(0, 10).map(a => `<li><strong>${a.province ? cidNomProvince(a.province) : "Province non précisée"}</strong> · ${cidMois(a.periode)} : ${fmt(a.valeur)}, ${typeLib[a.type] || "type de signalement non décrit"}</li>`).join("")
         + (anom.length > 10 ? `<li>et ${anom.length - 10} autre${anom.length - 10 > 1 ? "s" : ""}.</li>` : "") + '</ul>'
         + (nAjout ? `<div class="dsrv-note">Dont ${nAjout} valeur${nAjout > 1 ? "s" : ""} négative${nAjout > 1 ? "s" : ""} absente${nAjout > 1 ? "s" : ""} de la liste de signalements du relevé, relevée${nAjout > 1 ? "s" : ""} dans les séries.</div>` : ""), "") : "")
     + '</div>' };

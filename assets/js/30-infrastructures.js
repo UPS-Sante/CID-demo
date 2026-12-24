@@ -66,12 +66,11 @@ function infraCarte(niv) {
     }
     return `<path d="${geo.d}" fill="${fill}" stroke="${PAL.surface}" stroke-width="1.1"><title>${tip}</title></path>`;
   }).join("");
-  const lab = PROVINCES.map(pv => {
-    const geo = PROVINCE_PATHS[pv.id], d = idx[pv.id];
-    if (!geo || !d) return "";
-    const v = niv === "hp" ? (d.hp_etat === "bon" ? "bon" : "partiel") : cidPctTexte(infraPart(d, niv), 0);
-    return `<g class="cid-map-lbl" pointer-events="none"><text x="${geo.cx}" y="${geo.cy}" text-anchor="middle" class="v">${v}</text></g>`;
-  }).join("");
+  const lab = rhiEtiqCarte(PROVINCES.filter(pv => PROVINCE_PATHS[pv.id] && CID_CENTROIDES[pv.id] && idx[pv.id]).map(pv => {
+    const d = idx[pv.id];
+    return { x: CID_CENTROIDES[pv.id][0], y: CID_CENTROIDES[pv.id][1], nom: cidProvCourt(pv.id),
+      val: niv === "hp" ? (d.hp_etat === "bon" ? "bon" : "partiel") : cidPctTexte(infraPart(d, niv), 0) };
+  }));
   return `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" role="img" aria-label="Carte de l'état du parc, ${INFRA_NIV[niv].lib.toLowerCase()}">${paths}${lab}</svg>`;
 }
 function infraLegende(niv) {
@@ -90,34 +89,34 @@ VIEWS["diem-apercu"] = () => {
   if (!INFRA) return rhiAttente(crumbs, tag, "État du parc sanitaire", INFRA_ABSENT, "Relevé DIEM");
   const M = INFRA.meta;
   const cascade = [
-    { l: "Hôpitaux de province", bon: M.hp.bon, tot: M.hp.total, d: cidNb(M.hp.partiel) + " partiellement endommagés" },
-    { l: "Hôpitaux de district", bon: M.hd.bon, tot: M.hd.total, d: cidNb(M.hd.mauvais) + " en mauvais état" },
-    { l: "Centres de santé", bon: M.cs.bon, tot: M.cs.total, d: cidNb(M.cs.mauvais) + " en mauvais état" }
+    { l: "Hôpitaux de province", bon: M.hp.bon, tot: M.hp.total, d: rhiNb(M.hp.partiel) + " partiellement endommagés" },
+    { l: "Hôpitaux de district", bon: M.hd.bon, tot: M.hd.total, d: rhiNb(M.hd.mauvais) + " en mauvais état" },
+    { l: "Centres de santé", bon: M.cs.bon, tot: M.cs.total, d: rhiNb(M.cs.mauvais) + " en mauvais état" }
   ].map(x => Object.assign(x, { p: x.tot ? x.bon / x.tot * 100 : null }));
   const [cHp, cHd, cCs] = cascade;
   const casc = cascade.map(x => `
     <div class="inf-c">
       <div class="inf-c-h"><span class="inf-c-l">${x.l}</span>
-        <span class="inf-c-v">${cidNb(x.bon)} sur ${cidNb(x.tot)} en bon état</span></div>
+        <span class="inf-c-v">${rhiNb(x.bon)} sur ${rhiNb(x.tot)} en bon état</span></div>
       <div class="inf-c-b"><span class="${infraStClasse(x.p)}" style="width:${(x.p || 0).toFixed(1)}%"></span></div>
       <div class="inf-c-d">${cidPct(x.p)} du parc · ${x.d}</div>
     </div>`).join("");
   const tri = cascade.slice().sort((a, b) => a.p - b.p);
   const lecture = `L'échelon dont la part en bon état est la plus basse est celui des ${tri[0].l.toLowerCase()} (${cidPct(tri[0].p)}),
-    la plus haute celui des ${tri[2].l.toLowerCase()} (${cidPct(tri[2].p)}), soit ${cidNb(tri[2].p - tri[0].p, 1)} points d'écart.`;
+    la plus haute celui des ${tri[2].l.toLowerCase()} (${cidPct(tri[2].p)}), soit ${rhiNb(tri[2].p - tri[0].p, 1)} points d'écart.`;
 
   const bas = INFRA.provinces.slice().sort(infraTriNd(p => infraPart(p, "cs"))).slice(0, 6);
   const aReprendre = M.cs.mauvais + M.hd.mauvais + M.hp.partiel;
 
   return { crumbs, html: `<div class="ph"><div class="ph-tag">${tag}</div><div class="ph-title">État du parc sanitaire</div>
-    <div class="ph-sub">Relevé ${M.annee} : ${cidNb(M.cs.total + M.hd.total + M.hp.total)} structures recensées aux trois échelons de l'offre,
+    <div class="ph-sub">Relevé ${M.annee} : ${rhiNb(M.cs.total + M.hd.total + M.hp.total)} structures recensées aux trois échelons de l'offre,
       valeurs du relevé sans redressement. Source : ${M.source}.</div></div>
     <div class="content">
       <div class="kpi-grid">
-        ${kpi("Centres de santé en bon état", cidNb(cCs.p, 1), " %", cidNb(M.cs.bon) + " sur " + cidNb(M.cs.total) + " recensés", cCs.d, "flat", infraRag(cCs.p), true)}
-        ${kpi("Hôpitaux de district en bon état", cidNb(cHd.p, 1), " %", cidNb(M.hd.bon) + " sur " + cidNb(M.hd.total), cHd.d, "flat", infraRag(cHd.p), true)}
-        ${kpi("Hôpitaux de province en bon état", cidNb(M.hp.bon), " / " + M.hp.total, "Un par province", cHp.d, "flat", infraRag(cHp.p), true)}
-        ${kpi("Structures en mauvais état ou endommagées", cidNb(aReprendre), "", "Tous échelons confondus", "", "flat", "", true)}
+        ${kpi("Centres de santé en bon état", rhiNb(cCs.p, 1), " %", rhiNb(M.cs.bon) + " sur " + rhiNb(M.cs.total) + " recensés", cCs.d, "flat", infraRag(cCs.p), true)}
+        ${kpi("Hôpitaux de district en bon état", rhiNb(cHd.p, 1), " %", rhiNb(M.hd.bon) + " sur " + rhiNb(M.hd.total), cHd.d, "flat", infraRag(cHd.p), true)}
+        ${kpi("Hôpitaux de province en bon état", rhiNb(M.hp.bon), " / " + M.hp.total, "Un par province", cHp.d, "flat", infraRag(cHp.p), true)}
+        ${kpi("Structures en mauvais état ou endommagées", rhiNb(aReprendre), "", "Tous échelons confondus", "", "flat", "", true)}
       </div>
       ${card("État du parc par échelon", "Part en bon état à chaque échelon · " + INFRA_PALIERS_LIB.toLowerCase(),
         `<div class="inf-casc">${casc}</div><p class="rhi-note">${lecture}</p>`, "")}
@@ -125,9 +124,9 @@ VIEWS["diem-apercu"] = () => {
         <table class="dt"><thead><tr><th>Province</th><th class="rhi-r">CS en bon état</th>
           <th class="rhi-r">Part (%)</th><th class="rhi-r">CS en mauvais état</th><th>Hôpital de province</th></tr></thead>
         <tbody>${bas.map(p => `<tr><td class="l"><strong>${cidProvNom(p.id)}</strong></td>
-          <td class="num">${cidNb(p.cs_bon)} / ${cidNb(p.cs_total)}</td>
-          <td class="num"><span class="pill ${infraRag(infraPart(p, "cs"))}">${cidNb(infraPart(p, "cs"), 1)}</span></td>
-          <td class="num">${cidNb(p.cs_mauvais)}</td>
+          <td class="num">${rhiNb(p.cs_bon)} / ${rhiNb(p.cs_total)}</td>
+          <td class="num"><span class="pill ${infraRag(infraPart(p, "cs"))}">${rhiNb(infraPart(p, "cs"), 1)}</span></td>
+          <td class="num">${rhiNb(p.cs_mauvais)}</td>
           <td>${p.hp_nom} · ${infraEtatHp(p)}</td></tr>`).join("")}</tbody></table>`,
         "")}
     </div>` };
@@ -190,7 +189,7 @@ VIEWS["diem-equip"] = () => {
   const lignes = INFRA.provinces.slice()
     .sort((a, b) => besoinConnu ? reg.base(b) - reg.base(a) : cidProvNom(a.id).localeCompare(cidProvNom(b.id)))
     .map(p => `<tr><td class="l"><strong>${cidProvNom(p.id)}</strong></td>
-      <td class="num">${cidNb(reg.base(p))}</td><td class="num">ND</td><td class="num">ND</td></tr>`).join("");
+      <td class="num">${rhiNb(reg.base(p))}</td><td class="num">ND</td><td class="num">ND</td></tr>`).join("");
 
   const ongEq = Object.keys(INFRA_EQ).map(k =>
     `<button class="chc-tab ${eq === k ? "on" : ""}" onclick="setInfraEq('${k}')">${INFRA_EQ[k].lib}</button>`).join("");
@@ -204,7 +203,7 @@ VIEWS["diem-equip"] = () => {
       <div class="chc-tabs">${ongEq}</div>
       <div class="chc-tabs cad-tabs rhi-tabs-2">${ongReg}</div>
       <div class="kpi-grid">
-        ${kpi("Besoin selon la règle retenue", besoinConnu ? cidNb(totBesoin) : null, " " + E.u, reg.lib.toLowerCase() + " (hypothèse)", "", "flat", "", true)}
+        ${kpi("Besoin selon la règle retenue", besoinConnu ? rhiNb(totBesoin) : null, " " + E.u, reg.lib.toLowerCase() + " (hypothèse)", "", "flat", "", true)}
         ${kpi("Parc en activité", null, "", "Relevé attendu de la DIEM", "", "flat", "na", true)}
         ${kpi("Couverture du besoin", null, "", "Parc en activité rapporté au besoin", "", "flat", "na", true)}
       </div>
@@ -220,7 +219,7 @@ VIEWS["diem-equip"] = () => {
           ${Object.keys(INFRA_EQ).map(k => `<tr><td class="l"><strong>${INFRA_EQ[k].lib}</strong></td>
             <td>${INFRA_EQ[k].champs}</td><td>${INFRA_EQ[k].echelon}</td><td>DIEM</td></tr>`).join("")}
           <tr><td class="l"><strong>Population provinciale</strong></td><td>population totale par province, année de projection</td>
-            <td>province</td><td>institut national de la statistique</td></tr>
+            <td>province</td><td>Institut national de la statistique</td></tr>
           <tr><td class="l"><strong>Fonctionnalité des services</strong></td>
             <td>par hôpital de district : bloc opératoire, maternité, laboratoire, imagerie, banque de sang, oxygène</td>
             <td>hôpital de district</td><td>DIEM</td></tr>
@@ -250,17 +249,17 @@ VIEWS["diem-fonct"] = () => {
   const M = INFRA.meta;
   const pBon = M.hd.total ? M.hd.bon / M.hd.total * 100 : null;
   const lignes = INFRA.provinces.slice().sort((a, b) => b.hd_total - a.hd_total).map(p => `<tr>
-      <td class="l"><strong>${cidProvNom(p.id)}</strong></td><td class="num">${cidNb(p.hd_total)}</td>
-      <td class="num">${cidNb(p.hd_bon)} / ${cidNb(p.hd_total)}</td>
-      <td class="num">${cidNb(infraPart(p, "hd"), 1)}</td><td class="num">ND</td></tr>`).join("");
+      <td class="l"><strong>${cidProvNom(p.id)}</strong></td><td class="num">${rhiNb(p.hd_total)}</td>
+      <td class="num">${rhiNb(p.hd_bon)} / ${rhiNb(p.hd_total)}</td>
+      <td class="num">${rhiNb(infraPart(p, "hd"), 1)}</td><td class="num">ND</td></tr>`).join("");
 
   return { crumbs, html: `<div class="ph"><div class="ph-tag">${tag}</div><div class="ph-title">${titre}</div>
-    <div class="ph-sub">L'état du bâti des ${cidNb(M.hd.total)} hôpitaux de district est relevé ; la fonctionnalité de leurs services
+    <div class="ph-sub">L'état du bâti des ${rhiNb(M.hd.total)} hôpitaux de district est relevé ; la fonctionnalité de leurs services
       ne l'est pas. Les six services listés ci-dessous restent en ND jusqu'à transmission du relevé.</div></div>
     <div class="content">
       <div class="kpi-grid">
-        ${kpi("Hôpitaux de district", cidNb(M.hd.total), "", "Relevé DIEM " + M.annee, "", "flat", "", true)}
-        ${kpi("Bâti en bon état", cidNb(M.hd.bon), " / " + M.hd.total, cidPct(pBon) + " du parc", cidNb(M.hd.mauvais) + " en mauvais état", "flat", infraRag(pBon), true)}
+        ${kpi("Hôpitaux de district", rhiNb(M.hd.total), "", "Relevé DIEM " + M.annee, "", "flat", "", true)}
+        ${kpi("Bâti en bon état", rhiNb(M.hd.bon), " / " + M.hd.total, cidPct(pBon) + " du parc", rhiNb(M.hd.mauvais) + " en mauvais état", "flat", infraRag(pBon), true)}
         ${kpi("Services relevés", null, "", INFRA_SERVICES.map(s => s.lib.toLowerCase()).join(", "), "", "flat", "na", true)}
         ${kpi("Hôpitaux pleinement fonctionnels", null, "", "Six services présents et en marche", "", "flat", "na", true)}
       </div>
@@ -348,21 +347,21 @@ VIEWS["diem-dd"] = () => {
   const AN = M.anomalies || {};
   const dbl = AN.doublon_district || null, nom = AN.cs_nommes || null;
   const ecarts = [];
-  if (dbl) ecarts.push(`Le district d'${dbl.nom} figure sous ${dbl.provinces.join(" et ")} avec les mêmes effectifs, soit ${cidNb(dbl.cs)} centres de santé comptés deux fois dans le total national. ${dbl.note}`);
-  if (nom) ecarts.push(`Les listes nominatives totalisent ${cidNb(M.cs.total - (nom.bon + nom.mauvais))} centres de santé de moins que les colonnes de comptage : ${cidNb(nom.bon)} noms pour ${cidNb(nom.bon_compte)} comptés en bon état, ${cidNb(nom.mauvais)} pour ${cidNb(nom.mauvais_compte)} en mauvais état.`);
+  if (dbl) ecarts.push(`Le district d'${dbl.nom} figure sous ${dbl.provinces.join(" et ")} avec les mêmes effectifs, soit ${rhiNb(dbl.cs)} centres de santé comptés deux fois dans le total national. ${dbl.note}`);
+  if (nom) ecarts.push(`Les listes nominatives totalisent ${rhiNb(M.cs.total - (nom.bon + nom.mauvais))} centres de santé de moins que les colonnes de comptage : ${rhiNb(nom.bon)} noms pour ${rhiNb(nom.bon_compte)} comptés en bon état, ${rhiNb(nom.mauvais)} pour ${rhiNb(nom.mauvais_compte)} en mauvais état.`);
   if (CR.ndj_ecarte) ecarts.push(`Les ${CR.ndj_ecarte} districts de N'Djamena ne sont pas croisés : la liste des centres de santé les désigne par leur numéro d'arrondissement, le relevé des hôpitaux par des noms de quartier.`);
 
   const tblCoh = divergent.map(x => `
     <tr><td class="l"><strong>${cidProvNom(x.p.id)}</strong></td>
-      <td class="num">${cidNb(x.cs, 1)}</td><td class="num">${cidNb(x.hd, 1)}</td>
+      <td class="num">${rhiNb(x.cs, 1)}</td><td class="num">${rhiNb(x.hd, 1)}</td>
       <td class="num">${rhiSigne(x.ecart, 1)}</td><td>${infraEtatHp(x.p)}</td>
       <td>${x.ecart > 0 ? "centres de santé mieux tenus que les hôpitaux de district" : "hôpitaux de district mieux tenus que les centres de santé"}</td></tr>`).join("");
 
   const tblBes = bes.slice(0, 10).map(x => `
     <tr><td class="l"><strong>${cidProvNom(x.p.id)}</strong></td>
-      <td class="num">${cidNb(x.p.cs_mauvais)}</td><td class="num">${cidNb(x.p.hd_mauvais)}</td>
-      <td class="num">${x.hp}</td><td class="num"><strong>${cidNb(x.n)}</strong></td>
-      <td class="num">${cidNb(x.n / totBes * 100, 1)}</td></tr>`).join("");
+      <td class="num">${rhiNb(x.p.cs_mauvais)}</td><td class="num">${rhiNb(x.p.hd_mauvais)}</td>
+      <td class="num">${x.hp}</td><td class="num"><strong>${rhiNb(x.n)}</strong></td>
+      <td class="num">${rhiNb(x.n / totBes * 100, 1)}</td></tr>`).join("");
 
   return { crumbs, html: `<div class="ph"><div class="ph-tag">${tag}</div><div class="ph-title">Analyse approfondie du parc sanitaire</div>
     <div class="ph-sub">Cohérence entre échelons d'une même province, concentration des structures en mauvais état, état du parc selon
@@ -373,29 +372,30 @@ VIEWS["diem-dd"] = () => {
           <th class="rhi-r">Hôpitaux de district</th><th class="rhi-r">Écart (points)</th>
           <th>Hôpital de province</th><th>Lecture</th></tr></thead>
         <tbody>${tblCoh}</tbody></table>
-        <p class="rhi-note">Corrélation de rang de Spearman entre les deux parts, sur ${coh.length} provinces : ${cidNb(rho, 2)}
+        <p class="rhi-note">Corrélation de rang de Spearman entre les deux parts, sur ${coh.length} provinces : ${rhiNb(rho, 2)}
           (1 : même classement aux deux échelons, 0 : aucun lien de rang).</p>`, "")}
 
       ${card("Concentration des structures en mauvais état", "Tous échelons confondus, dix provinces les plus concernées", `
         <table class="dt"><thead><tr><th>Province</th><th class="rhi-r">CS</th><th class="rhi-r">HD</th>
           <th class="rhi-r">HP</th><th class="rhi-r">Total</th><th class="rhi-r">Part du total (%)</th></tr></thead>
         <tbody>${tblBes}</tbody></table>
-        <p class="rhi-note">${cidNb(totBes)} structures en mauvais état ou endommagées. ${n80} provinces sur ${PR.length} en portent
+        <p class="rhi-note">${rhiNb(totBes)} structures en mauvais état ou endommagées. ${n80} provinces sur ${PR.length} en portent
           80 %, les cinq premières ${cidPct(part5)}. Un hôpital et un centre de santé comptent chacun pour une structure :
           le classement ne vaut pas estimation de coût.</p>`, "")}
 
       ${card("État du parc selon la taille du réseau", "Part pondérée de centres de santé en bon état, huit provinces au plus grand et au plus petit réseau", `
         <div class="ddx-stats">
-          ${infraStat("Huit provinces au réseau le plus grand", cidNb(gros.cs) + " CS", cidPct(gros.part) + " en bon état")}
-          ${infraStat("Huit provinces au réseau le plus petit", cidNb(petits.cs) + " CS", cidPct(petits.part) + " en bon état")}
-          ${infraStat("Écart entre les deux groupes", cidNb(gros.part - petits.part, 1) + " points", "grands réseaux moins petits réseaux")}
+          ${infraStat("Huit provinces au réseau le plus grand", rhiNb(gros.cs) + " CS", cidPct(gros.part) + " en bon état")}
+          ${infraStat("Huit provinces au réseau le plus petit", rhiNb(petits.cs) + " CS", cidPct(petits.part) + " en bon état")}
+          ${infraStat("Écart entre les deux groupes", rhiNb(gros.part - petits.part, 1) + " points", "grands réseaux moins petits réseaux")}
         </div>
         <div class="ddx-barres">
           ${dens.map(x => `<div class="ddx-l"><div class="ddx-l-n">${cidProvNom(x.p.id)}</div>
             <div class="ddx-l-b"><span class="${infraStClasse(x.part)}" style="width:${Math.max(2, Math.round(x.cs / dens[0].cs * 100))}%" title="${cidPctTexte(x.part)} en bon état"></span></div>
-            <div class="ddx-l-v">${cidNb(x.cs)}</div></div>`).join("")}
+            <div class="ddx-l-v">${rhiNb(x.cs)}</div></div>`).join("")}
         </div>
-        <p class="rhi-note">Longueur : nombre de centres de santé. Couleur : part en bon état (${INFRA_PALIERS_LIB.toLowerCase()}).</p>`, "")}
+        ${infraLegende("cs")}
+        <p class="rhi-note">Longueur de la barre : nombre de centres de santé de la province. Couleur : part de ces centres en bon état.</p>`, "")}
 
       ${card("Hôpital de district et réseau de centres de santé", dsAp.length + " districts croisés · médiane de la part de CS en bon état : " + cidPct(medCs), `
         <div class="ddx-stats">
@@ -404,23 +404,23 @@ VIEWS["diem-dd"] = () => {
           ${infraStat("Hôpital en mauvais état, réseau à la médiane ou au-dessus", a01, "districts")}
           ${infraStat("Hôpital en mauvais état, réseau sous la médiane", a00, "districts")}
         </div>
-        <p class="rhi-note">Coefficient phi du tableau deux par deux : ${cidNb(phi, 2)} (0 : état de l'hôpital et état du réseau indépendants).</p>
+        <p class="rhi-note">Coefficient phi du tableau deux par deux : ${rhiNb(phi, 2)} (0 : état de l'hôpital et état du réseau indépendants).</p>
         <table class="dt"><thead><tr><th>District</th><th>Province</th><th class="rhi-r">CS en bon état</th>
           <th class="rhi-r">Part (%)</th><th>Hôpital de district</th></tr></thead>
         <tbody>${pires.map(x => `<tr><td class="l"><strong>${x.d}</strong></td><td>${nomP[x.p] || x.p}</td>
-          <td class="num">${cidNb(x.b)} / ${cidNb(x.t)}</td>
-          <td class="num"><span class="pill ${infraRag(partCs(x))}">${cidNb(partCs(x), 1)}</span></td>
+          <td class="num">${rhiNb(x.b)} / ${rhiNb(x.t)}</td>
+          <td class="num"><span class="pill ${infraRag(partCs(x))}">${rhiNb(partCs(x), 1)}</span></td>
           <td>mauvais état</td></tr>`).join("")}</tbody></table>`, "")}
 
       ${card("Périmètre et limites du relevé", "Comptes et écarts relevés au contrôle", `
         <div class="ddx-stats">
-          ${infraStat("Districts dans la liste des centres de santé", cidNb(M.n_districts_liste), dbl ? "dont un doublon (" + dbl.nom + ")" : "")}
-          ${infraStat("Hôpitaux de district relevés", cidNb(M.hd.total), "relevé des hôpitaux")}
-          ${infraStat("Districts croisés entre les deux sources", cidNb(CR.apparies), CR.flous != null ? "dont " + cidNb(CR.flous) + " par rapprochement orthographique" : "")}
-          ${infraStat("Centres de santé nommés", nom ? cidNb(nom.bon + nom.mauvais) : "ND", "pour " + cidNb(M.cs.total) + " comptés")}
+          ${infraStat("Districts dans la liste des centres de santé", rhiNb(M.n_districts_liste), dbl ? "dont un doublon (" + dbl.nom + ")" : "")}
+          ${infraStat("Hôpitaux de district relevés", rhiNb(M.hd.total), "relevé des hôpitaux")}
+          ${infraStat("Districts croisés entre les deux sources", rhiNb(CR.apparies), CR.flous != null ? "dont " + rhiNb(CR.flous) + " par rapprochement orthographique" : "")}
+          ${infraStat("Centres de santé nommés", nom ? rhiNb(nom.bon + nom.mauvais) : "ND", "pour " + rhiNb(M.cs.total) + " comptés")}
           ${infraStat("États relevés", "deux", "bon ou mauvais, sans degré")}
         </div>
-        ${ecarts.length ? `<p class="rhi-note"><strong>${ecarts.length === 1 ? "Un écart relevé" : cidNb(ecarts.length) + " écarts relevés"} au contrôle, affichés sans correction.</strong></p>`
+        ${ecarts.length ? `<p class="rhi-note"><strong>${ecarts.length === 1 ? "Un écart relevé" : rhiNb(ecarts.length) + " écarts relevés"} au contrôle, affichés sans correction.</strong></p>`
           + ecarts.map(e => `<p class="rhi-note">${e}</p>`).join("") : ""}`, "")}
       ${diemRecoupement()}
     </div>` };
@@ -433,9 +433,9 @@ function diemRecoupement() {
   const M = INFRA.meta, C = CCE.meta;
   const parc = M.cs.total + M.hd.total + M.hp.total;
   const lignes = [
-    ["Structures", cidNb(parc) + " structures recensées", cidNb(C.n_fosa) + " formations dotées d'au moins un appareil",
+    ["Structures", rhiNb(parc) + " structures recensées", rhiNb(C.n_fosa) + " formations dotées d'au moins un appareil",
      "Rapport des deux comptes : " + cidPct(C.n_fosa / parc * 100) + " ; les listes ne sont pas rapprochées nom à nom"],
-    ["Districts", cidNb(M.n_districts_liste), cidNb(C.n_districts), "Découpages différents, notamment à N'Djamena"],
+    ["Districts", rhiNb(M.n_districts_liste), rhiNb(C.n_districts), "Découpages différents, notamment à N'Djamena"],
     ["Version", "Relevé " + M.annee, C.version, "Collectes et années distinctes"],
     ["Unité décrite", "Le bâtiment et son état", "L'appareil et son état de marche", "Les deux états ne se déduisent pas l'un de l'autre"]
   ];
@@ -443,7 +443,7 @@ function diemRecoupement() {
     '<div class="si-mx-wrap"><table class="ec-tbl"><thead><tr><th class="rhi-l">Dimension</th><th class="rhi-l">Relevé DIEM</th>'
     + '<th class="rhi-l">Inventaire chaîne du froid</th><th class="rhi-l">Lecture</th></tr></thead><tbody>'
     + lignes.map(l => '<tr>' + l.map(c => '<td class="rhi-l">' + c + '</td>').join("") + '</tr>').join("")
-    + '</tbody></table></div>', "Source : " + C.source + ".");
+    + '</tbody></table></div>', "Source : " + String(C.source).replace(/analyse de gap/, "analyse des écarts") + ".");
 }
 
 VIEWS["diem-prov"] = () => {
@@ -461,8 +461,8 @@ VIEWS["diem-prov"] = () => {
     ? `<tr><td class="l"><strong>${cidProvNom(p.id)}</strong></td><td>${p.hp_nom}</td>
         <td><span class="pill ${p.hp_etat === "bon" ? "green" : "orange"}">${infraEtatHp(p)}</span></td></tr>`
     : `<tr><td class="l"><strong>${cidProvNom(p.id)}</strong></td>
-        <td class="num">${cidNb(p[niv + "_bon"])}</td><td class="num">${cidNb(p[niv + "_mauvais"])}</td><td class="num">${cidNb(p[niv + "_total"])}</td>
-        <td class="num"><span class="pill ${infraRag(infraPart(p, niv))}">${cidNb(infraPart(p, niv), 1)}</span></td></tr>`).join("");
+        <td class="num">${rhiNb(p[niv + "_bon"])}</td><td class="num">${rhiNb(p[niv + "_mauvais"])}</td><td class="num">${rhiNb(p[niv + "_total"])}</td>
+        <td class="num"><span class="pill ${infraRag(infraPart(p, niv))}">${rhiNb(infraPart(p, niv), 1)}</span></td></tr>`).join("");
   const entete = niv === "hp"
     ? `<tr><th>Province</th><th>Hôpital</th><th>État</th></tr>`
     : `<tr><th>Province</th><th class="rhi-r">Bon état</th><th class="rhi-r">Mauvais état</th>
@@ -488,8 +488,8 @@ VIEWS["diem-prov"] = () => {
         <table class="dt"><thead><tr><th>District</th><th>Province</th><th class="rhi-r">Bon état</th>
           <th class="rhi-r">Total</th><th class="rhi-r">Part (%)</th></tr></thead>
         <tbody>${ds.map(x => `<tr><td class="l"><strong>${x.d}</strong></td><td>${nomP[x.p] || x.p}</td>
-          <td class="num">${cidNb(x.b)}</td><td class="num">${cidNb(x.t)}</td>
-          <td class="num"><span class="pill ${infraRag(partD(x))}">${cidNb(partD(x), 1)}</span></td></tr>`).join("")}</tbody></table>`,
+          <td class="num">${rhiNb(x.b)}</td><td class="num">${rhiNb(x.t)}</td>
+          <td class="num"><span class="pill ${infraRag(partD(x))}">${rhiNb(partD(x), 1)}</span></td></tr>`).join("")}</tbody></table>`,
         "") : ""}
     </div>` };
 };

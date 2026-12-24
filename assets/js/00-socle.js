@@ -23,7 +23,8 @@ function palStatut(s, pale) {
    pour les milliers, "ND" pour toute valeur absente ou non finie. */
 function cidNb(x, dec = 0) {
   if (x === null || x === undefined || x === "" || !Number.isFinite(Number(x))) return "ND";
-  return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/\u202f|\u00a0/g, "\u202f");
+  return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    .replace(/\u202f|\u00a0/g, "\u202f").replace(/^-(?=\d)/, "\u2212");
 }
 
 /* Taux en pourcentage. Au-dela de 100 % la valeur reste affichee telle quelle

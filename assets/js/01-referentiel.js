@@ -2,7 +2,8 @@
 /* Referentiel : provinces, zones agroclimatiques, domaines et indicateurs
    du PDA, arborescence des programmes (barre laterale). */
 
-/* 23 provinces. gR et gC : rang et colonne dans une grille schematique
+/* 23 provinces. short : nom abrege unique pour les etiquettes de carte
+   et les listes serrees. gR et gC : rang et colonne dans une grille schematique
    (ouest vers est, nord vers sud). */
 const PROVINCES = [
   { id:"TIB", name:"Tibesti",            short:"Tibesti",    gR:1, gC:1 },
@@ -10,7 +11,7 @@ const PROVINCES = [
   { id:"EOU", name:"Ennedi-Ouest",       short:"Ennedi-O.",  gR:1, gC:3 },
   { id:"EES", name:"Ennedi-Est",         short:"Ennedi-E.",  gR:1, gC:4 },
   { id:"KAN", name:"Kanem",              short:"Kanem",      gR:2, gC:1 },
-  { id:"BAR", name:"Bahr-el-Gazel",      short:"BeG",        gR:2, gC:2 },
+  { id:"BAR", name:"Bahr-el-Gazel",      short:"Bahr-el-G.",        gR:2, gC:2 },
   { id:"BAT", name:"Batha",              short:"Batha",      gR:2, gC:3 },
   { id:"WAD", name:"Wadi-Fira",          short:"Wadi-Fira",  gR:2, gC:4 },
   { id:"LAC", name:"Lac",                short:"Lac",        gR:3, gC:1 },
@@ -21,13 +22,13 @@ const PROVINCES = [
   { id:"CBG", name:"Chari-Baguirmi",     short:"Chari-B.",   gR:4, gC:2 },
   { id:"SAL", name:"Salamat",            short:"Salamat",    gR:4, gC:3 },
   { id:"SIL", name:"Sila",               short:"Sila",       gR:4, gC:4 },
-  { id:"MKO", name:"Mayo-Kebbi-Ouest",   short:"M-Kebbi-O",  gR:5, gC:1 },
-  { id:"MKE", name:"Mayo-Kebbi-Est",     short:"M-Kebbi-E",  gR:5, gC:2 },
+  { id:"MKO", name:"Mayo-Kebbi-Ouest",   short:"Mayo-Kebbi-O.",  gR:5, gC:1 },
+  { id:"MKE", name:"Mayo-Kebbi-Est",     short:"Mayo-Kebbi-E.",  gR:5, gC:2 },
   { id:"TAN", name:"Tandjilé",           short:"Tandjilé",   gR:5, gC:3 },
   { id:"MAN", name:"Mandoul",            short:"Mandoul",    gR:5, gC:4 },
   { id:"MCH", name:"Moyen-Chari",        short:"Moyen-C.",   gR:5, gC:5 },
-  { id:"LOO", name:"Logone-Occidental",  short:"Logone-O",   gR:6, gC:2 },
-  { id:"LOE", name:"Logone-Oriental",    short:"Logone-Or",  gR:6, gC:3 },
+  { id:"LOO", name:"Logone-Occidental",  short:"Logone-Occ.",   gR:6, gC:2 },
+  { id:"LOE", name:"Logone-Oriental",    short:"Logone-Or.",  gR:6, gC:3 },
 ];
 
 /* Provinces couvertes par le Protocole d'Accord (PDA), volet vaccination.
@@ -77,13 +78,13 @@ Object.values(ZONES).forEach(z => { z.count = Object.values(PROV_ZONE).filter(v 
 
 /* Domaines du PDA. */
 const PDA_DOMAINS = [
-  { id:"D1", code:"D1", label:"Gestion & Financement" },
-  { id:"D2", code:"D2", label:"Offres de Services" },
-  { id:"D3", code:"D3", label:"Surveillance Épidémio." },
+  { id:"D1", code:"D1", label:"Gestion et financement" },
+  { id:"D2", code:"D2", label:"Offre de services" },
+  { id:"D3", code:"D3", label:"Surveillance épidémiologique" },
   { id:"D4", code:"D4", label:"Communication" },
-  { id:"D5", code:"D5", label:"Logistique & CdF" },
-  { id:"D6", code:"D6", label:"Gestion de Données" },
-  { id:"D7", code:"D7", label:"Renforcement Capacités" },
+  { id:"D5", code:"D5", label:"Logistique et chaîne du froid" },
+  { id:"D6", code:"D6", label:"Gestion des données" },
+  { id:"D7", code:"D7", label:"Renforcement des capacités" },
 ];
 
 /* Indicateurs du PDA par domaine (obj : cible en %, dir : sens attendu) */
@@ -105,7 +106,7 @@ const PDA_IND = {
     { id:"d2_03", l:"Couverture VAR 2",                 obj:90,  dir:"gte" },
     { id:"d2_04", l:"Couverture VPI 2",                 obj:90,  dir:"gte" },
     { id:"d2_05", l:"Abandon Penta1 → Penta3",          obj:10,  dir:"lte" },
-    { id:"d2_06", l:"Districts Penta3 ≥ 80%",           obj:100, dir:"gte" },
+    { id:"d2_06", l:"Districts Penta3 ≥ 80 %",           obj:100, dir:"gte" },
     { id:"d2_07", l:"Stratégies avancées",              obj:80,  dir:"gte" },
     { id:"d2_08", l:"Stratégies mobiles",               obj:80,  dir:"gte" },
     { id:"d2_09", l:"Enfants complètement vaccinés",    obj:90,  dir:"gte" },
@@ -302,7 +303,7 @@ const PROGRAMS = [
     ]
   },
   {
-    id:"sao", icon:"SAO", label:"Sao Health Challenge",
+    id:"sao", icon:"SAO", label:"Défi santé Sao",
     groupe:"Outils transversaux",
     sub:[
       { id:"sao-league", label:"Classement des provinces" },
