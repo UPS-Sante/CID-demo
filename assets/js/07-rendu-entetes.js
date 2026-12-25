@@ -44,6 +44,18 @@ function rendreCliquablesAccessibles(racine) {
   });
 }
 
+/* Un graphique SVG dessine dans un viewBox ne s'agrandit pas au-dela de
+   1,25 fois sa largeur de dessin : au-dela, cartes et histogrammes
+   deviennent demesures. Les SVG qui fixent eux-memes leur taille, et les
+   cartes dont la taille est reglee par l'utilisateur, sont laisses tels. */
+function bornerGraphiques(racine) {
+  racine.querySelectorAll("svg[viewBox]").forEach(svg => {
+    if (svg.hasAttribute("width") || svg.closest(".map-svg-wrap")) return;
+    const vb = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
+    if (vb.length === 4 && vb[2] > 60) svg.style.maxWidth = Math.round(vb[2] * 1.25) + "px";
+  });
+}
+
 function renderMainNoyau() {
   const view = VIEWS[state.sub] || (() => placeholderView(state.sub));
   const v = view(state);
@@ -55,6 +67,11 @@ function renderMainNoyau() {
     const i = v.html.indexOf(marque);
     if (i >= 0) v.html = v.html.slice(0, i + marque.length) + rail + v.html.slice(i + marque.length);
   }
+  /* fil d'Ariane : libelles du menu (section, page), puis le detail
+     propre a la vue au-dela du deuxieme niveau */
+  const prog = PROGRAMS.find(x => x.id === state.program);
+  const page = prog && prog.sub ? prog.sub.find(s => s.id === state.sub) : null;
+  if (prog && page) v.crumbs = (prog.sub.length > 1 || prog.label !== page.label ? [prog.label, page.label] : [prog.label]).concat((v.crumbs || []).slice(2));
   if (state.provinceFilter) {
     const p = PROVINCES.find(x => x.id === state.provinceFilter);
     const dernier = v.crumbs.length - 1;
@@ -65,6 +82,7 @@ function renderMainNoyau() {
   /* largeur des barres posee directement, sans animation */
   main.querySelectorAll(".bar-fill[data-w], .pda-prov-bar-fill[data-w]").forEach(b => { b.style.width = b.dataset.w + "%"; });
   rendreCliquablesAccessibles(main);
+  bornerGraphiques(main);
   setupMapInteractions();
   setupScrollableTabs();
 }

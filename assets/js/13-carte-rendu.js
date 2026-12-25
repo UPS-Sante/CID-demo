@@ -29,11 +29,17 @@ function carteValeur(v, isVolume) {
   if (v == null || Number.isNaN(v)) return "ND";
   return isVolume ? fmt(v) : cidPctTexte(v, Number.isInteger(v) ? 0 : 1);
 }
+/* Valeur courte posee sur la carte : une decimale pour tout taux ; le
+   hors bornes se lit a la couleur de la province et a la legende. */
+function carteEtiquette(v, isVolume) {
+  if (v == null || Number.isNaN(v)) return "ND";
+  return isVolume ? cidNb(v) : cidNb(v, 1) + "\u00a0%";
+}
 /* Ecart en points entre deux valeurs, ou ND */
 function carteEcart(v, avant) {
   if (v == null || avant == null) return "ND";
   const d = Math.round((v - avant) * 10) / 10;
-  return (d >= 0 ? "+" : "") + cidNb(d, Number.isInteger(d) ? 0 : 1) + " pts";
+  return cidPts(d);
 }
 
 function renderMap(metric, opts = {}) {
@@ -45,26 +51,14 @@ function renderMap(metric, opts = {}) {
   const getRag = val => carteStatut(metric, val, { isVolume, inverse: opts.inverse });
   const dispVal = v => carteValeur(v, isVolume);
 
-  /* petites provinces : etiquette courte et corps reduit */
-  const TINY_PROV = new Set(["NDJ", "LAC", "MKO", "MKE", "LOO", "LOE", "HDL"]);
-  const TINY_LABEL = {
-    "NDJ": "NDJ",
-    "HDL": "Hadjer-L.",
-    "MKO": "MK-O",
-    "MKE": "MK-E",
-    "LOO": "Log-O",
-    "LOE": "Log-E",
-    "LAC": "Lac",
-  };
-  /* decalage d'etiquette quand le centroide tombe mal (lac, forme irreguliere) */
+  /* etiquettes : nom court du referentiel ; N'Djamena, trop petite, porte
+     son etiquette a gauche, hors du territoire. Decalages en unites du
+     dessin pour eviter les chevauchements du sud-ouest. */
   const LABEL_NUDGE = {
     "LAC": { dx: 4, dy: -2 },
-    "NDJ": { dx: 0, dy: 4 },
+    "NDJ": { dx: -10, dy: 2, ancre: "end" },
     "HDL": { dx: 8, dy: 0 },
-    "MKO": { dx: -2, dy: 0 },
-    "MKE": { dx: 0, dy: 0 },
-    "LOO": { dx: 0, dy: 0 },
-    "LOE": { dx: 0, dy: 2 },
+    "LOE": { dx: -6, dy: 2 },
   };
 
   /* Mode district : une province, avec ses districts */
@@ -79,8 +73,10 @@ function renderMap(metric, opts = {}) {
       const titre = d.name + " · " + (prov ? prov.name : "") + (val == null ? " · non disponible à ce niveau" : " : " + dispVal(val));
       return `<path class="map-prov rag-${rag} map-district" d="${d.d}"><title>${cidEsc(titre)}</title></path>`;
     }).join("");
+    /* corps proportionnel au cadre : environ 11 px a la taille M */
+    const vb = currentMapViewBox(), corps = (Number(vb.split(" ")[2]) / 45).toFixed(2);
     const dLabels = ds.map(d =>
-      `<g class="map-label district"><text class="map-label-name" x="${d.cx}" y="${d.cy}">${cidEsc(d.name)}</text></g>`).join("");
+      `<g class="map-label district"><text class="map-label-name" x="${d.cx}" y="${d.cy}" style="font-size:${corps}px;stroke-width:${(corps / 4).toFixed(2)}px">${cidEsc(d.name)}</text></g>`).join("");
     const contour = geoProv ? `<path class="soc-contour" d="${geoProv.d}"/>` : "";
     return `
       <div class="map-wrap">
@@ -88,11 +84,13 @@ function renderMap(metric, opts = {}) {
           <button type="button" class="tb-btn" onclick="clearMapZoomProv()">← Toutes les provinces</button>
           <span class="map-zoom-titre">${prov ? prov.name : state.mapZoomProv} · ${ds.length} districts sanitaires</span>
         </div>
-        <svg class="map-svg" viewBox="${currentMapViewBox()}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Districts de ${prov ? prov.name : ""}">
+        <div class="map-svg-wrap" data-size="${state.mapSize}">
+        <svg class="map-svg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Districts de ${cidEsc(prov ? prov.name : "")}">
           <g class="map-district-layer">${dPaths}</g>
           ${contour}
           <g class="map-district-labels">${dLabels}</g>
         </svg>
+        </div>
         <div class="map-district-note">Les tracés proviennent des limites sanitaires officielles (niveau district). Les indicateurs par district s'afficheront dès que l'extraction descendra à ce niveau ; ils figurent aujourd'hui en gris.</div>
       </div>`;
   }
@@ -110,44 +108,25 @@ function renderMap(metric, opts = {}) {
 
     let cls = "map-prov";
     let inlineStyle = "";
-    let darkText = false;
-
-    if (state.mapMode === "zones") {
-      const zone = ZONES[PROV_ZONE[p.id]];
-      inlineStyle = ` style="fill:${zone.color}"`;
-      darkText = zone.textDark;
-    } else {
-      cls += ` rag-${r}`;
-      darkText = (r === "yellow" || r === "hb" || r === "na");
-    }
+    if (state.mapMode === "zones") inlineStyle = ` style="fill:${ZONES[PROV_ZONE[p.id]].color}"`;
+    else cls += ` rag-${r}`;
     if (pdaFocus && !isPda) cls += " dim";
     if (pdaFocus && isPda) cls += " pda-active";
     if (isSelected) cls += " selected";
 
     const titleTxt = `${p.name} · ${dispVal(val)} · ${ZONES[PROV_ZONE[p.id]].name}${isPda ? ' · PDA' : ''}`;
 
-    paths.push(`<path class="${cls}"${inlineStyle} d="${geo.d}" aria-label="${titleTxt}"
-      onclick="setProvinceFilter('${p.id}')"><title>${titleTxt}</title></path>`);
+    paths.push(`<path class="${cls}"${inlineStyle} d="${geo.d}" aria-label="${cidEsc(titleTxt)}"
+      onclick="setProvinceFilter('${p.id}')"><title>${cidEsc(titleTxt)}</title></path>`);
 
     const nudge = LABEL_NUDGE[p.id] || { dx: 0, dy: 0 };
     const cx = geo.cx + nudge.dx;
     const cy = geo.cy + nudge.dy;
-    const isTiny = TINY_PROV.has(p.id);
-    const lblName = isTiny && TINY_LABEL[p.id] ? TINY_LABEL[p.id] : p.short;
+    const ancre = nudge.ancre ? ` text-anchor="${nudge.ancre}"` : "";
     const dim = (pdaFocus && !isPda) ? ' opacity="0.45"' : '';
-    const labelCls = "map-label" + (isTiny ? " tiny" : "");
-    const txtCls = "map-label-name" + (darkText ? " dark" : "");
-    const valCls = "map-label-val" + (darkText ? " dark" : "");
-    /* marque PDA : point en haut a droite de l'etiquette */
-    const pdaR = isTiny ? 2.6 : 3.4;
-    const pdaDx = isTiny ? 12 : 16;
-    const pdaDy = isTiny ? 6 : 8;
-    const pdaDot = isPda ? `<circle class="map-pda-marker" cx="${cx + pdaDx}" cy="${cy - pdaDy}" r="${pdaR}"/>` : "";
-
-    labels.push(`<g class="${labelCls}"${dim}>
-      <text class="${txtCls}" x="${cx}" y="${cy - 5}">${lblName}</text>
-      <text class="${valCls}" x="${cx}" y="${cy + 7}">${dispVal(val)}</text>
-      ${pdaDot}
+    labels.push(`<g class="map-label"${dim}>
+      <text class="map-label-name" x="${cx}" y="${cy - 7}"${ancre}>${cidEsc(p.short)}</text>
+      <text class="map-label-val" x="${cx}" y="${cy + 8}"${ancre}>${carteEtiquette(val, isVolume)}</text>
     </g>`);
   });
 
@@ -252,7 +231,7 @@ function renderMap(metric, opts = {}) {
         </div>
         <div class="map-tb-group" role="group" aria-label="Zoom de la carte">
           <button type="button" class="map-tb-btn" data-map-zoom="out" onclick="mapZoomOut()" title="Dézoomer (Ctrl + molette ou pincement)" aria-label="Dézoomer">−</button>
-          <span class="map-tb-zoom-pct" aria-live="polite">${Math.round(state.mapZoom * 100)}%</span>
+          <span class="map-tb-zoom-pct" aria-live="polite">${Math.round(state.mapZoom * 100)}\u00a0%</span>
           <button type="button" class="map-tb-btn" data-map-zoom="in" onclick="mapZoomIn()" title="Zoomer (Ctrl + molette ou pincement)" aria-label="Zoomer">+</button>
           <button type="button" class="map-tb-btn" data-map-zoom="reset" onclick="mapZoomReset()" title="Réinitialiser zoom et recadrage" aria-label="Réinitialiser le zoom">⟲</button>
         </div>
@@ -271,7 +250,7 @@ function renderMap(metric, opts = {}) {
         <div class="map-info-row"><span>Zone</span><span class="map-info-val">${infoZone.name}</span></div>
         <div class="map-info-row"><span>Valeur</span><span class="map-info-val">${dispVal(infoVal)}</span></div>
         <div class="map-info-row"><span>Statut</span><span class="map-info-val">${statutPill(infoRag)}</span></div>
-        <div class="map-info-row"><span>Tendance vs mois précédent</span><span class="map-info-val">${sansHistorique ? "ND" : carteEcart(infoVal, genValue(metric, filtreProv, 1))}</span></div>
+        <div class="map-info-row"><span>Évolution sur un mois</span><span class="map-info-val">${sansHistorique ? "ND" : carteEcart(infoVal, genValue(metric, filtreProv, 1))}</span></div>
         ${districtsDe(filtreProv).length ? `<button type="button" class="tb-btn map-info-districts" onclick="setMapZoomProv('${filtreProv}')">Explorer les ${districtsDe(filtreProv).length} districts →</button>` : ""}
         ` : `
         <div class="map-info-tag">${pdaFocus ? "Agrégat PDA" : "Vue nationale"}</div>
@@ -279,11 +258,11 @@ function renderMap(metric, opts = {}) {
         <div class="map-info-row"><span>Valeur</span><span class="map-info-val">${dispVal(natVal)}</span></div>
         ${natMoyenne && natVal != null ? `<div class="map-info-note">Moyenne non pondérée des ${renseignees.length} provinces renseignées.</div>` : ""}
         <div class="map-info-row"><span>Statut</span><span class="map-info-val">${statutPill(infoRag)}</span></div>
-        <div class="map-info-row"><span>Provinces ayant rapporté</span><span class="map-info-val">${renseignees.length} / ${perimetre.length}</span></div>
+        <div class="map-info-row"><span>Provinces renseignées</span><span class="map-info-val">${renseignees.length} sur ${perimetre.length}</span></div>
         ${extremes ? `
         <div class="map-info-row"><span>Valeur la plus élevée</span><span class="map-info-val">${nomDe(extremes.haute)} · ${dispVal(valMap[extremes.haute])}</span></div>
         <div class="map-info-row"><span>Valeur la plus faible</span><span class="map-info-val">${nomDe(extremes.basse)} · ${dispVal(valMap[extremes.basse])}</span></div>` : ""}
-        <div class="map-info-row"><span>Tendance vs mois précédent</span><span class="map-info-val">${natTendance}</span></div>
+        <div class="map-info-row"><span>Évolution sur un mois</span><span class="map-info-val">${natTendance}</span></div>
         <div class="map-info-note">Cliquez une province sur la carte pour sa fiche détaillée.</div>
         `}
       </div>

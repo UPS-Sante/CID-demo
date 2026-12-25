@@ -3,15 +3,20 @@
    Outils communs aux vues PEV et DGPML (fichiers 24 a 33).
 ============================================================== */
 
-/* Echelle sequentielle en quatre classes sur la valeur maximale
-   observee : sert aux cartes d'intensite sans cible sourcee. */
+/* Echelle sequentielle en quatre classes de largeur ronde (1, 2, 2,5 ou
+   5 x 10^n) couvrant la valeur maximale observee : sert aux cartes
+   d'intensite sans cible sourcee. */
 function pevEchelleSeq(valeurs) {
   const vs = Object.values(valeurs).filter(v => v != null && v > 0);
-  const max = vs.length ? Math.max(...vs) : 0;
+  const vmax = vs.length ? Math.max(...vs) : 0;
+  const brut = vmax / 4, e = brut > 0 ? Math.pow(10, Math.floor(Math.log10(brut))) : 1;
+  const pas = brut > 0 ? [1, 2, 2.5, 5, 10].map(k => k * e).find(x => x >= brut) : 1;
+  const max = 4 * pas;
+  const dec = Number.isInteger(pas) ? 0 : Number.isInteger(Math.round(pas * 1e6) / 1e5) ? 1 : 2;
   const teintes = [PAL.accentPale, PAL.accentClair, PAL.accentMoyen, PAL.accent];
-  const couleur = v => v == null ? PAL.ndPale : v <= 0 || !max ? PAL.surface2 : teintes[Math.min(3, Math.floor(v / max * 4))];
-  const bornes = [0, 0.25, 0.5, 0.75, 1].map(f => f * max);
-  return { couleur, bornes, teintes, max };
+  const couleur = v => v == null ? PAL.ndPale : v <= 0 || !vmax ? PAL.surface2 : teintes[Math.min(3, Math.floor(v / max * 4))];
+  const bornes = [0, 1, 2, 3, 4].map(k => k * pas);
+  return { couleur, bornes, teintes, max, dec };
 }
 /* Legende d'une echelle sequentielle, valeurs formatees par fmt. */
 function pevLegendeSeq(ech, fmt, libZero) {
@@ -28,9 +33,82 @@ function pevMoisPhrase(p) {
   const s = cidMois(p);
   return s === "ND" ? s : s.charAt(0).toLowerCase() + s.slice(1);
 }
+/* Mois en toutes lettres en debut de libelle (majuscule initiale). */
+function pevMoisTitre(p) {
+  const s = cidMois(p);
+  return s === "ND" ? s : s.charAt(0).toUpperCase() + s.slice(1);
+}
 /* Pastille de legende */
 function pevSw(couleur, lib) {
   return `<span><i class="pev-sw" style="background:${couleur}"></i>${lib}</span>`;
+}
+/* Nombre au signe moins typographique (U+2212). */
+function pevNb(v, dec) {
+  return cidNb(v, dec).replace(/^-/, "\u2212");
+}
+/* Nombre signe : "+" devant une valeur positive, "−" devant une negative. */
+function pevSigne(v, dec) {
+  const s = pevNb(v, dec);
+  return s !== "ND" && Number(v) > 0 ? "+" + s : s;
+}
+/* Taux pouvant etre negatif (abandon) : signe moins typographique. */
+function pevPct(v, dec) {
+  return v != null && v < 0 ? pevNb(v, dec) + "\u00a0%" : cidPct(v, dec);
+}
+/* Ecart en points, accorde : "1,5 point", "2 points". */
+function pevPoints(v, dec, signe) {
+  const s = signe ? pevSigne(v, dec) : pevNb(v, dec);
+  return s === "ND" ? s : s + (Math.abs(Number(v)) >= 2 ? " points" : " point");
+}
+/* Courbes de renderLineChart dans une enveloppe qui fait defiler le
+   tableau des valeurs dans la carte quand la place manque. */
+function pevCourbe(series, opts) {
+  return `<div class="pev-courbe">${renderLineChart(series, opts)}</div>`;
+}
+/* Effectif accorde : "1 indicateur", "0 indicateur", "3 indicateurs". */
+function pevAccord(n, sing, plur) {
+  return cidNb(n) + " " + (Math.abs(n) >= 2 ? plur : sing);
+}
+/* Libelle de source lisible : retire les noms de fichiers, les
+   identifiants d'unite d'organisation et le lieu de depot. */
+function pevSource(s) {
+  const t = String(s || "")
+    .replace(/\s*\([^)]*\.(?:csv|json|xlsx?)\)/gi, "")
+    .replace(/\b[\w ]+\.(?:csv|json|xlsx?)\s*·\s*/gi, "")
+    .replace(/\s*\(orgunit[^)]*\)/gi, "")
+    .replace(/,\s*dépôt Drive[^,;.]*/gi, "")
+    .trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "ND";
+}
+/* Minuscule initiale au fil d'une phrase, sauf sigle (RIM, DHIS2). */
+function pevMinuscule(t) {
+  t = String(t || "");
+  return /^[A-ZÀ-Ý][a-zà-ÿ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+}
+/* Placement d'etiquettes sans chevauchement dans un dessin SVG. Chaque
+   etiquette occupe une boite estimee (nombre de caracteres x chasse, en
+   unites du dessin). placer() essaie a droite puis a gauche du point, a
+   sa hauteur puis decale d'une ou deux lignes ; sans place libre, il rend
+   null et l'etiquette est omise (le nom reste dans l'infobulle). */
+function pevEtiqueteur(cadre, chasse, haut) {
+  const boites = [];
+  const libre = b => b.x0 >= cadre.x0 && b.x1 <= cadre.x1 && b.y0 >= cadre.y0 && b.y1 <= cadre.y1
+    && !boites.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+  return {
+    /* zone deja occupee (libelle fixe du dessin) */
+    reserver(x0, y0, x1, y1) { boites.push({ x0, y0, x1, y1 }); },
+    placer(cx, cy, r, texte) {
+      const w = String(texte).length * chasse;
+      for (const k of [0, -1, 1, -2, 2]) {
+        for (const anc of ["start", "end"]) {
+          const x = anc === "start" ? cx + r + 4 : cx - r - 4, y = cy + haut * 0.35 + k * haut;
+          const b = { x0: anc === "start" ? x : x - w, x1: anc === "start" ? x + w : x, y0: y - haut * 0.8, y1: y + haut * 0.2 };
+          if (libre(b)) { boites.push(b); return { x, y, anc }; }
+        }
+      }
+      return null;
+    }
+  };
 }
 
 /* ==============================================================
@@ -57,7 +135,7 @@ VIEWS["dpml-rupt"] = () => {
   const renseignees = Object.keys(valProv).filter(id => valProv[id] != null);
   const tries = renseignees.slice().sort((a, b) => valProv[b] - valProv[a]).slice(0, 8);
   const anDer = Number(String(derP).slice(0, 4));
-  const absentes = (M.provinces_absentes || []).join(", ");
+  const absentes = (M.provinces_absentes || []).map(cidNomProvince).join(", ");
   const ech = pevEchelleSeq(valProv);
   const fmtP = v => cidPctTexte(v, 1);
 
@@ -69,16 +147,16 @@ VIEWS["dpml-rupt"] = () => {
         ${kpi("FOSA en rupture, national", cidNb(natV, 1), "%", cidMois(derP), "", "flat", "na")}
         ${kpi("Province la plus touchée", tries.length ? cidNb(valProv[tries[0]], 1) : "ND", "%", tries.length ? cidProvNom(tries[0]) : "aucune province renseignée", "", "flat", "na")}
         ${kpi("Provinces renseignées", renseignees.length, " sur " + Object.keys(PROV_CANON).length, cidMois(derP), "", "flat", "na")}
-        ${kpi("Dernier relevé", cidMois(derP), "", "série depuis " + pevMoisPhrase(M.ruptures_mois_min), "", "flat", "na")}
+        ${kpi("Dernier relevé", `<span class="pev-kpi-txt">${pevMoisTitre(derP)}</span>`, "", "Série depuis " + pevMoisPhrase(M.ruptures_mois_min), "", "flat", "na")}
       </div>
       <div class="g-2-1">
-        ${card("FOSA en rupture par province, " + pevMoisPhrase(derP), "Intensité relative au maximum du mois ; aucune cible n'est fixée par la source",
-          cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtP(v) }) + pevLegendeSeq(ech, v => cidNb(v, 0) + " %"), "Source : " + M.source)}
+        ${card("FOSA en rupture par province, " + pevMoisPhrase(derP), "Quatre classes de même largeur couvrant le maximum du mois ; aucune cible n'est fixée par la source",
+          cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtP(v) }) + pevLegendeSeq(ech, v => cidNb(v, ech.dec) + "\u00a0%"), "Source : " + pevSource(M.source))}
         ${card("Provinces les plus touchées", prod.libelle + ", " + pevMoisPhrase(derP), renderBars(tries.map(id => ({
           label: cidProvNom(id), val: valProv[id], rag: "navy", showVal: cidPct(valProv[id], 1)
         }))), "")}
       </div>
-      ${card(`Série nationale ${anDer - 1} et ${anDer}`, prod.libelle + ", part de FOSA en rupture (%)", renderLineChart([
+      ${card(`Série nationale ${anDer - 1} et ${anDer}`, prod.libelle + ", part de FOSA en rupture (%)", pevCourbe([
         { name: String(anDer), data: cidAnnee(natS, anDer), color: PAL.serie1, style: "solid" },
         { name: String(anDer - 1), data: cidAnnee(natS, anDer - 1), color: PAL.serie3, style: "dashed" },
       ]), "")}
@@ -126,7 +204,7 @@ VIEWS["vacc-surv"] = () => {
   const touchees = renseignees.filter(v => v > 0).length;
   const douze = cidSerieN(sAtt, perAff, 12).filter(v => v != null);
   const pic = douze.length ? Math.max(...douze) : null;
-  const absentes = (SM.provinces_absentes || []).join(", ");
+  const absentes = (SM.provinces_absentes || []).map(cidNomProvince).join(", ");
   const ech = pevEchelleSeq(valProv);
   const fmtT = v => cidNb(v, 1);
 
@@ -154,11 +232,11 @@ VIEWS["vacc-surv"] = () => {
         ${kpi("Pic sur douze mois", fmtT(pic), " pour 100 000", "taux d'attaque national", "", "flat", "na")}
       </div>
       <div class="g-2-1">
-        ${card("Taux d'attaque par province, " + pevMoisPhrase(perAff), "Pour 100 000 habitants, intensité relative au maximum du mois",
-          cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtT(v) }) + pevLegendeSeq(ech, v => cidNb(v, 1), "Aucun cas"), "Source : " + SM.source)}
+        ${card("Taux d'attaque par province, " + pevMoisPhrase(perAff), "Pour 100 000 habitants, quatre classes de même largeur couvrant le maximum du mois",
+          cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtT(v) }) + pevLegendeSeq(ech, v => cidNb(v, ech.dec), "Aucun cas"), "Source : " + pevSource(SM.source))}
         ${card("Série nationale", malDef.libelle + ", douze derniers mois",
-          renderLineChart([{ name: "Taux d'attaque pour 100 000", data: cidSerieN(sAtt, perAff, 12), color: PAL.serie1, style: "solid" }], { labels: etiq })
-          + renderLineChart([{ name: "Létalité (%)", data: cidSerieN(sLet, perAff, 12), color: PAL.serie2, style: "solid" }], { labels: etiq }), "")}
+          pevCourbe([{ name: "Taux d'attaque pour 100 000", data: cidSerieN(sAtt, perAff, 12), color: PAL.serie1, style: "solid" }], { labels: etiq })
+          + pevCourbe([{ name: "Létalité (%)", data: cidSerieN(sLet, perAff, 12), color: PAL.serie2, style: "solid" }], { labels: etiq }), "")}
       </div>
       ${card("Tableau des MEV, dernier relevé", "Taux d'attaque national, létalité et période du dernier relevé", `
         <table class="dt"><thead><tr><th>Maladie</th><th class="pev-num">Taux d'attaque pour 100 000</th><th class="pev-num">Létalité</th><th>Relevé</th><th>Lecture</th></tr></thead>

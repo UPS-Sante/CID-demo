@@ -220,15 +220,22 @@ function carteCholeraChoix(p) {
       : cidPctTexte(info.cfr) + " de létalité";
     return `<path class="cf-choix" fill="${fill}" d="${d.d}"><title>${nomA} : ${lib}</title></path>`;
   };
-  const etiquette = (d, k) => {
+  /* Corps proportionnel au cadre (k = largeur / 105) : 2,9 k donne environ
+     11 px a la taille d'affichage des vignettes. L'etiquette est ramenee
+     dans le cadre quand le centroide tombe pres du bord. */
+  const etiquette = (d, k, vb) => {
     const ctr = cholCentroide(d); if (!ctr) return "";
     const info = parTrace[d.nom];
-    const court = cholNomAffiche(d.nom).replace("N'Djamena ", "NDJ ");
+    const court = cholNomAffiche(d.nom).replace("N'Djamena ", "N'Dj. ");
     const v = info ? valeur(info) : null;
     const val = !info ? "0" : mode === "statut" ? CHOL_STATUT[info.statut].court : v == null ? "ND" : texteVal(info, v);
+    const fN = 2.9 * k, fV = 3.2 * k;
+    const demi = Math.max(court.length * fN, String(val).length * fV) * 0.32;
+    const x = Math.min(Math.max(ctr[0], vb[0] + demi + k), vb[0] + vb[2] - demi - k);
+    const y = Math.min(Math.max(ctr[1], vb[1] + fN * 1.4), vb[1] + vb[3] - fV * 1.4);
     return `<g class="chol-map-lbl" pointer-events="none">
-      <text x="${ctr[0].toFixed(1)}" y="${(ctr[1] - 0.9 * k).toFixed(1)}" text-anchor="middle" font-size="${(2.1 * k).toFixed(2)}" stroke-width="${(0.62 * k).toFixed(2)}">${court}</text>
-      <text x="${ctr[0].toFixed(1)}" y="${(ctr[1] + 2.6 * k).toFixed(1)}" text-anchor="middle" class="v" font-size="${(2.8 * k).toFixed(2)}" stroke-width="${(0.62 * k).toFixed(2)}">${val}</text></g>`;
+      <text x="${x.toFixed(1)}" y="${(y - 0.9 * k).toFixed(1)}" text-anchor="middle" font-size="${fN.toFixed(2)}" stroke-width="${(0.7 * k).toFixed(2)}">${cidEsc(court)}</text>
+      <text x="${x.toFixed(1)}" y="${(y + 3 * k).toFixed(1)}" text-anchor="middle" class="v" font-size="${fV.toFixed(2)}" stroke-width="${(0.7 * k).toFixed(2)}">${cidEsc(val)}</text></g>`;
   };
   const cadres = CHOL_CADRES || {};
   const grappes = Object.entries(cadres).map(([nom, cd]) => {
@@ -238,7 +245,7 @@ function carteCholeraChoix(p) {
     return `<div class="chol-grappe">
       <div class="chol-grappe-t">${nom}<span>${cidNb(nCas)} cas</span></div>
       <svg class="chol-carte" viewBox="${cd.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img"
-        aria-label="Grappe de ${nom}, ${cidNb(nCas)} cas"><g>${dedans.map(forme).join("")}</g><g>${dedans.map(d => etiquette(d, k)).join("")}</g></svg></div>`;
+        aria-label="Grappe de ${nom}, ${cidNb(nCas)} cas"><g>${dedans.map(forme).join("")}</g><g>${dedans.map(d => etiquette(d, k, cd.vb)).join("")}</g></svg></div>`;
   }).join("");
   const onglet = (m, l) => `<button class="chc-tab ${mode === m ? "on" : ""}" aria-pressed="${mode === m}" onclick="setCholCarte('${m}')">${l}</button>`;
   const barre = `<div class="chc-tabs">${onglet("cas", "Nombre de cas")}${onglet("attaque", "Taux d'attaque")}${onglet("letalite", "Taux de létalité")}${onglet("statut", "Statut épidémiologique")}</div>`;
@@ -256,7 +263,7 @@ function carteCholeraChoix(p) {
   const noteAttaque = mode === "attaque" ? `<div class="vc-note">Populations connues pour ${Object.keys(POP).length} districts (rapport de situation n° ${CHOL_P.sitrep.numero}) ; les autres restent en ND.</div>` : "";
   return `<div class="chol-choix">
     ${barreEch}${barre}
-    <div class="chol-grappes">${grappes || '<div class="vc-note">Cadres de la carte non chargés (chol_cadres.json).</div>'}</div>
+    <div class="chol-grappes">${grappes || '<div class="vc-note">Cadres de la carte non chargés.</div>'}</div>
     ${legende}${noteAttaque}
     <div class="vc-note">Situation au ${dateChol(p.fin)}.</div>${mode === "statut" ? cholNotePreuve(p) : ""}
   </div>`;
@@ -327,7 +334,7 @@ function analyseApprofondie() {
   const sev = k => { const n = A.strat.reduce((a, s) => a + s[k].n, 0), sv = (A.strat.find(s => /sév/i.test(s.niveau)) || {})[k];
     return sv ? cholPart(sv.n, n) : null; };
   const sHL = sev("hl"), sND = sev("nd");
-  if (sHL != null && sND != null) phr.push(`Part des formes sévères : ${cidPctTexte(sHL)} à Hadjer Lamis, ${cidPctTexte(sND)} à N'Djamena.`);
+  if (sHL != null && sND != null) phr.push(`Part des formes sévères : ${cidPctTexte(sHL)} à Hadjer-Lamis, ${cidPctTexte(sND)} à N'Djamena.`);
   const mod = A.modele.find(m => /N'Djamena/.test(m.var));
   if (mod) phr.push(`Après ajustement sur les autres variables du modèle, la cote de décès est ${cidNb(mod.OR, 1)} fois plus élevée pour une prise en charge à N'Djamena (intervalle de confiance à 95 % de ${cidNb(mod.ic[0], 1)} à ${cidNb(mod.ic[1], 1)}, p = ${cidNb(mod.p, 3)}).`);
   if (PLUIE_A && PLUIE_A.falsification) phr.push(`En cumul de pluie sur ${PLUIE_A.periode}, les provinces atteintes occupent les rangs ${cholListe(PLUIE_A.falsification.rangs.map(String))} sur ${PLUIE_A.falsification.total} (p = ${cidNb(PLUIE_A.falsification.p, 3)}).`);
@@ -420,7 +427,7 @@ VIEWS["cousp-sitrep"] = () => {
           <div class="sr-garde-corps">
             <div class="sr-garde-sur">Rapport de situation n° ${champEditable("num", REF.numero || "ND", "ch-inline")}</div>
             <h1 class="sr-garde-titre">Épidémie de choléra</h1>
-            <div class="sr-garde-zone">${cholListe(C.provinces.map(x => x.nom))}</div>
+            <div class="sr-garde-zone">${cholListe(C.provinces.map(x => cidNomProvince(x.nom)))}</div>
             <div class="sr-garde-periode">Situation au ${dateChol(p.fin)}</div>
             <div class="sr-garde-resume">
               <div class="sr-gr"><span class="sr-gr-v">${cidNb(C.cas)}</span><span class="sr-gr-l">cas notifiés</span></div>
@@ -432,7 +439,7 @@ VIEWS["cousp-sitrep"] = () => {
           <div class="sr-garde-milieu">
             <div class="sr-gm-col">
               <div class="sr-gm-t">Chronologie de l'alerte</div>
-              <ul class="sr-gm-liste">${(REF.jalons || []).map(j => `<li><span class="sr-gm-d">${j.date}</span>${champEditable("jalon-" + j.date, j.fait)}</li>`).join("")}</ul>
+              <ul class="sr-gm-liste">${(REF.jalons || []).map(j => `<li><span class="sr-gm-d">${/^\d{2}\/\d{2}\/\d{4}$/.test(j.date) ? dateChol(j.date.split("/").reverse().join("-")) : cidEsc(j.date)}</span>${champEditable("jalon-" + j.date, j.fait)}</li>`).join("")}</ul>
             </div>
             <div class="sr-gm-col">
               <div class="sr-gm-t">Sites de prise en charge</div>
@@ -559,8 +566,9 @@ VIEWS["cousp-deepdive"] = () => {
       <div class="ph ph-exec">
         <div class="ph-tag">Analyse approfondie · COUSP</div>
         <div class="ph-title">Analyse approfondie de l'épisode</div>
-        <div class="ph-sub">Liste linéaire individuelle · ${M.zone} · semaines ${M.sems[0]} à ${M.sem_max} · ${cidNb(M.n)} cas, dont ${cidNb(M.n_analyse)} d'issue connue, ${cidNb(M.deces)} décès, ${cidNb(M.localites)} localités. ${cholMentionPeriode()}</div>
+        <div class="ph-sub">Liste linéaire individuelle · ${String(M.zone || "ND").split(" et ").map(cidNomProvince).join(" et ")} · semaines ${M.sems[0]} à ${M.sem_max} · ${cidNb(M.n)} cas, dont ${cidNb(M.n_analyse)} d'issue connue, ${cidNb(M.deces)} décès, ${cidNb(M.localites)} localités. ${cholMentionPeriode()}</div>
       </div>
+      <div class="content">
       ${cholChiffresCles(pDer)}
       <div class="grid-2">
         ${card("Indicateurs de riposte par grappe du foyer", "Situation à la fin de la série", carteCholeraChoix(pDer), "")}
@@ -570,17 +578,17 @@ VIEWS["cousp-deepdive"] = () => {
       <div class="grid-2">
         ${card("Létalité selon l'état de déshydratation", grad ? "Test de tendance, " + pFmt(grad.p) : "",
           `<table class="tbl-s"><tr><th>Déshydratation</th><th class="num">Cas</th><th class="num">Décès</th><th class="num">Létalité</th></tr>${gradRows}</table>`, "")}
-        ${card("Facteurs testés sur le risque de décès", "Létalité selon la présence du facteur et rapport de cotes (OR)",
-          `<table class="tbl-s"><tr><th>Facteur</th><th class="num">Présent</th><th class="num">Absent</th><th class="num">OR</th><th class="num">Signification</th></tr>${autresTests}</table>`, "")}
+        ${card("Facteurs testés sur le risque de décès", "Létalité selon la présence du facteur et rapport de cotes (RC)",
+          `<table class="tbl-s"><tr><th>Facteur</th><th class="num">Présent</th><th class="num">Absent</th><th class="num">RC</th><th class="num">Signification</th></tr>${autresTests}</table>`, "")}
       </div>
       <div class="grid-2">
         ${card("Létalité par province à sévérité égale", "Décès / cas d'issue connue, par degré de déshydratation",
-          `<table class="tbl-s"><tr><th>Déshydratation</th><th class="num">Hadjer Lamis</th><th class="num">N'Djamena</th></tr>${stratRows}</table>`, "")}
+          `<table class="tbl-s"><tr><th>Déshydratation</th><th class="num">Hadjer-Lamis</th><th class="num">N'Djamena</th></tr>${stratRows}</table>`, "")}
         ${card("Modèle multivarié du risque de décès", `Régression logistique, ${cidNb(M.n_analyse)} cas et ${cidNb(M.deces)} décès`,
-          `<table class="tbl-s"><tr><th>Variable</th><th class="num">OR ajusté</th><th class="num">IC à 95 %</th><th class="num">p</th></tr>${modRows}</table>`, "")}
+          `<table class="tbl-s"><tr><th>Variable</th><th class="num">RC ajusté</th><th class="num">IC à 95 %</th><th class="num">p</th></tr>${modRows}</table>`, "")}
       </div>
       <div class="grid-2">
-        ${card("Localités à surveiller en priorité", "Score composite de risque de chol_analyse.json",
+        ${card("Localités à surveiller en priorité", "Score composite de risque calculé sur la liste linéaire",
           `<table class="tbl-s"><tr><th>Localité</th><th class="num">Cas</th><th class="num">Cas récents</th><th class="num">Létalité lissée</th><th>Score</th></tr>${locRows}</table>`, "")}
         ${card("Profil des malades", "Âge des cas et part des cas présentant chaque signe",
           `<div class="dd-sous-titre">Âge des cas</div><div class="demo-liste">${profilHtml}</div>
@@ -588,6 +596,7 @@ VIEWS["cousp-deepdive"] = () => {
       </div>
       ${card("Pluviométrie et incidence", PLUIE_A ? "Réanalyse ERA5, " + PLUIE_A.periode : "Analyse non chargée",
         renderAnalysePluie(), "Source : réanalyse ERA5, cumuls journaliers agrégés par semaine épidémiologique.")}
+      </div>
     `
   };
 };
@@ -600,8 +609,6 @@ VIEWS["cousp-deepdive"] = () => {
 function vcMentionSimulee() {
   return DR.actif ? "" : `<div class="ph-fenetre">Valeurs simulées par la couche de démonstration : aucune source n'est branchée pour ces indicateurs.</div>`;
 }
-/* Libelle de cible precede de la mention hors bornes pour un taux > 100 %. */
-function vcCible(v, txt) { return v != null && v > 100 ? "Hors bornes, dénominateur à revoir · " + txt : txt; }
 /* Moyenne d'une liste de valeurs, ND exclus. */
 function vcMoyenne(vals) { const v = vals.filter(x => x != null && Number.isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
 
@@ -635,11 +642,11 @@ VIEWS["vacc-overview"] = () => {
       } };
   }
   const ecart = a => a && a.v2025 != null && a.v2026 != null ? a.v2026 - a.v2025 : null;
-  const deltaTxt = a => { const d = ecart(a); return d == null ? "" : (d >= 0 ? "+" : "") + cidNb(d, 1) + " pts"; };
+  const deltaTxt = a => { const d = ecart(a); return d == null ? "" : cidPts(d); };
   const deltaDir = a => { const d = ecart(a); return d == null ? "flat" : d > 0.2 ? "up" : d < -0.2 ? "down" : "flat"; };
   const kCouv = (titre, code, a) => {
     const v = lecture ? lecture.couv(code) : (a ? a.v2026 : null);
-    return kpi(titre + (lecture ? lecture.lib : ""), v == null ? null : cidNb(v, 1), v == null ? "" : "%", vcCible(v, `Cible ${CIBLE} %` + (lecture ? " · " + lecture.sous : " · calendrier complet")),
+    return kpi(titre + (lecture ? lecture.lib : ""), v == null ? null : cidNb(v, 1), v == null ? "" : "%", `Cible ${CIBLE} %` + (lecture ? " · " + lecture.sous : " · calendrier complet"),
       lecture ? "" : deltaTxt(a), lecture ? "flat" : deltaDir(a), rag90(v));
   };
 
@@ -647,12 +654,12 @@ VIEWS["vacc-overview"] = () => {
     const c = nat(a.code), v = c ? c.v2026 : null, w = c ? c.v2025 : null;
     if (v == null) return `<tr><td>${a.label}</td><td class="num">ND</td><td class="num">${cidPct(w)}</td><td class="num">ND</td><td><span class="pill na">ND</span></td></tr>`;
     const d = w != null ? v - w : null;
-    const etat = v > 100 ? `<span class="pill na">hors bornes</span>` : v >= CIBLE ? `<span class="pill green">atteinte</span>` : `<span class="pill ${rag90(v)}">${cidNb(v - CIBLE, 1)} pts</span>`;
+    const etat = v > 100 ? `<span class="pill na">hors bornes</span>` : v >= CIBLE ? `<span class="pill green">atteinte</span>` : `<span class="pill ${rag90(v)}">${cidPts(v - CIBLE)}</span>`;
     return `<tr>
       <td><strong>${a.label}</strong></td>
       <td class="num"><span class="pill ${rag90(v)}">${cidPct(v)}</span></td>
       <td class="num">${cidPct(w)}</td>
-      <td class="num ${d == null ? "" : d >= 0 ? "trend-up" : "trend-down"}">${d == null ? "ND" : (d >= 0 ? "+" : "") + cidNb(d, 1) + " pts"}</td>
+      <td class="num ${d == null ? "" : d >= 0 ? "trend-up" : "trend-down"}">${d == null ? "ND" : cidPts(d)}</td>
       <td>${etat}</td>
     </tr>`;
   }).join("");
@@ -678,17 +685,17 @@ VIEWS["vacc-overview"] = () => {
         <div class="kpi-grid">
           ${kpi("Complétude du rapportage", comp && comp.v2026 != null ? cidNb(comp.v2026, 1) : null, "%", "Cible 100 %", deltaTxt(comp), deltaDir(comp), vcRagCouv(comp ? comp.v2026 : null, x => rag(x, 100)))}
           ${kpi("Promptitude", prom && prom.v2026 != null ? cidNb(prom.v2026, 1) : null, "%", "Cible 80 %", deltaTxt(prom), deltaDir(prom), vcRagCouv(prom ? prom.v2026 : null, x => rag(x, 80)))}
-          ${kpi("Provinces sous la cible", scP3.prov, "", "sur " + scP3.provTot + " · Penta3", "", "flat", "", true)}
-          ${kpi("Districts sous la cible", scP3.dist, "", "sur " + scP3.distTot + " · Penta3", "", "flat", "", true)}
+          ${kpi("Provinces sous la cible", scP3.prov, "", "sur " + scP3.provTot + " provinces renseignées · Penta3", "", "flat", "", true)}
+          ${kpi("Districts sous la cible", scP3.dist, "", "sur " + scP3.distTot + " districts renseignés · Penta3", "", "flat", "", true)}
         </div>
         <div class="grid-2">
           ${card("Couverture par antigène", `National · 2026 comparé à 2025 · cible ${CIBLE} %`,
             `<table class="tbl-s"><tr><th>Antigène</th><th class="num">2026</th><th class="num">2025</th><th class="num">Évolution</th><th>Écart à la cible</th></tr>${lignes}</table>`,
             "Source : RIM PEV.")}
-          ${card("Provinces les plus basses sur le calendrier complet", scP3.prov + " provinces sous la cible sur Penta3",
+          ${card("Provinces les plus basses sur le calendrier complet", cholPluriel(scP3.prov, "province", "provinces") + " sous la cible sur Penta3, les cinq plus basses",
             `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta3</th></tr>${bas}</table>
              <div class="mini-liens"><button class="lien-btn" onclick="selectSub('vacc','vacc-couv')">Voir la carte par antigène →</button>
-             <button class="lien-btn" onclick="selectSub('sao','sao-league')">Classement immunisation →</button></div>`,
+             <button class="lien-btn" onclick="selectSub('sao','sao-league')">Classement des provinces →</button></div>`,
             "")}
         </div>
       </div>
@@ -704,11 +711,44 @@ function vcSerieMensuelle(serie, mois, couleur, unite) {
   const barres = mois.map(m => {
     const v = serie[m], h = v == null ? 4 : Math.max(3, Math.abs(v) / hMax * 126);
     return `<div class="vc-serie-col"><div class="vc-serie-zone">${unite === "%" ? `<div class="vc-serie-ref" style="bottom:${(100 / hMax * 126).toFixed(1)}px"></div>` : ""}<div class="vc-serie-barre" style="height:${h.toFixed(1)}px;background:${v == null ? PAL.nd : couleur(v)}"></div></div>
-      <div class="vc-serie-mois">${MOIS_NOMS[Number(m.slice(5)) - 1].slice(0, 3)}</div><div class="vc-serie-val">${cidNb(v)}</div></div>`;
+      <div class="vc-serie-mois">${MOIS_NOMS[Number(m.slice(5)) - 1].slice(0, 3)}</div><div class="vc-serie-val">${unite === "fcfa" ? cidNbTypo(v == null ? null : v / 1e6, 1) : cidNbTypo(v, unite === "%" ? 1 : 0)}</div></div>`;
   }).join("");
-  return `<div class="vc-serie">${barres}</div>${unite === "%" ? `<div class="vc-note">Trait discontinu : 100 %. Échelle calée sur ${hMax > 100 ? "le maximum de la série, " + cidNb(hMax) + " %" : "100 %"}.</div>` : ""}`;
+  return `<div class="vc-serie">${barres}</div>${unite === "%" ? `<div class="vc-note">Trait discontinu : 100 %. Échelle calée sur ${hMax > 100 ? "le maximum de la série, " + cidNb(hMax, 1) + " %" : "100 %"}.</div>`
+    : unite === "fcfa" ? `<div class="vc-note">Montants en millions de FCFA ; solde négatif en rouge.</div>` : ""}`;
 }
 const vcCouleurCouv = v => palStatut(vcRagCouv(v, x => x >= 90 ? "green" : x >= 80 ? "yellow" : x >= 60 ? "orange" : "red"));
+
+/* Carte provinciale cliquable avec etiquettes (nom court et valeur), pour
+   la couverture vaccinale et les cartes de programme. */
+function vcCarteProv(val, couleur, etiq, titre, clic, sel, aria) {
+  const ids = Object.keys(PROVINCE_PATHS);
+  const paths = ids.map(c => {
+    const v = val(c), act = sel === c;
+    return `<path d="${PROVINCE_PATHS[c].d}" fill="${v == null ? PAL.nd : couleur(v)}" stroke="${act ? PAL.encre : PAL.surface}" stroke-width="${act ? 3 : 1.4}" onclick="${clic(c, act)}"><title>${cidEsc(cidProvNom(c) + " : " + titre(v))}</title></path>`;
+  }).join("");
+  const lab = ids.map(c => {
+    const ctr = CID_CENTROIDES[c]; if (!ctr) return "";
+    return `<g class="cid-map-lbl" pointer-events="none"><text x="${ctr[0]}" y="${ctr[1] - 5}" text-anchor="middle">${cidEsc(cidProvCourt(c))}</text>
+      <text x="${ctr[0]}" y="${ctr[1] + 10}" text-anchor="middle" class="v">${cidEsc(val(c) == null ? "ND" : etiq(val(c)))}</text></g>`;
+  }).join("");
+  return `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte vc-carte-prov" role="img" aria-label="${cidEsc(aria)}">${paths}${lab}</svg>`;
+}
+/* Legende en pastilles : [couleur, libelle]. */
+function vcLegende(items) {
+  return `<div class="fn-lg">${items.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;
+}
+/* Classement des provinces affiche tant qu'aucune n'est retenue : valeurs
+   decroissantes, ND en fin de liste. */
+function vcClassementProv(val, texte, aide) {
+  const ids = Object.keys(PROVINCE_PATHS);
+  const avec = ids.filter(c => val(c) != null).sort((a, b) => val(b) - val(a));
+  const sans = ids.filter(c => val(c) == null).sort((a, b) => cidProvNom(a).localeCompare(cidProvNom(b)));
+  return `<div class="vc-texte">${aide}</div>
+    <div class="cid-table-defile"><table class="dt"><thead><tr><th>Rang</th><th>Province</th><th class="tv-num">Valeur</th></tr></thead><tbody>
+    ${avec.map((c, i) => `<tr><td>${i + 1}</td><td class="l">${cidProvNom(c)}</td><td class="num">${texte(val(c))}</td></tr>`).join("")}
+    ${sans.map(c => `<tr><td>ND</td><td class="l">${cidProvNom(c)}</td><td class="num">ND</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
 
 VIEWS["vacc-couv"] = () => {
   const crumbs = ["Vaccination · PEV", "Couverture vaccinale"];
@@ -726,11 +766,9 @@ VIEWS["vacc-couv"] = () => {
     + foncGroupeFiltre("Antigène", PEVP.meta.antigenes.map(a => ({ v: a, l: a })), "__antSel", ant)
     + cidListeFiltre("Province détaillée", provChips, "__provSel", window.__provSel || "*")
     + '</div>';
-  const paths = Object.keys(PROVINCE_PATHS).map(c => {
-    const v = val(c), act = window.__provSel === c;
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${v == null ? PAL.nd : vcCouleurCouv(v)}" stroke="${act ? PAL.encre : PAL.surface}" stroke-width="${act ? 3 : 1.4}" onclick="window.__provSel='${act ? "*" : c}';renderMain()"><title>${cidProvNom(c)} : ${cidPctTexte(v)}</title></path>`;
-  }).join("");
   const sel = PROVINCE_PATHS[window.__provSel] ? window.__provSel : null;
+  const carte = vcCarteProv(val, vcCouleurCouv, v => cidNb(v, 1), v => cidPctTexte(v), (c, act) => `window.__provSel='${act ? "*" : c}';renderMain()`, sel, "Couverture " + ant + " par province")
+    + vcLegende([[PAL.ok, "90 % et plus"], [PAL.attention, "80 à moins de 90 %"], [PAL.vigilance, "60 à moins de 80 %"], [PAL.critique, "moins de 60 %"], [PAL.nd, "ND ou plus de 100 % (hors bornes)"]]);
   let panneau = "";
   if (sel) {
     const P = PEVP.provinces[sel] || {};
@@ -745,15 +783,15 @@ VIEWS["vacc-couv"] = () => {
     panneau = card(cidProvNom(sel) + " · " + ant, "Série mensuelle 2026 · couverture publiée",
       vcSerieMensuelle(serie, cidMoisDeLAnnee(2026), vcCouleurCouv, "%")
       + `<div class="vc-texte">Doses RIM : ${dosesTxt}.<br>Population de 0 à 11 mois (dénominateur officiel${pop != null ? ", " + vcMoisLib(moisPop) : ""}) : ${cidNb(pop)}.</div>`,
-      `Source : ${PEVP.meta.source}.`);
+      `Source : ${cidSourceLisible(PEVP.meta.source)}.`);
   }
   return { crumbs, html: et + `<div class="ph-sub">${horsPer ? `Aucun relevé pour ${periodLabel()}. Série disponible de ${vcMoisLib(mmin)} à ${vcMoisLib(mmax)} : la carte s'affiche en ND.` : `Couverture ${ant} · ${periodLabel()} · cliquer une province pour le détail, un second clic l'annule.`}</div></div>
   <div class="content">
     ${selA}
     <div class="g-2-1">
-      ${card("Carte des provinces · " + ant + " · " + periodLabel(), "Vert ≥ 90 % · jaune ≥ 80 % · orange ≥ 60 % · rouge < 60 % · gris : ND ou plus de 100 %",
-        `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte vc-carte-prov" role="img" aria-label="Couverture ${ant} par province">${paths}</svg>`, "")}
-      ${panneau || card("Détail province", "Aucune province retenue", `<div class="vc-texte">Cliquer une province sur la carte, ou la choisir dans le filtre au-dessus, affiche sa série mensuelle, ses doses RIM et son dénominateur de population. Un second clic sur la même province annule la sélection.</div>`, "")}
+      ${card("Carte des provinces · " + ant + " · " + periodLabel(), "Couverture du mois en pourcentage, étiquette : valeur de la province", carte, "")}
+      ${panneau || card("Classement des provinces · " + ant, periodLabel() + " · aucune province retenue",
+        vcClassementProv(val, v => cidPct(v, 1), "Cliquer une province sur la carte, ou la choisir dans le filtre, affiche sa série mensuelle, ses doses RIM et son dénominateur de population."), "")}
     </div>
   </div>` };
 };
@@ -766,7 +804,7 @@ VIEWS["vacc-zd"] = () => {
   const sc = pevSousCible("Penta1", CIBLE);
   const provBas = pevProvCV("Penta1").filter(x => x.val < CIBLE).slice(0, 8);
   const rg = v => vcRagCouv(v, x => ragPour("couv-penta1", x, CIBLE));
-  const rows = provBas.map(x => `<tr><td>${pevNomAffiche(x.nom)}</td><td class="num"><span class="pill ${rg(x.val)}">${cidPct(x.val)}</span></td><td class="num">${cidNb(100 - x.val, 1)} pts</td></tr>`).join("");
+  const rows = provBas.map(x => `<tr><td>${pevNomAffiche(x.nom)}</td><td class="num"><span class="pill ${rg(x.val)}">${cidPct(x.val)}</span></td><td class="num">${cidPts(x.val - 100)}</td></tr>`).join("");
   return {
     crumbs,
     html: `
@@ -776,13 +814,13 @@ VIEWS["vacc-zd"] = () => {
         <div class="ph-sub">Un enfant zéro-dose n'a reçu aucune dose de Penta. Le déficit se lit sur la première dose de Penta, qui mesure l'entrée dans le système. ${PEV.meta.periode}.</div>
       </div>
       <div class="content">
-        <div class="kpi-grid">
-          ${kpi("Provinces sous la cible", sc.prov, "", `sur ${sc.provTot} · Penta1 < ${CIBLE} %`, "", "flat", "", true)}
-          ${kpi("Districts sous la cible", sc.dist, "", `sur ${sc.distTot} · Penta1 < ${CIBLE} %`, "", "flat", "", true)}
+        <div class="kpi-grid vc-kpi-2">
+          ${kpi("Provinces sous la cible", sc.prov, "", `sur ${sc.provTot} provinces renseignées · Penta1 < ${CIBLE} %`, "", "flat", "", true)}
+          ${kpi("Districts sous la cible", sc.dist, "", `sur ${sc.distTot} districts renseignés · Penta1 < ${CIBLE} %`, "", "flat", "", true)}
         </div>
         <div class="grid-2">
           ${card("Concentration géographique", "Première dose de Penta par province et district", renderMap("couv-penta1"), "Source : RIM PEV.")}
-          ${card("Provinces à surveiller", (provBas.length ? provBas.length : "Aucune") + " provinces sous la cible d'accès",
+          ${card("Provinces à surveiller", !provBas.length ? "Aucune province sous la cible d'accès" : sc.prov > provBas.length ? `Les ${provBas.length} plus basses des ${sc.prov} provinces sous la cible d'accès` : cholPluriel(provBas.length, "province sous la cible d'accès", "provinces sous la cible d'accès"),
             provBas.length ? `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta1</th><th class="num">Écart à 100 %</th></tr>${rows}</table>` : `<div class="attente-txt">Toutes les provinces atteignent la cible de première dose.</div>`,
             "")}
         </div>
@@ -819,11 +857,12 @@ VIEWS["vacc-pda"] = (s) => {
           <div class="fb-badge-val">${focus ? "1 province sur " + PDA_PROVINCES.length : PDA_PROVINCES.length + " provinces"}</div>
         </div></div>
       </div>
-      <div class="pda-tabs">
-        <button class="pda-tab ${state.pdaDomain === 'overview' ? 'on' : ''}" aria-pressed="${state.pdaDomain === 'overview'}" onclick="setPdaDomain('overview')"><span>${t("pda_tabs_overview")}</span></button>
-        ${PDA_DOMAINS.map(d => `<button class="pda-tab ${state.pdaDomain === d.id ? 'on' : ''}" aria-pressed="${state.pdaDomain === d.id}" onclick="setPdaDomain('${d.id}')"><span>${d.label}</span></button>`).join("")}
-      </div>
       <div class="content">
+        <div class="fn-f"><div class="fn-f-g"><label class="fn-f-l" for="vc-pda-dom">Domaine</label>
+          <select id="vc-pda-dom" class="fn-sel" onchange="setPdaDomain(this.value)">
+            <option value="overview"${state.pdaDomain === "overview" ? " selected" : ""}>${t("pda_tabs_overview")}</option>
+            ${PDA_DOMAINS.map(d => `<option value="${d.id}"${state.pdaDomain === d.id ? " selected" : ""}>${d.code} · ${d.label}</option>`).join("")}
+          </select></div></div>
         ${state.pdaDomain === "overview" ? renderPdaOverview() : renderPdaDomain(state.pdaDomain)}
       </div>
     `
@@ -841,9 +880,11 @@ function renderPdaOverview() {
   const avgPda = focus ? provCards.find(p => p.id === focus).score : vcMoyenne(provCards.map(p => p.score));
   const indicCount = Object.values(PDA_IND).reduce((a, arr) => a + arr.length, 0);
   const portee = focus ? cidProvNom(focus) : `moyenne non pondérée de ${nP} provinces PDA`;
+  /* serie mensuelle de la base reelle seulement : sans elle, pas de figure */
+  const serieD1 = yoySeriesData("pda-D1", "pda");
   return `
     <div class="kpi-grid">
-      ${kpi(focus ? `${t("pda_kpi_score_focus")} · ${cidProvNom(focus)}` : t("pda_kpi_score"), avgPda == null ? null : cidNb(avgPda, 0), "%", "Cible : 80 %", "", "flat", rag(avgPda, 80))}
+      ${kpi(focus ? `${t("pda_kpi_score_focus")} · ${cidProvNom(focus)}` : t("pda_kpi_score"), avgPda == null ? null : cidNb(avgPda, 1), "%", "Cible : 80 %", "", "flat", rag(avgPda, 80))}
       ${kpi(t("pda_kpi_provinces"), focus ? 1 : nP, "", "sur " + nP + " provinces pilotes", "", "flat", "", true)}
       ${kpi(t("pda_kpi_domains"), PDA_DOMAINS.length, "", "domaines thématiques", "", "flat", "", true)}
       ${kpi(t("pda_kpi_indicators"), indicCount, "", "indicateurs traceurs", "", "flat", "", true)}
@@ -855,7 +896,7 @@ function renderPdaOverview() {
             <div class="pda-prov-name">${cidProvNom(pc.id)}${pc.isFocused ? ' <span class="pda-prov-focus-tag">sélection</span>' : ''}</div>
             <div class="pda-prov-id">${pc.id}</div>
           </div>
-          <div class="pda-prov-score">${cidNb(pc.score)}<span class="pda-prov-score-unit">%</span></div>
+          <div class="pda-prov-score">${cidNb(pc.score, 1)}<span class="pda-prov-score-unit">\u00a0%</span></div>
           <div class="pda-prov-bar"><div class="pda-prov-bar-fill rag-${pc.rag}-bg" style="width:${pc.score == null ? 0 : Math.min(100, pc.score).toFixed(0)}%"></div></div>
           <div class="pda-prov-meta">
             <span>${t("pda_score_composite")}</span>
@@ -864,10 +905,10 @@ function renderPdaOverview() {
         </div>`).join("")}
     </div>
     <div class="g-2-1">
-      ${card(t("pda_card_perf"), portee, renderBars(domScores.map(d => ({ label: d.code + " · " + d.label, val: d.score == null ? null : Math.round(d.score), target: 80, rag: rag(d.score, 80) }))), "Cible : 80 % par domaine.")}
+      ${card(t("pda_card_perf"), portee, renderBars(domScores.map(d => ({ label: d.code + " · " + d.label, val: d.score, target: 80, rag: rag(d.score, 80), showVal: cidPctTexte(d.score, 1) }))), "Cible : 80 % par domaine.")}
       ${card(t("pda_card_map"), focus ? cidProvNom(focus) : t("pda_card_map_sub"), renderMap("pda-D1", { pdaFocus: true }), "")}
     </div>
-    ${card("Domaine D1 · " + PDA_DOMAINS[0].label, "Score mensuel, 2026 comparé à 2025 · " + nP + " provinces PDA", renderLineChart(yoySeriesData("pda-D1", "pda")), "")}
+    ${serieD1.some(s => s.data.some(v => v != null)) ? card("Domaine D1 · " + PDA_DOMAINS[0].label, "Score mensuel, année choisie et années précédentes · " + nP + " provinces PDA", renderLineChart(serieD1), "") : ""}
   `;
 }
 
@@ -884,30 +925,43 @@ function renderPdaDomain(domId) {
   const portee = focus ? cidProvNom(focus) : `moyenne non pondérée de ${nP} provinces PDA`;
   return `
     <div class="kpi-grid">
-      ${kpi(`Score ${domId}${focus ? " · " + cidProvNom(focus) : ""}`, domAvg == null ? null : cidNb(domAvg, 0), "%", "Cible : 80 %", "", "flat", rag(domAvg, 80))}
+      ${kpi(`Score ${domId}${focus ? " · " + cidProvNom(focus) : ""}`, domAvg == null ? null : cidNb(domAvg, 1), "%", "Cible : 80 %", "", "flat", rag(domAvg, 80))}
       ${kpi("Indicateurs suivis", indicators.length, "", "dans le domaine", "", "flat", "", true)}
       ${kpi("Provinces couvertes", focus ? 1 : nP, "", "sur " + nP + " provinces PDA", "", "flat", "", true)}
       ${kpi("Indicateurs à la cible", nCible + " / " + indicators.length, "", "valeur comparée à la cible de chaque indicateur", "", "flat", "", true)}
     </div>
     ${card(`Domaine ${dom.code} · ${dom.label}`, "Performance par indicateur · " + portee,
-      renderBars(indAverages.map(ind => ({ label: ind.l, val: ind.val == null ? null : Math.round(ind.val), target: ind.obj,
-        rag: ind.obj ? rag(ind.val, ind.obj, ind.dir === "lte") : "na", showVal: cidPctTexte(ind.val, 0), max: 100 }))),
+      renderBars(indAverages.map(ind => ({ label: ind.l, val: ind.val, target: ind.obj,
+        rag: ind.obj ? rag(ind.val, ind.obj, ind.dir === "lte") : "na", showVal: cidPctTexte(ind.val, 1), max: 100 }))),
       "Cible : variable selon l'indicateur.")}
     <div class="g-2-1">
       ${card(`Comparaison des ${nP} provinces PDA · ${domId}`, focus ? `${cidProvNom(focus)} mise en évidence` : "Valeur par province",
-        `<table class="dt"><thead><tr><th>Indicateur</th>${PDA_PROVINCES.map(p => `<th class="num${focus === p ? " vc-focus" : ""}">${p}</th>`).join("")}<th class="num">Moyenne</th></tr></thead><tbody>
+        `<table class="dt"><thead><tr><th>Indicateur</th>${PDA_PROVINCES.map(p => `<th class="num${focus === p ? " vc-focus" : ""}" title="${cidEsc(cidProvNom(p))}">${cidEsc(cidProvCourt(p))}</th>`).join("")}<th class="num">Moyenne</th></tr></thead><tbody>
           ${indicators.map(ind => {
             const vals = PDA_PROVINCES.map(p => valDe(ind, p));
             return `<tr><td class="l">${ind.l}</td>${vals.map((v, i) => {
               const r = ind.obj ? rag(v, ind.obj, ind.dir === "lte") : "na";
               return `<td class="num${focus === PDA_PROVINCES[i] ? " vc-focus" : ""}"><span class="pill ${r} vc-pill-large">${cidPctTexte(v, 0)}</span></td>`;
-            }).join("")}<td class="num"><strong>${cidPctTexte(vcMoyenne(vals), 0)}</strong></td></tr>`;
+            }).join("")}<td class="num"><strong>${cidPctTexte(vcMoyenne(vals), 1)}</strong></td></tr>`;
           }).join("")}
         </tbody></table>`, "")}
       ${card("Cartographie " + domId, focus ? `${cidProvNom(focus)} sélectionnée` : nP + " provinces pilotes PDA", renderMap("pda-" + domId, { pdaFocus: true }), "")}
     </div>
   `;
 }
+
+/* Libelles d'affichage des indicateurs des exports de programmes, tires des
+   libelles DHIS2 de l'export (tronques a la source). */
+const PROG_LIBELLES = {
+  "VIH_ARV_Pourcentage de PVV perdues de vue au": "Personnes vivant avec le VIH perdues de vue (%)",
+  "VIH_ARV_Pourcentage de cas des décès liés au": "Décès liés au VIH parmi les décès déclarés (%)",
+  "VIH_ARV_Pourcentage de personnes vivant avec": "Personnes vivant avec le VIH sous TARV (%, libellé tronqué à la source)",
+  "Nutrition_Pourcentage d'enfants de 6 a 59 mo": "Enfants de 6 à 59 mois déparasités (%)",
+  "Nutrition_Pourcentage de femmes enceintes ay": "Femmes enceintes ayant reçu au moins 90 suppl. (%, libellé tronqué à la source)",
+  "Nutrition_Pourcentage de nouveau-nés de faib": "Nouveau-nés de faible poids à la naissance (%)",
+  "Proportion de nouveau cas chez les enfants d": "Nouveaux cas chez les enfants de moins de 5 ans (%)",
+  "Proportion de nouveau cas chez les femmes en": "Nouveaux cas chez les femmes enceintes (%)"
+};
 
 /* Carte provinciale d'un domaine de prog_mensuel.json. Les indicateurs n'ont
    pas de seuil commun : la teinte suit la valeur rapportee au maximum. */
@@ -925,26 +979,29 @@ function carteDomaine(dom, crumbs, tag, titre) {
   const vals = Object.keys(PROVINCE_PATHS).map(val).filter(v => v != null);
   const vmax = Math.max(1, ...vals.map(Math.abs));
   const couleur = v => fcfa && v < 0 ? PAL.critique : CHOL_RAMPE_VOL[Math.min(CHOL_RAMPE_VOL.length - 1, Math.floor(Math.abs(v) / vmax * CHOL_RAMPE_VOL.length))];
-  const texte = v => v == null ? "ND" : fcfa ? cidNb(v) + " FCFA" : cidPctTexte(v);
-  const selI = D.indicateurs.map((a, i) => `<button class="vc-filtre" aria-pressed="${a === ind}" onclick="window['${selKey}']=PROGM.domaines['${dom}'].indicateurs[${i}];renderMain()">${a}</button>`).join("");
+  const texte = v => v == null ? "ND" : fcfa ? cidNbTypo(v) + "\u00a0FCFA" : cidPctTexte(v);
+  const lib = a => PROG_LIBELLES[a] || cidLibCode(a);
+  const selI = D.indicateurs.map((a, i) => `<button class="vc-filtre" aria-pressed="${a === ind}" onclick="window['${selKey}']=PROGM.domaines['${dom}'].indicateurs[${i}];renderMain()">${cidEsc(lib(a))}</button>`).join("");
   const sel = PROVINCE_PATHS[window[provKey]] ? window[provKey] : null;
-  const paths = Object.keys(PROVINCE_PATHS).map(c => {
-    const v = val(c);
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${v == null ? PAL.nd : couleur(v)}" stroke="${sel === c ? PAL.encre : PAL.surface}" stroke-width="${sel === c ? 3 : 1.4}" onclick="window['${provKey}']='${sel === c ? "" : c}';renderMain()"><title>${cidProvNom(c)} : ${texte(v)}</title></path>`;
-  }).join("");
+  const etiq = v => fcfa ? cidNbTypo(v / 1e6, 1) + "\u00a0M" : cidNb(v, 1);
+  const q = k => fcfa ? cidNb(vmax * k / 4 / 1e6, 1) + " M FCFA" : cidNb(vmax * k / 4, 1) + " %";
+  const legende = !vals.length ? vcLegende([[PAL.nd, "ND"]]) : vcLegende(CHOL_RAMPE_VOL.map((c, k) => [c, k === 0 ? "jusqu'à " + q(1) : k === 3 ? "plus de " + q(3) : q(k) + " à " + q(k + 1)])
+    .concat(fcfa ? [[PAL.critique, "solde négatif"]] : []).concat([[PAL.nd, "ND"]]));
+  const carte = vcCarteProv(val, couleur, etiq, texte, (c, act) => `window['${provKey}']='${act ? "" : c}';renderMain()`, sel, lib(ind) + " par province") + legende;
+  const libSource = D.libelles[ind] && D.libelles[ind] !== ind ? `<div class="vc-note">Libellé de l'export DHIS2 : ${cidEsc(D.libelles[ind])}.</div>` : "";
   let pan = "";
   if (sel) {
     const serie = (D.provinces[sel] || {})[ind] || {};
-    pan = card(cidProvNom(sel) + " · " + ind, "Série mensuelle 2026 · " + (D.libelles[ind] || ""),
-      vcSerieMensuelle(serie, cidMoisDeLAnnee(2026), v => couleur(v), fcfa ? "fcfa" : "%"), `Source : ${PROGM.meta.source}.`);
+    pan = card(cidProvNom(sel) + " · " + lib(ind), "Série mensuelle 2026",
+      vcSerieMensuelle(serie, cidMoisDeLAnnee(2026), v => couleur(v), fcfa ? "fcfa" : "%") + libSource, `Source : ${cidSourceLisible(PROGM.meta.source)}.`);
   }
-  return { crumbs, html: et + `<div class="ph-sub">${hors ? `Aucun relevé pour ${periodLabel()}. Série disponible de ${vcMoisLib(D.mois_min)} à ${vcMoisLib(D.mois_max)} : la carte s'affiche en ND.` : `${ind} · ${periodLabel()} · cliquer une province pour le détail, un second clic l'annule.`}</div></div>
+  return { crumbs, html: et + `<div class="ph-sub">${hors ? `Aucun relevé pour ${periodLabel()}. Série disponible de ${vcMoisLib(D.mois_min)} à ${vcMoisLib(D.mois_max)} : la carte s'affiche en ND.` : `${cidEsc(lib(ind))} · ${periodLabel()} · cliquer une province pour le détail, un second clic l'annule.`}</div></div>
   <div class="content">
     <div class="vc-filtres" role="group" aria-label="Indicateur">${selI}</div>
     <div class="g-2-1">
-      ${card("Carte des provinces · " + periodLabel(), fcfa ? "Teinte proportionnelle au montant · rouge : solde négatif · gris : ND" : "Teinte proportionnelle à la valeur, du plus clair au plus foncé · gris : ND",
-        `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte vc-carte-prov" role="img" aria-label="${ind} par province">${paths}</svg>`, "")}
-      ${pan || card("Détail province", "Aucune province retenue", `<div class="vc-texte">Cliquer une province sur la carte affiche sa série mensuelle.</div>`, "")}
+      ${card("Carte des provinces · " + periodLabel(), (fcfa ? "Teinte proportionnelle au montant, étiquette en millions de FCFA" : "Teinte proportionnelle à la valeur, étiquette en pourcentage") + " · " + cidEsc(lib(ind)), carte, "")}
+      ${pan || card("Classement des provinces", periodLabel() + " · aucune province retenue",
+        vcClassementProv(val, texte, "Cliquer une province sur la carte affiche sa série mensuelle.") + libSource, "")}
     </div>
   </div>` };
 }

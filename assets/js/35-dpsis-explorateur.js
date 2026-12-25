@@ -64,7 +64,7 @@ function siFenetre(n) {
   for (let i = 0; i < n; i++) { out.unshift(p); p = cidPrec(p); }
   return out;
 }
-/* Statut d'une valeur : seuils de seuils_rag.json pour les taux ; l'ecart
+/* Statut d'une valeur : referentiel des seuils pour les taux ; l'ecart
    n'a pas de seuil source et reste neutre, un ecart negatif est hors bornes. */
 function siStatut(v, mes) {
   if (v == null) return "na";
@@ -85,7 +85,9 @@ function siLegende(mes) {
     ["négatif : promptitude supérieure à la complétude", cidCouleur("hb")], ["ND", PAL.nd]];
   return '<div class="fn-lg">' + it.map(x => '<span><i style="background:' + x[1] + '"></i>' + x[0] + '</span>').join("") + '</div>';
 }
-function siFmt(v, mes) { return v == null ? "ND" : mes === "ecart" ? cidNb(v, 1) + " pt" : cidPctTexte(v, 1); }
+/* Ecart en points, accorde ("pt" jusqu'a 2, "pts" au-dela). */
+function siPts(v) { return v == null ? "ND" : cidNb(v, 1) + "\u00a0pt" + (Math.abs(v) >= 2 ? "s" : ""); }
+function siFmt(v, mes) { return v == null ? "ND" : mes === "ecart" ? siPts(v) : cidPctTexte(v, 1); }
 
 VIEWS["dpsis-explo"] = function () {
   const crumbs = ["Système d'Information", "Explorateur du rapportage"];
@@ -127,7 +129,7 @@ VIEWS["dpsis-explo"] = function () {
       const c = CID_CENTROIDES[id]; if (!c) return "";
       return '<g class="cid-map-lbl" pointer-events="none"><text x="' + c[0] + '" y="' + (c[1] - 5) + '" text-anchor="middle">'
         + cidEsc(cidProvCourt(id)) + '</text><text x="' + c[0] + '" y="' + (c[1] + 10) + '" text-anchor="middle" class="v">'
-        + cidNb(vals[id], 0) + '</text></g>';
+        + cidNb(vals[id], 1) + '</text></g>';
     }).join("");
     corps = '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte du rapportage par province">' + paths + lab + '</svg>' + siLegende(S.mes);
     sousTitre = cidMois(per) + " · " + cidEsc(sysDef.libelle);
@@ -164,14 +166,14 @@ VIEWS["dpsis-explo"] = function () {
     const pts = ids.map(id => ({ id, c: siVal(PROV_CANON[id], S.sys, "comp", per), p: siVal(PROV_CANON[id], S.sys, "promp", per) }))
       .filter(x => x.c != null && x.p != null);
     const cC = cidCible("compRMA"), cP = cidCible("prompRMA");
-    const vmax = Math.max(100, ...pts.map(x => Math.max(x.c, x.p)));
+    const ech = cidGraduations(0, Math.max(100, ...pts.map(x => Math.max(x.c, x.p))), 5), vmax = ech.max;
     const W = 860, H = 380, ml = 44, mr = 16, mt = 14, mb = 34, iw = W - ml - mr, ih = H - mt - mb;
     const X = v => ml + v / vmax * iw, Y = v => mt + ih - v / vmax * ih;
     const aux = x => x.c >= cC && x.p >= cP && x.c <= 100 && x.p <= 100;
     corps = pts.length ? '<svg viewBox="0 0 ' + W + ' ' + H + '" class="tv-svg" role="img" aria-label="Complétude et promptitude par province">'
-      + [0, 25, 50, 75, 100].map(g => '<line x1="' + ml + '" y1="' + Y(g) + '" x2="' + (W - mr) + '" y2="' + Y(g) + '" stroke="' + PAL.traitLeger + '"/>'
-          + '<text x="' + (ml - 6) + '" y="' + (Y(g) + 3.5) + '" text-anchor="end" font-size="9.5" fill="' + PAL.discret + '">' + g + '</text>'
-          + '<text x="' + X(g) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="' + PAL.discret + '">' + g + '</text>').join("")
+      + ech.ticks.map(g => '<line x1="' + ml + '" y1="' + Y(g) + '" x2="' + (W - mr) + '" y2="' + Y(g) + '" stroke="' + PAL.traitLeger + '"/>'
+          + '<text x="' + (ml - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="12" fill="' + PAL.discret + '">' + cidNb(g) + '</text>'
+          + '<text x="' + X(g) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="12" fill="' + PAL.discret + '">' + cidNb(g) + '</text>').join("")
       + '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(vmax) + '" y2="' + Y(vmax) + '" stroke="' + PAL.nd + '" stroke-dasharray="4 3"/>'
       + '<line x1="' + X(cC) + '" y1="' + mt + '" x2="' + X(cC) + '" y2="' + (mt + ih) + '" stroke="' + PAL.critique + '" stroke-dasharray="3 3"/>'
       + '<line x1="' + ml + '" y1="' + Y(cP) + '" x2="' + (W - mr) + '" y2="' + Y(cP) + '" stroke="' + PAL.critique + '" stroke-dasharray="3 3"/>'
@@ -180,7 +182,7 @@ VIEWS["dpsis-explo"] = function () {
           const gauche = x.c > vmax * 0.78;
           const nom = (!ok || sel)
             ? '<text x="' + (X(x.c) + (gauche ? -7 : 7)).toFixed(1) + '" y="' + (Y(x.p) + 3).toFixed(1)
-              + '" text-anchor="' + (gauche ? "end" : "start") + '" font-size="8.5" fill="' + PAL.discret + '">' + cidEsc(cidProvCourt(x.id)) + '</text>' : "";
+              + '" text-anchor="' + (gauche ? "end" : "start") + '" font-size="11.5" fill="' + PAL.texte + '">' + cidEsc(cidProvCourt(x.id)) + '</text>' : "";
           return '<circle cx="' + X(x.c).toFixed(1) + '" cy="' + Y(x.p).toFixed(1) + '" r="' + (sel ? 6.5 : 4.5)
             + '" fill="' + (sel ? PAL.encre : hb ? cidCouleur("hb") : ok ? PAL.ok : PAL.accent) + '" fill-opacity="' + (sel ? 0.95 : 0.7) + '">'
             + '<title>' + cidEsc(cidProvNom(x.id) + ' · complétude ' + cidPctTexte(x.c, 1) + ' · promptitude ' + cidPctTexte(x.p, 1)) + '</title></circle>' + nom;
@@ -225,7 +227,7 @@ VIEWS["dpsis-explo"] = function () {
           + '<td class="l"><strong>' + cidEsc(s.libelle) + '</strong></td><td>' + cidEsc(s.perimetre) + '</td>'
           + '<td class="num">' + (c == null ? '<span class="dsr-o">ND</span>' : '<span class="pill ' + cidClasse(st) + '">' + cidPct(c, 1) + '</span>') + '</td>'
           + '<td class="num">' + cidPct(p, 1) + '</td>'
-          + '<td class="num">' + (c == null || p == null ? '<span class="dsr-o">ND</span>' : cidNb(c - p, 1) + " pt") + '</td>'
+          + '<td class="num">' + (c == null || p == null ? '<span class="dsr-o">ND</span>' : siPts(c - p)) + '</td>'
           + '<td class="num">' + (v.length ? sous + ' sur ' + v.length : "ND") + (ids.length - v.length ? '<div class="dsr-o">' + (ids.length - v.length) + ' non renseignées</div>' : "") + '</td></tr>';
       }).join("") + '</tbody></table>';
 
@@ -235,10 +237,10 @@ VIEWS["dpsis-explo"] = function () {
     + '<div class="content">'
     + barre
     + '<div class="kpi-grid">'
-    + kpi("Valeur nationale", nat == null ? null : cidNb(nat, 1), S.mes === "ecart" ? "pt" : "%", cidEsc(sysDef.libelle) + " · " + cidMois(per), "", "flat", cidClasse(stNat))
+    + kpi("Valeur nationale", nat == null ? null : cidNb(nat, 1), S.mes === "ecart" ? (nat != null && Math.abs(nat) >= 2 ? "pts" : "pt") : "%", cidEsc(sysDef.libelle) + " · " + cidMois(per), "", "flat", cidClasse(stNat))
     + kpi(M.cle ? (S.mes === "comp" ? "Provinces au seuil vert" : "Provinces à la cible") : "Provinces à huit points d'écart ou moins", atteint, "sur " + dispo.length,
         M.cle ? (S.mes === "comp" ? "Seuil vert " : "Cible ") + cidPctTexte(cible, 0) : "Rapports presque tous parvenus dans le délai", "", "flat", "")
-    + kpi("Étendue entre provinces", etendue == null ? null : cidNb(etendue, 1), "pt", "Écart entre la province la plus haute et la plus basse", "", "flat", "")
+    + kpi("Étendue entre provinces", etendue == null ? null : cidNb(etendue, 1), etendue != null && etendue >= 2 ? "pts" : "pt", "Écart entre la province la plus haute et la plus basse", "", "flat", "")
     + kpi("Provinces non renseignées", ids.length - dispo.length, "sur " + ids.length, ids.length - dispo.length ? "Sans valeur pour ce système ce mois" : "Toutes renseignées", "", "flat", "")
     + '</div>'
     + card(SI_VUES[S.vue] + " · " + M.lib, sousTitre, corps, note)

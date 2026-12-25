@@ -33,10 +33,26 @@
 
 /* Verdicts des tests : la couleur ne porte pas de jugement de valeur */
 .inf-r.vo-sig b { color: var(--c-encre); }
-.inf-r.vo-ind b { color: var(--c-discret); }
+.inf-r.vo-ind b { color: var(--c-texte); }
+.inf-r.vo-sig b, .inf-r.vo-ind b { font-size: 18px; }
 .vo-mt { margin-top: 12px; }
 .vo-mb { margin-bottom: 12px; }
 
 /* Titres sans filet ni couleur d'accent : la hierarchie passe par la typographie */
 .vo-lim .dd-lim-t { border-bottom: none; padding-bottom: 0; color: var(--c-encre); }
 .inf-sq { color: var(--c-discret); font-weight: 600; }
+
+/* Valeur et cible d'une condition : la cible passe sous la valeur */
+.fn-tbl .fn-v .vo-cible { display: block; font-size: 12px; }
+
+/* Commandes des tests : liste d'indicateurs sur toute la largeur, champ
+   numerique etroit, hauteur commune aux listes et aux champs */
+.ec-cmd.vo-cmd label.vo-cmd-ind { flex: 1 1 100%; }
+.ec-cmd.vo-cmd label.vo-cmd-num { flex: 0 1 130px; min-width: 110px; }
+.ec-cmd.vo-cmd .sc-sel { height: 36px; box-sizing: border-box; }
+.ec-covwrap label.vo-cmd-ind {
+  display: flex; flex-direction: column; gap: 4px; max-width: 640px;
+  font-size: 12px; font-weight: 700; color: var(--c-discret);
+}
+.ec-covwrap .sc-sel { margin-bottom: 0; height: 36px; box-sizing: border-box; }
+.ec-covlist.vo-covlist { max-height: none; overflow: visible; }

@@ -327,13 +327,22 @@ body.sb-open .sb-hamburger span:nth-child(3) { transform: translateY(-6px) rotat
   .prog-head, .subprog { min-height: 44px; }
   .sb-search-box { min-height: 40px; font-size: 16px; }
 }
-@media (max-width: 640px) {
-  .h-sub, .h-seg.h-mode, .h-sel.h-sel-vue { display: none; }
+/* Sous 760 px l'en-tete passe sur deux rangees : identite, puis reglages
+   de periode et de perimetre, tous conserves et defilables. */
+@media (max-width: 760px) {
+  :root { --header-h: 104px; }
+  .header { flex-wrap: wrap; align-content: center; row-gap: 6px; padding: 6px 12px; }
+  .header-left { flex: 1 1 0; }
+  .h-sub { display: none; }
+  .h-title { white-space: normal; }
+  .h-right { flex: 1 0 100%; margin-left: 0; overflow-x: auto; }
+  .h-ctrl { flex-wrap: nowrap; }
+  .h-sel.h-sel-vue { min-width: 140px; max-width: none; }
 }
-@media (max-width: 480px) {
-  .h-titres { display: none; }
-  .h-sel.h-sel-an { min-width: 64px; max-width: 72px; }
-  .h-sel.h-sel-part { min-width: 92px; max-width: 110px; }
+@media (max-width: 420px) {
+  .h-armoiries { height: 28px; }
+  .h-title { font-size: 13px; }
+  .h-seg button { padding: 4px 6px; }
 }
 
 /* ---------- Mode mural : barre laterale ---------- */
@@ -600,16 +609,19 @@ body.mural .subprog { font-size: 16px; }
 @media(max-width:1200px) {
   .kpi-grid.g6 { grid-template-columns: repeat(3,1fr); }
 }
+/* Etiquettes des cartes pays (viewBox de 600 de large) : encre sur halo
+   clair, lisibles sur toutes les teintes ; 13 unites donnent 11 px des
+   que la carte depasse 510 px de large. */
 .cid-map-lbl text {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  fill: var(--c-surface);
+  fill: var(--c-encre);
   paint-order: stroke;
-  stroke: var(--c-encre);
-  stroke-width: 2.6px;
+  stroke: var(--c-surface);
+  stroke-width: 3px;
   stroke-linejoin: round;
 }
-.cid-map-lbl text.v { font-size: 13px; font-weight: 700; }
+.cid-map-lbl text.v { font-weight: 700; }
 .ec-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ec-tbl th {
   text-align: right;
@@ -734,16 +746,15 @@ body.mural .subprog { font-size: 16px; }
 .tst-b.att { background: var(--c-critique-pale); color: var(--c-critique); }
 .tst strong { color: var(--c-encre); }
 .tst a { color: var(--c-accent); text-decoration: underline; cursor: pointer; }
+/* Corps et halo poses par le dessin (proportionnels au cadre) */
 .chol-map-lbl text {
-  font-size: 11px;
   font-weight: 600;
-  fill: var(--c-surface);
+  fill: var(--c-encre);
   paint-order: stroke;
-  stroke: var(--c-encre);
-  stroke-width: 2.4px;
+  stroke: var(--c-surface);
   stroke-linejoin: round;
 }
-.chol-map-lbl text.v { font-size: 12px; font-weight: 700; }
+.chol-map-lbl text.v { font-weight: 700; }
 .chol-st-pastille {
   display: inline-block;
   width: 10px;
@@ -888,62 +899,11 @@ body.mural .subprog { font-size: 16px; }
 .fb-badge-tag { font-size: 12px; font-weight: 700; color: var(--c-accent); }
 .fb-badge-val { font-size: 14px; font-weight: 700; color: var(--c-encre); margin-top: 1px; }
 /* Onglets PDA (D1 a D7) */
-.pda-tabs {
-  margin: 16px 22px 0;
-  display: flex;
-  gap: 2px;
-  border-bottom: 1px solid var(--c-trait);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 1px;
-  position: relative;
-}
 /* Fondu de bord quand les onglets debordent */
-.pda-tabs[data-overflow-right="true"] {
-  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 32px), rgba(0,0,0,0.15) 100%);
-  mask-image: linear-gradient(to right, black 0, black calc(100% - 32px), rgba(0,0,0,0.15) 100%);
-}
-.pda-tabs[data-overflow-left="true"][data-overflow-right="true"] {
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.15) 0, black 32px, black calc(100% - 32px), rgba(0,0,0,0.15) 100%);
-  mask-image: linear-gradient(to right, rgba(0,0,0,0.15) 0, black 32px, black calc(100% - 32px), rgba(0,0,0,0.15) 100%);
-}
-.pda-tabs[data-overflow-left="true"]:not([data-overflow-right="true"]) {
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.15) 0, black 32px, black 100%);
-  mask-image: linear-gradient(to right, rgba(0,0,0,0.15) 0, black 32px, black 100%);
-}
-.pda-tabs::-webkit-scrollbar { height: 4px; }
-.pda-tabs::-webkit-scrollbar-thumb { background: var(--c-trait); border-radius: 2px; }
-.pda-tab {
-  padding: 8px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-discret);
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.pda-tab:hover { color: var(--c-encre); }
-.pda-tab.on { color: var(--c-accent); border-bottom-color: var(--c-accent); font-weight: 700; }
-.pda-tab .pda-num {
-  font-size: 12px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: var(--c-surface-2);
-  color: var(--c-discret);
-  font-weight: 700;
-}
-.pda-tab.on .pda-num { background: var(--c-accent-pale); color: var(--c-accent); }
 /* Contenu */
 .content { padding: 18px 22px 32px; }
 /* Compteurs */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .kpi {
   background: var(--c-surface);
   border-radius: var(--radius);
@@ -961,7 +921,7 @@ body.mural .subprog { font-size: 16px; }
 }
 .kpi-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .kpi-head .kpi-label { flex: 1; }
-.kpi-val-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.kpi-val-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-bottom: 4px; min-width: 0; }
 .kpi-value { font-size: 26px; font-weight: 700; color: var(--c-encre); line-height: 1; }
 .kpi-unit { font-size: 12px; font-weight: 600; color: var(--c-discret); }
 .kpi-meta {
@@ -984,7 +944,7 @@ body.mural .subprog { font-size: 16px; }
 .card-hdr { padding: 14px 16px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .card-title { font-weight: 700; color: var(--c-encre); font-size: 16px; }
 .card-sub { font-size: 12px; color: var(--c-discret); margin-top: 2px; }
-.card-body { padding: 14px 16px; }
+.card-body { padding: 14px 16px; overflow-x: auto; }
 .card-foot {
   padding: 10px 16px;
   background: var(--c-surface-2);
@@ -993,9 +953,30 @@ body.mural .subprog { font-size: 16px; }
   color: var(--c-discret);
 }
 /* Grilles */
-.g-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
+.g-2-1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 1100px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.g-2-1 > *, .grid-2 > *, .kpi-grid > * { min-width: 0; }
 /* Carte des provinces (SVG) */
-.map-wrap { position: relative; background: var(--c-surface-2); padding: 56px 16px 18px; }
+/* Carte et panneaux : outils en tete, carte, puis legende et fiche a
+   droite quand la largeur le permet, dessous sinon ; aucun panneau ne
+   recouvre le dessin. */
+.map-wrap {
+  position: relative; background: var(--c-surface-2); padding: 12px 16px 16px;
+  container-type: inline-size;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: start;
+}
+.map-wrap > .map-toolbar { grid-column: 1; grid-row: 1; }
+.map-wrap > .map-mode-toggle { grid-column: 2; justify-self: end; }
+.map-wrap > .map-grain-toggle { grid-row: 1; }
+.map-wrap > .map-svg-wrap { grid-column: 1 / -1; width: 100%; }
+.map-wrap > .map-legend { grid-column: 1; }
+.map-wrap > .map-info { grid-column: 2; grid-row: span 2; }
+.map-wrap > .map-zoom-bar, .map-wrap > .map-district-note { grid-column: 1 / -1; }
+@container (min-width: 760px) {
+  .map-wrap > .map-svg-wrap { grid-column: 1; grid-row: 2 / span 3; }
+  .map-wrap > .map-legend, .map-wrap > .map-info { grid-column: 2; grid-row: auto; }
+}
 .map-svg-wrap { max-width: 520px; margin: 0 auto; position: relative; touch-action: none; }
 .map-svg-wrap[data-size="S"] { max-width: 380px; }
 .map-svg-wrap[data-size="M"] { max-width: 520px; }
@@ -1015,9 +996,6 @@ body.mural .subprog { font-size: 16px; }
 .map-svg.is-panning { cursor: grabbing; }
 /* Barre d'outils de la carte */
 .map-toolbar {
-  position: absolute;
-  top: 12px;
-  left: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1089,29 +1067,18 @@ body.mural .subprog { font-size: 16px; }
 .map-prov.selected { stroke: var(--c-accent); stroke-width: 2.8; }
 .map-prov:hover { stroke-width: 1.8; }
 .map-label { pointer-events: none; text-anchor: middle; dominant-baseline: middle; }
-.map-label-name {
-  font-size: 11px;
+/* Etiquettes : encre sur halo clair, lisibles sur toutes les teintes. Corps
+   en unites du dessin (600 de large) : 13 donne 11 px a la taille M. */
+.map-label-name, .map-label-val {
+  font-size: 13px;
   font-weight: 700;
-  fill: var(--c-surface);
+  fill: var(--c-encre);
   paint-order: stroke;
-  stroke: var(--c-encre);
-  stroke-width: 2.4;
+  stroke: var(--c-surface);
+  stroke-width: 3;
   stroke-linejoin: round;
 }
-.map-label-name.dark { fill: var(--c-texte); stroke: var(--c-surface); }
-.map-label-val {
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--c-surface);
-  paint-order: stroke;
-  stroke: var(--c-encre);
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-}
-.map-label-val.dark { fill: var(--c-texte); stroke: var(--c-surface); }
-.map-label.tiny .map-label-name { font-size: 11px; }
-.map-label.tiny .map-label-val { font-size: 11px; }
-.map-pda-marker { pointer-events: none; fill: var(--c-accent); stroke: var(--c-surface); stroke-width: 1.2; }
+.map-label-val { font-weight: 600; }
 /* Apercu ministeriel */
 .ph-exec { background: var(--c-surface); border: 1px solid var(--c-trait); padding: 18px 22px; margin-bottom: 0; }
 .exec-tabs {
@@ -1155,9 +1122,6 @@ body.mural .subprog { font-size: 16px; }
 .mini-spark { width: 100%; height: 32px; display: block; }
 /* Bascule de mode de la carte */
 .map-mode-toggle {
-  position: absolute;
-  top: 12px;
-  right: 12px;
   background: var(--c-surface);
   border: 1px solid var(--c-trait);
   border-radius: 4px;
@@ -1182,9 +1146,6 @@ body.mural .subprog { font-size: 16px; }
 .mm-btn.on { background: var(--c-accent); color: var(--c-surface); }
 .mm-btn.on:hover { background: var(--c-accent); }
 .map-legend {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
   background: var(--c-surface);
   border: 1px solid var(--c-trait);
   border-radius: 4px;
@@ -1202,16 +1163,15 @@ body.mural .subprog { font-size: 16px; }
 .leg-item:last-child { margin-bottom: 0; }
 .leg-dot { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
 .map-info {
-  position: absolute;
-  top: 60px;
-  right: 16px;
   background: var(--c-surface);
   border: 1px solid var(--c-trait);
   border-radius: 4px;
   padding: 10px 12px;
-  min-width: 195px;
-  z-index: 5;
+  width: 230px;
+  box-sizing: border-box;
 }
+.map-info-row { gap: 10px; }
+.map-info-val { text-align: right; }
 .map-info-tag { font-size: 12px; font-weight: 700; color: var(--c-accent); margin-bottom: 2px; }
 .map-info-name { font-size: 14px; font-weight: 700; color: var(--c-encre); margin-bottom: 6px; }
 .map-info-row {
@@ -1237,14 +1197,14 @@ body.mural .subprog { font-size: 16px; }
 }
 /* Barres */
 .bar-list { display: flex; flex-direction: column; gap: 5px; }
-.bar-row { display: grid; grid-template-columns: 150px 1fr 56px; align-items: center; gap: 10px; padding: 4px 0; }
+/* libelle entier sur deux lignes au besoin, jamais tronque */
+.bar-row { display: grid; grid-template-columns: minmax(150px, 36%) minmax(0, 1fr) 72px; align-items: center; gap: 10px; padding: 4px 0; }
 .bar-label {
   font-size: 12px;
   color: var(--c-texte);
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .bar-track { height: 8px; background: var(--c-surface-2); border-radius: 4px; position: relative; overflow: visible; }
 .bar-fill { height: 100%; border-radius: 4px; background: var(--c-accent); }
@@ -1268,6 +1228,7 @@ body.mural .subprog { font-size: 16px; }
 .bar-val.red { color: var(--c-critique); }
 /* Courbes */
 .chart-svg { width: 100%; height: 200px; }
+.chart-svg.chart-svg-large { height: auto; }
 .chart-legend { display: flex; gap: 14px; padding: 6px 0 0 0; flex-wrap: wrap; }
 .cl-item { font-size: 12px; color: var(--c-texte); }
 .cl-mark { width: 16px; height: 2px; border-radius: 2px; }
@@ -1284,6 +1245,8 @@ body.mural .subprog { font-size: 16px; }
 }
 .dt td { padding: 9px 10px; border-bottom: 1px solid var(--c-trait); color: var(--c-texte); }
 .dt td.num { text-align: right; font-weight: 600; }
+/* en-tete de colonne numerique aligne sur ses valeurs */
+.dt th.num, .dt th.tv-num, .ec-tbl th.num { text-align: right; }
 .dt td.l { font-weight: 600; color: var(--c-encre); }
 .dt tr:hover td { background: var(--c-accent-pale); }
 .dt tr:last-child td { border-bottom: none; }
@@ -1436,14 +1399,6 @@ body.mural .subprog { font-size: 16px; }
   .kpi-label { font-size: 12px; }
   .grid-2 { grid-template-columns: 1fr; }
   .card-title { font-size: 14px; }
-  .pda-tabs {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-  .pda-tab { flex-shrink: 0; white-space: nowrap; font-size: 12px; padding: 8px 11px; }
   .pda-prov-grid { grid-template-columns: 1fr; gap: 10px; }
   .pda-prov-card { padding: 14px; }
   .fb-badge { width: 100%; justify-content: flex-start; }
@@ -1462,18 +1417,14 @@ body.mural .subprog { font-size: 16px; }
     max-width: 100%;
     order: 3;
   }
-  .map-label-name { font-size: 11px; stroke-width: 2; }
-  .map-label-val { font-size: 11px; stroke-width: 2; }
-  .map-label.tiny .map-label-name { font-size: 11px; }
-  .map-label.tiny .map-label-val { font-size: 11px; }
-  .map-info { position: static; margin-bottom: 10px; min-width: 0; width: 100%; order: 5; }
-  .map-legend { position: static; margin-top: 10px; width: 100%; box-sizing: border-box; order: 4; }
-  .map-toolbar { position: static; order: 1; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+  .map-info { margin-bottom: 10px; min-width: 0; width: 100%; order: 5; }
+  .map-legend { margin-top: 10px; width: 100%; box-sizing: border-box; order: 4; }
+  .map-toolbar { order: 1; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
   .map-tb-group { height: 30px; }
   .map-tb-btn { min-width: 30px; padding: 0 8px; font-size: 12px; }
   .map-tb-label { padding: 0 7px; font-size: 12px; }
   .map-tb-zoom-pct { min-width: 44px; padding: 0 7px; font-size: 12px; }
-  .map-mode-toggle { position: static; align-self: flex-end; order: 2; margin-bottom: 10px; }
+  .map-mode-toggle { align-self: flex-end; order: 2; margin-bottom: 10px; }
   .mm-btn { padding: 5px 10px; font-size: 12px; }
   .prov-banner { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; }
   .prov-banner-clear { font-size: 12px; padding: 6px 10px; }
@@ -1483,9 +1434,6 @@ body.mural .subprog { font-size: 16px; }
   .ph-title { font-size: 17px; }
   .kpi-value { font-size: 22px; }
   .map-wrap { padding: 12px 8px; }
-  .map-label-name { font-size: 11px; stroke-width: 1.6; }
-  .map-label-val { font-size: 11px; stroke-width: 1.6; }
-  .map-label.tiny { display: none; }
   .map-toolbar { gap: 5px; margin-bottom: 6px; }
   .map-tb-label { display: none; }
   .map-tb-group { height: 28px; }
@@ -1560,6 +1508,8 @@ body.mural .subprog { font-size: 16px; }
   border-top: 1px solid var(--c-surface-2);
 }
 .chart-values th { text-align: left; color: var(--c-accent); font-weight: 600; white-space: nowrap; }
+.chart-values th[scope="col"] { text-align: center; }
+.chart-values-defile { overflow-x: auto; }
 .seuils-defile { max-height: 240px; overflow-y: auto; border: 1px solid var(--c-trait); border-radius: 4px; }
 .seuils-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .seuils-table th {
@@ -1728,7 +1678,8 @@ body.atelier-actif #zone-impression .chart-values-toggle {
 }
 /* Pastilles de statut */
 .pill.green { background: var(--c-ok-pale); color: var(--c-ok); }
-.pill.yellow { background: var(--c-attention-pale); color: var(--c-attention); }
+/* jaune : texte a l'encre, la teinte de statut est portee par le fond */
+.pill.yellow { background: var(--c-attention-pale); color: var(--c-encre); }
 .pill.orange { background: var(--c-vigilance-pale); color: var(--c-vigilance); }
 .pill.red { background: var(--c-critique-pale); color: var(--c-critique); }
 .pill.na { background: var(--c-nd-pale); color: var(--c-discret); }
@@ -1748,7 +1699,8 @@ body.atelier-actif #zone-impression .chart-values-toggle {
 .kpi.red    .kpi-label::before { background: var(--c-critique); }
 .kpi .kpi-value { color: var(--c-encre); font-weight: 600; }
 .kpi.green .kpi-value, .kpi.yellow .kpi-value, .kpi.orange .kpi-value, .kpi.red .kpi-value { color: var(--c-encre); }
-.kpi.na .kpi-value { color: var(--c-discret); }
+/* sans statut, la valeur reste a l'encre ; seule la donnee absente est grisee */
+.kpi .kpi-value.nd { color: var(--c-discret); }
 .map-prov.rag-na { fill: var(--c-trait); }
 .pp.on { background: var(--c-accent); color: var(--c-surface); }
 .tbl-s th { border-bottom: 1px solid var(--c-trait); color: var(--c-discret); }
@@ -1871,7 +1823,7 @@ body.atelier-actif #zone-impression .chart-values-toggle {
   vertical-align: 1px;
 }
 .fn-det { font-size: 12px; font-weight: 400; color: var(--c-discret); line-height: 1.4; margin-top: 2px; }
-.fn-tbl .fn-v {
+.fn-tbl .fn-v { min-width: 72px;
   text-align: right;
   white-space: nowrap;
   font-weight: 700;
@@ -1879,7 +1831,7 @@ body.atelier-actif #zone-impression .chart-values-toggle {
   padding-right: 10px;
 }
 .fn-cible { font-weight: 400; color: var(--c-discret); }
-.fn-s { font-size: 12px; color: var(--c-discret); text-align: right; white-space: nowrap; }
+.fn-s { width: 30%; font-size: 12px; color: var(--c-discret); text-align: right; overflow-wrap: anywhere; padding-left: 8px; }
 .fn-pt {
   display: inline-block;
   width: 9px;
@@ -2393,15 +2345,6 @@ tr.test-ns td { opacity: 0.5; }
 .cf-dist.niv-modere { fill: var(--c-attention); }
 .cf-dist.niv-faible { fill: var(--c-ok); }
 .cf-coeur { fill: var(--c-critique); stroke: var(--c-surface); stroke-width: 1.5; }
-.cf-etiq {
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--c-critique);
-  paint-order: stroke;
-  stroke: var(--c-surface);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
 .cl-pastille.cl-hors { background: var(--c-surface-2); border: 1px solid var(--c-trait); }
 /* Analyse pluviometrie */
 .pl-verdict { background: var(--c-surface-2); border-radius: 4px; padding: 14px 18px; margin-bottom: 16px; }
@@ -2715,7 +2658,6 @@ tr.test-ns td { opacity: 0.5; }
   .sr-epi-v { font-size: 19px; top: -24px; }
   .sr-epi-leg, .chol-legende, .chol-legende span, .pl-lg { font-size: 18px !important; gap: 16px; }
   .chol-carte { max-height: 175px; }
-  .cf-etiq { font-size: 22px !important; }
   .sr-rep { gap: 14px; }
   .sr-rep-l { grid-template-columns: 190px 1fr 140px; }
   .sr-rep-lib, .sr-rep-val, .sr-rep-pct { font-size: 20px; }
@@ -2884,6 +2826,9 @@ tr.test-ns td { opacity: 0.5; }
   border: 1px solid var(--c-trait);
   border-radius: 4px;
   padding: 4px 10px;
+  display: inline-block;
+  white-space: nowrap;
+  margin: 2px 0;
 }
 .cid-src em { font-style: normal; font-weight: 500; opacity: .75; margin-left: 5px; }
 .cid-src.off { opacity: .45; }
@@ -3278,12 +3223,7 @@ body.mural .kpi-grid.g6 .kpi-label { font-size: 12px; }
   .g-2-1 { grid-template-columns: 1fr; }
 }
 @media (min-width: 1101px) {
-  .g-2-1 { grid-template-columns: 1.6fr 1fr; }
-}
-/* Ecran etroit : carte a largeur de dessin */
-@media (max-width: 900px) {
-  .cid-carte-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .cid-carte-wrap > svg[viewBox] { min-width: 600px; }
+  .g-2-1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 }
 /* Carte pays en pleine largeur */
 .cid-fig-carte { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; }
@@ -3316,9 +3256,9 @@ body.mural .kpi-grid.g6 .kpi-label { font-size: 12px; }
   .ck2-count { text-align: left; }
   .ck2-srcs { display: block; line-height: 1.9; }
 }
-/* Plancher de hauteur de la carte */
+/* Hauteur de la carte pays bornee a l'ecran */
 @media (min-width: 1100px) {
-  .cid-fig-carte { height: clamp(740px, 76vh, 900px); width: auto; max-width: 100%; margin: 0 auto; display: block; }
+  .cid-fig-carte { height: auto; width: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; display: block; }
 }
 
 /* ---------- Grilles restantes sur petit ecran ---------- */

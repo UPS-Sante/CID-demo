@@ -60,11 +60,11 @@ const FONC_REF = [
       src: "SIGL · DGPML",
       det: "Produit de la prise en charge de l'hémorragie du post-partum." },
     { p: "personnel", k: "sr_acc_qual", l: "Personnel qualifié à l'accouchement", nec: true, cible: 80,
-      src: "SMI.csv · DHIS2" },
+      src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
     { p: "presta", k: "sr_cpn1", l: "Recrutement prénatal", nec: false, cible: 95,
-      src: "SMI.csv · DHIS2" },
+      src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
     { p: "presta", k: "sr_cpn4", l: "Suivi prénatal complet", nec: false, cible: 65,
-      src: "SMI.csv · DHIS2" },
+      src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
     { p: "plateau", k: "sr_hd", l: "Hôpitaux de district en état de recevoir", nec: false, cible: 80,
       src: "Relevé DIEM, annuel" },
     { p: "info", k: "sr_comp_rma", l: "Complétude du rapportage RMA", nec: false, cible: 95,
@@ -77,7 +77,7 @@ const FONC_REF = [
     { p: "personnel", l: "Prestataires formés à l'insertion des méthodes de longue durée", nec: true,
       src: "IHRIS · DRH et DSR" },
     { p: "presta", k: "pf_prev", l: "Prévalence contraceptive", nec: false, cible: 30,
-      src: "SMI.csv · DHIS2" },
+      src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
     { p: "presta", k: "pf_accept_pp", l: "Acceptation du post-partum immédiat", nec: false, cible: 30,
       src: "Relevé provincial DSR, médiane non pondérée des provinces au national" },
     { p: "info", l: "Ventilation par méthode disponible", nec: false,
@@ -117,6 +117,8 @@ function foncCoul(s) { return { ok: PAL.ok, reserve: PAL.attention, ko: PAL.crit
 function foncPl(n, sing, plur) { return n + " " + (n > 1 ? plur : sing); }
 
 /* ---- periode ---- */
+/* Mois en clair en debut de phrase (Juin 2026). */
+function foncMoisPhrase(p) { const t = cidMois(p); return t.charAt(0).toUpperCase() + t.slice(1); }
 function foncPer() { const p = cidPerCourante(); return p > CID_PLAFOND ? CID_PLAFOND : p; }
 function foncNomProv(pid) { return PROV_CANON[pid] || null; }
 
@@ -332,7 +334,7 @@ function foncVide(S) {
 }
 function foncPageVide(crumbs, titre, actif, S, opts) {
   return { crumbs: crumbs, html: '<div class="ph"><div class="ph-tag">Fonctionnalité · UPS-Santé</div>'
-    + '<div class="ph-title">' + titre + '</div><div class="ph-sub">' + cidMois(foncPer()) + ' · ' + foncPortee(S) + '.</div></div>'
+    + '<div class="ph-title">' + titre + '</div><div class="ph-sub">' + foncMoisPhrase(foncPer()) + ' · ' + foncPortee(S) + '.</div></div>'
     + '<div class="content">' + foncFil(actif) + foncBarre(S, opts) + foncVide(S) + '</div>' };
 }
 
@@ -353,7 +355,7 @@ VIEWS["fonc-vue"] = () => {
     if (x.etat === "nd") return foncNd();
     const v = cidPct(x.v, 1);
     if (x.etat === "hb") return v;
-    return v + `<span class="fn-cible"> / cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, 0)}</span>`;
+    return v + `<span class="fn-cible vo-cible">cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, 0)}</span>`;
   };
   const carte = (p) => {
     const V = p.v;
@@ -368,7 +370,7 @@ VIEWS["fonc-vue"] = () => {
       <table class="fn-tbl"><tbody>
         ${V.e.map(x => `<tr class="e-${x.etat}">
           <td class="fn-e"><span class="vo-e-${x.etat}" title="${FONC_ETAT_LIB[x.etat]}"></span></td>
-          <td class="fn-l">${x.c.l}${x.c.nec ? '<span class="fn-nec">nécessaire</span>' : ""}
+          <td class="fn-l"><span class="vo-sr">Condition ${FONC_ETAT_LIB[x.etat]} : </span>${x.c.l}${x.c.nec ? '<span class="fn-nec">nécessaire</span>' : ""}
             ${x.c.det ? `<div class="fn-det">${x.c.det}</div>` : ""}</td>
           <td class="fn-v">${valeur(x)}</td>
           <td class="fn-s">${x.c.src}</td></tr>`).join("")}
@@ -379,17 +381,17 @@ VIEWS["fonc-vue"] = () => {
   return { crumbs, html: `
     <div class="ph"><div class="ph-tag">Fonctionnalité · UPS-Santé</div>
       <div class="ph-title">État de fonctionnalité des programmes</div>
-      <div class="ph-sub">${foncRegle()} ${cidMois(foncPer())} · ${foncPortee(S)}.</div></div>
+      <div class="ph-sub">${foncRegle()} ${foncMoisPhrase(foncPer())} · ${foncPortee(S)}.</div></div>
     <div class="content">
       ${foncFil("fonc-vue")}
       ${foncBarre(S, {})}
       <div class="kpi-grid">
-        ${kpi("Programmes examinés", cidNb(R.length), "", "Programmes du référentiel sur le périmètre retenu", "", "flat", "")}
-        ${kpi("Conditions exploitables", cidNb(nMesC), " /" + nTotC, (nTotC ? cidPct(nMesC / nTotC * 100, 1) : "ND") + " du référentiel",
+        ${kpi("Programmes examinés", rhiNb(R.length), "", "Programmes du référentiel sur le périmètre retenu", "", "flat", "")}
+        ${kpi("Conditions exploitables", rhiNb(nMesC), " / " + nTotC, (nTotC ? cidPct(nMesC / nTotC * 100, 1) : "ND") + " du référentiel",
           foncPl(nTotC - nMesC, "condition non mesurée ou hors bornes", "conditions non mesurées ou hors bornes"), "flat", "")}
-        ${kpi("Programmes dont la fonctionnalité est établie", cidNb(nEtabli), " /" + R.length,
+        ${kpi("Programmes dont la fonctionnalité est établie", rhiNb(nEtabli), " / " + R.length,
           "Conditions nécessaires toutes mesurées et remplies", "", "flat", "")}
-        ${kpi("Conditions nécessaires non exploitables", cidNb(nNecNd), "",
+        ${kpi("Conditions nécessaires non exploitables", rhiNb(nNecNd), "",
           "Chacune suspend le verdict de son programme", "", "flat", nNecNd ? "red" : "green")}
       </div>
       <div class="fn-grille">${R.map(carte).join("")}</div>
@@ -472,7 +474,7 @@ VIEWS["fonc-dd"] = () => {
     <div class="ph"><div class="ph-tag">Analyse approfondie · Fonctionnalité</div>
       <div class="ph-title">Analyse approfondie de la fonctionnalité</div>
       <div class="ph-sub">${mesC} des ${totC} conditions sont exploitables, dont ${necMes} des ${necTot} conditions nécessaires.
-        ${cidMois(per)} · ${foncPortee(S)}.</div></div>
+        ${foncMoisPhrase(per)} · ${foncPortee(S)}.</div></div>
     <div class="content">
       ${foncFil("fonc-dd")}
       ${foncBarre(S, {})}
@@ -531,8 +533,6 @@ function foncCoulCarte(a, mode) {
   return foncCoul(a.statut);
 }
 const FONC_ABR = { ok: "Fonct.", reserve: "Réserve", ko: "Non f.", nd: "Non ét." };
-const FONC_NOM_COURT = { "Logone-Occidental": "Logone-Occ.", "Logone-Oriental": "Logone-Or.",
-  "Mayo-Kebbi-Ouest": "Mayo-Kebbi-O.", "Mayo-Kebbi-Est": "Mayo-Kebbi-E.", "Ennedi-Ouest": "Ennedi-O.", "Ennedi-Est": "Ennedi-E." };
 function foncCarteSVG(par, mode) {
   const ids = Object.keys(PROVINCE_PATHS);
   const paths = ids.map(function (id) {
@@ -544,15 +544,11 @@ function foncCarteSVG(par, mode) {
       + ' onclick="window.__foncProv=\'' + id + '\';selectSub(\'fonc\',\'fonc-suivi\')"'
       + ' onkeydown="if(event.key===\'Enter\'){window.__foncProv=\'' + id + '\';selectSub(\'fonc\',\'fonc-suivi\')}"><title>' + t + '</title></path>';
   }).join("");
-  const lab = ids.map(function (id) {
-    const ctr = CID_CENTROIDES[id]; if (!ctr) return "";
+  const lab = rhiEtiqCarte(ids.filter(function (id) { return CID_CENTROIDES[id]; }).map(function (id) {
     const a = par[id];
-    const txt = !a ? "ND" : mode === "instr" ? cidPctTexte(a.pInstr, 0) : mode === "remplies" ? cidPctTexte(a.pRemp, 0) : FONC_ABR[a.statut];
-    const nom = FONC_NOM_COURT[cidProvNom(id)] || cidProvNom(id);
-    return '<g class="cid-map-lbl" pointer-events="none" aria-hidden="true">'
-      + '<text x="' + ctr[0] + '" y="' + (ctr[1] - 5) + '" text-anchor="middle">' + nom + '</text>'
-      + '<text x="' + ctr[0] + '" y="' + (ctr[1] + 10) + '" text-anchor="middle" class="v">' + txt + '</text></g>';
-  }).join("");
+    return { x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id),
+      val: !a ? "ND" : mode === "instr" ? cidPctTexte(a.pInstr, 0) : mode === "remplies" ? cidPctTexte(a.pRemp, 0) : FONC_ABR[a.statut] };
+  }));
   return '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte">' + paths + lab + '</svg>';
 }
 function foncLegende(mode) {
@@ -604,18 +600,18 @@ function foncPortee(S) {
 /* ---- graphique de serie (partage avec les vues PEV, DSR et DPSIS) ---- */
 function foncSerieSVG(series, mois, ymax, fmt) {
   fmt = fmt || cidMoisC;
-  const W = 860, H = 210, ml = 32, mr = 26, mt = 12, mb = 30;
+  const W = 860, H = 220, ml = 40, mr = 26, mt = 12, mb = 32;
   const n = mois.length, iw = W - ml - mr, ih = H - mt - mb;
   let toutes = [];
   series.forEach(function (s) { toutes = toutes.concat(s.v.filter(function (x) { return x != null; })); });
-  let mx = Math.max(1, ymax || 0, toutes.length ? Math.max.apply(null, toutes) : 0);
-  mx = Math.ceil(mx / 4) * 4;
+  const g = rhiGrad(0, Math.max(1, ymax || 0, toutes.length ? Math.max.apply(null, toutes) : 0), 6);
+  const mx = g.haut;
   const X = function (i) { return ml + (n <= 1 ? iw / 2 : i * iw / (n - 1)); };
   const Y = function (v) { return mt + ih - (v / mx) * ih; };
-  const grille = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
-    const y = mt + ih - f * ih;
-    return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="' + PAL.traitLeger + '" stroke-width="1"/>'
-      + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="9.5" fill="' + PAL.discret + '">' + cidNb(mx * f, 0) + '</text>';
+  const grille = g.ticks.map(function (v) {
+    const y = Y(v);
+    return '<line x1="' + ml + '" y1="' + y.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + y.toFixed(1) + '" stroke="' + PAL.traitLeger + '" stroke-width="1"/>'
+      + '<text x="' + (ml - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="' + PAL.discret + '">' + rhiNb(v, g.dec) + '</text>';
   }).join("");
   const traces = series.map(function (s) {
     let d = "", ouvert = false;
@@ -630,9 +626,10 @@ function foncSerieSVG(series, mois, ymax, fmt) {
     return '<path d="' + d.trim() + '" fill="none" stroke="' + s.coul + '" stroke-width="2" stroke-linejoin="round"/>' + pts;
   }).join("");
   const axe = mois.map(function (m, i) {
-    if (i % 3 !== 0 && i !== n - 1) return "";
+    /* un mois sur trois et le dernier, sans libelle trop proche du dernier */
+    if (i !== n - 1 && (i % 3 !== 0 || n - 1 - i < 3)) return "";
     const anc = i === n - 1 ? "end" : "middle";
-    return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + anc + '" font-size="9.5" fill="' + PAL.discret + '">' + fmt(m) + '</text>';
+    return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="' + anc + '" font-size="11.5" fill="' + PAL.discret + '">' + fmt(m) + '</text>';
   }).join("");
   const leg = series.map(function (s) { return '<span><i style="background:' + s.coul + '"></i>' + s.lib + '</span>'; }).join("");
   const titre = series.map(function (s) { return s.lib; }).join(", ") + ", " + (n ? fmt(mois[0]) + " à " + fmt(mois[n - 1]) : "");
@@ -717,18 +714,18 @@ VIEWS["fonc-carte"] = function () {
   return { crumbs: crumbs, html: ''
     + '<div class="ph"><div class="ph-tag">Fonctionnalité · lecture provinciale</div>'
     + '<div class="ph-title">Fonctionnalité par province</div>'
-    + '<div class="ph-sub">Barème national appliqué à chaque province. ' + cidMois(per) + ' · ' + foncPortee(S) + '.</div></div>'
+    + '<div class="ph-sub">Barème national appliqué à chaque province. ' + foncMoisPhrase(per) + ' · ' + foncPortee(S) + '.</div></div>'
     + '<div class="content">'
     + foncFil("fonc-carte")
     + foncBarre(S, { mode: true })
     + '<div class="kpi-grid">'
-    + kpi("Provinces où la fonctionnalité est établie", cidNb(etabli), " /" + ids.length,
+    + kpi("Provinces où la fonctionnalité est établie", rhiNb(etabli), " / " + ids.length,
         "Conditions nécessaires mesurées et remplies", "", "flat", "")
-    + kpi("Conditions exploitables par province", med == null ? null : cidNb(med, 1), " %",
+    + kpi("Conditions exploitables par province", med == null ? null : rhiNb(med, 1), " %",
         "Médiane des " + ids.length + " provinces · " + nTotRef + " conditions au référentiel", "", "flat", "")
-    + kpi("Provinces sans aucune mesure", cidNb(aucune), "",
+    + kpi("Provinces sans aucune mesure", rhiNb(aucune), "",
         "Aucune condition du référentiel mesurée", "", "flat", aucune ? "red" : "")
-    + kpi("Conditions nécessaires exploitables", cidNb(necMesP), " /" + necTotP,
+    + kpi("Conditions nécessaires exploitables", rhiNb(necMesP), " / " + necTotP,
         "Cumul sur les provinces du périmètre retenu", "", "flat", "")
     + '</div>'
     + card("Carte de la fonctionnalité", ids.length + " provinces · " + cidMois(per) + " · " + nomP
@@ -770,7 +767,7 @@ VIEWS["fonc-suivi"] = function () {
     return { p: p, v: v, bascules: bascules, nEtab: nEtab,
       html: '<div class="fn-fr"><div class="fn-fr-t"><strong>' + p.lib + '</strong><span>' + p.prog + ' · ' + p.dir + '</span></div>'
         + '<div class="fn-tl" role="img" aria-label="' + p.lib + ', verdict au dernier mois : ' + v[v.length - 1].lib + '">' + cases + '</div>'
-        + '<div class="fn-fr-m">' + cidMoisC(mois[0]) + ' à ' + cidMoisC(mois[mois.length - 1]) + ' · '
+        + '<div class="fn-fr-m">' + foncMoisPhrase(mois[0]) + ' à ' + cidMois(mois[mois.length - 1]) + ' · '
         + v[v.length - 1].nMes + ' des ' + v[v.length - 1].nTot + ' conditions exploitables au dernier mois</div></div>' };
   });
 
@@ -817,13 +814,13 @@ VIEWS["fonc-suivi"] = function () {
     + foncFil("fonc-suivi")
     + barre
     + '<div class="kpi-grid">'
-    + kpi("Conditions exploitables au dernier mois", cidNb(derMes), " /" + totC,
+    + kpi("Conditions exploitables au dernier mois", rhiNb(derMes), " / " + totC,
         "Conditions du référentiel sur le périmètre retenu : " + totC, "", "flat", "")
-    + kpi("Évolution sur la fenêtre", (ecart > 0 ? "+" : "") + cidNb(ecart), " conditions",
+    + kpi("Évolution sur la fenêtre", (ecart > 0 ? "+" : "") + rhiNb(ecart), " conditions",
         "Écart entre le premier et le dernier mois", "", "flat", "")
-    + kpi("Changements de verdict", cidNb(chg), "",
+    + kpi("Changements de verdict", rhiNb(chg), "",
         "Tous programmes du périmètre, sur " + prof + " mois", "", "flat", "")
-    + kpi("Programmes établis au dernier mois", cidNb(nEtabDer), " /" + F.length,
+    + kpi("Programmes établis au dernier mois", rhiNb(nEtabDer), " / " + F.length,
         "Conditions nécessaires mesurées et remplies", "", "flat", "")
     + '</div>'
     + card("Frise des verdicts", "Un mois par case, du plus ancien au plus récent",

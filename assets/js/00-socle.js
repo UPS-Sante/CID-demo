@@ -23,7 +23,8 @@ function palStatut(s, pale) {
    pour les milliers, "ND" pour toute valeur absente ou non finie. */
 function cidNb(x, dec = 0) {
   if (x === null || x === undefined || x === "" || !Number.isFinite(Number(x))) return "ND";
-  return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/\u202f|\u00a0/g, "\u202f");
+  return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    .replace(/\u202f|\u00a0/g, "\u202f").replace(/^-(?=\d)/, "\u2212");
 }
 
 /* Taux en pourcentage. Au-dela de 100 % la valeur reste affichee telle quelle
@@ -45,4 +46,25 @@ function cidPctTexte(x, dec = 1) {
 function cidEsc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* Nom de province a l'affichage : toute graphie lue dans un fichier
+   (sans accents, sans traits d'union, variantes) est ramenee au nom du
+   referentiel PROVINCES. Un nom non reconnu est rendu tel quel. */
+const CID_ALIAS_PROVINCE = {
+  "barh el gazal": "bahr el gazel", "barh el gazel": "bahr el gazel", "bahr el gazal": "bahr el gazel",
+  "bahr el ghazal": "bahr el gazel", "barh el ghazal": "bahr el gazel", "beg": "bahr el gazel",
+  "n djamena": "n djamena", "ndjamena": "n djamena", "ville de n djamena": "n djamena",
+  "guerra": "guera", "wadifira": "wadi fira"
+};
+function cidCleNom(t) {
+  return String(t == null ? "" : t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function cidNomProvince(nom) {
+  if (nom == null) return "ND";
+  let k = cidCleNom(nom);
+  k = CID_ALIAS_PROVINCE[k] || k;
+  const p = (typeof PROVINCES !== "undefined" ? PROVINCES : []).find(x => cidCleNom(x.name) === k || x.id.toLowerCase() === k);
+  return p ? p.name : String(nom);
 }

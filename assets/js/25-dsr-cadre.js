@@ -13,21 +13,21 @@
 const DSR_RETENUS = [
   /* Sante maternelle */
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de mortalité maternelle en milieu hospitalier", calc: { num: "Décès maternels survenus en formation sanitaire, multipliés par 100 000", den: "Naissances vivantes en formation sanitaire" }, tuile: { cible: 700, inverse: true }, ajout: true,
-    code: "mort_mat_hosp", niv: "national et provincial", unite: "/100 000", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "mort_mat_hosp", niv: "national et provincial", unite: "/100 000", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 1", calc: { num: "Femmes enceintes vues au moins une fois en consultation prénatale", den: "Grossesses attendues sur la période" }, tuile: { cible: 95, inverse: false }, ajout: false,
-    code: "cpn1", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "cpn1", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 4", calc: { num: "Femmes enceintes ayant effectué au moins quatre consultations prénatales", den: "Grossesses attendues sur la période" }, tuile: { cible: 65, inverse: false }, ajout: false,
-    code: "cpn4", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial",
+    code: "cpn4", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR",
     voisin: "Le relevé national reste sous 3 % sur toute la série, incompatible avec la CPN 1 du même mois : écart signalé à la DPSIS, affiché sans correction." },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux d'accouchements assistés par personnel qualifié", calc: { num: "Accouchements assistés par un personnel de santé qualifié", den: "Accouchements attendus sur la période" }, tuile: { cible: 70, inverse: false }, ajout: false,
-    code: "acc_qualifie", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "acc_qualifie", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de césarienne", calc: { num: "Césariennes réalisées", den: "Naissances attendues sur la période" }, tuile: { cible: null, inverse: false, plage: [5, 15] }, ajout: false,
-    code: "cesarienne", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "cesarienne", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé maternelle", lib: "Proportion des femmes référées pour complications obstétricales", calc: { num: "Femmes référées vers un niveau supérieur pour complication obstétricale", den: "Femmes ayant présenté une complication obstétricale" }, ajout: true,
     code: null, unite: "%", src: "Registre de référence et contre-référence, à extraire du DHIS2",
     voisin: "La série disponible porte la proportion d'accouchements avec complication, qui mesure la survenue et non la référence." },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture en CPoN", calc: { num: "Femmes ayant effectué au moins une consultation postnatale dans les six semaines suivant l'accouchement", den: "Accouchements attendus sur la période" }, tuile: { cible: 70, inverse: false }, ajout: false,
-    code: "cpon", niv: "national", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial",
+    code: "cpon", niv: "national", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR",
     voisin: "Le relevé national dépasse 100 % chaque mois depuis janvier 2026 : dénominateur à reprendre avant toute fixation de cible." },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de létalité des complications obstétricales", calc: { num: "Décès maternels consécutifs à une complication obstétricale", den: "Complications obstétricales prises en charge" }, ajout: true,
     code: null, unite: "%", src: "Décès maternels rapportés au nombre de complications prises en charge, couple de variables à ouvrir dans le DHIS2" },
@@ -37,16 +37,16 @@ const DSR_RETENUS = [
     code: null, unite: "‰", src: "Décès néonatals en structure rapportés aux naissances vivantes institutionnelles, à ouvrir dans le DHIS2",
     voisin: "La mortalité périnatale est disponible : elle agrège mortinaissances et décès de la première semaine, elle ne s'y substitue pas." },
   { dir: "DSR", grp: "Santé de l'enfant", lib: "Taux de décès néonatals précoces, de zéro à sept jours", calc: { num: "Décès de nouveau-nés de zéro à sept jours, multipliés par 1 000", den: "Naissances vivantes" }, tuile: { cible: null, inverse: true }, ajout: true,
-    code: "deces_neonat", niv: "national et provincial", unite: "‰", src: "SMI.csv · DHIS2 national et relevé provincial",
+    code: "deces_neonat", niv: "national et provincial", unite: "‰", src: "Relevé SMI du DHIS2 national et relevé provincial DSR",
     voisin: "Unité déclarée en pourcentage au national et en pour mille au provincial, pour des valeurs du même ordre : définition à trancher entre la DSR et la DPSIS." },
   { dir: "DSR", grp: "Santé de l'enfant", lib: "Proportion de faible poids de naissance", calc: { num: "Nouveau-nés pesant moins de 2 500 grammes à la naissance", den: "Nouveau-nés pesés à la naissance" }, tuile: { cible: null, inverse: true }, ajout: true,
-    code: "faible_poids", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "faible_poids", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé de l'enfant", lib: "Proportion des décès néonatals liés à l'asphyxie", calc: { num: "Décès néonatals dont la cause enregistrée est l'asphyxie", den: "Décès néonatals enregistrés" }, ajout: true,
     code: null, unite: "%", src: "Cause de décès néonatal, champ non codé dans le rapportage actuel" },
 
   /* Planification familiale */
   { dir: "DSR", grp: "Planification familiale", lib: "Prévalence contraceptive, toutes méthodes", calc: { num: "Femmes en âge de procréer utilisant une méthode contraceptive, quelle qu'elle soit", den: "Femmes en âge de procréer" }, tuile: { cible: null, inverse: false }, ajout: false,
-    code: "prev_contra", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national et relevé provincial" },
+    code: "prev_contra", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Planification familiale", lib: "Taux de prévalence contraceptive moderne", calc: { num: "Femmes en âge de procréer utilisant une méthode contraceptive moderne", den: "Femmes en âge de procréer" }, ajout: true,
     code: null, unite: "%", src: "Ventilation par méthode de la prévalence contraceptive, à demander au DHIS2",
     voisin: "La prévalence contraceptive toutes méthodes est disponible et sert de plafond à l'indicateur moderne." },
@@ -85,9 +85,9 @@ const CID_AUTRES = [
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Couverture en Penta 3", calc: { num: "Enfants de moins d'un an ayant reçu la troisième dose de vaccin pentavalent", den: "Enfants de moins d'un an attendus dans la population" },
     code: "Penta3", niv: "national et provincial", unite: "%", src: "RIM PEV · DLMVSE" },
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Couverture de la CPN 1", calc: { num: "Femmes enceintes vues au moins une fois en consultation prénatale", den: "Grossesses attendues sur la période" },
-    code: "cpn1", niv: "national et provincial", unite: "%", src: "SMI.csv · DHIS2 national, relevé DSR" },
+    code: "cpn1", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national, relevé provincial DSR" },
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Mortalité maternelle hospitalière", calc: { num: "Décès maternels survenus en formation sanitaire, multipliés par 100 000", den: "Naissances vivantes en formation sanitaire" },
-    code: "mort_mat_hosp", niv: "national et provincial", unite: "/100 000", src: "SMI.csv · DHIS2 national, relevé DSR" },
+    code: "mort_mat_hosp", niv: "national et provincial", unite: "/100 000", src: "Relevé SMI du DHIS2 national, relevé provincial DSR" },
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Complétude du rapportage RMA", calc: { num: "Rapports mensuels d'activité reçus", den: "Rapports mensuels attendus" },
     code: "rma_comp", niv: "national et provincial", unite: "%", src: "Relevé qualité · DPSIS" },
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Rougeole · taux d'attaque", calc: { num: "Cas de rougeole notifiés, multipliés par 100 000", den: "Population totale" },
@@ -96,7 +96,7 @@ const CID_AUTRES = [
     code: "trac_amox_ad", niv: "national", unite: "unités", src: "Relevé de stocks · DGPML" },
   { dir: "Cabinet du Ministre", grp: "Tableau de bord ministériel", lib: "Quatre tuiles restantes du tableau de bord", calc: { def: "Mode de calcul à définir avec les indicateurs eux-mêmes" },
     code: null, unite: "", src: "Arbitrage du Cabinet sur les indicateurs complétant les six premières tuiles",
-    voisin: "Le tableau de bord est annoncé à dix indicateurs et six sont câblés sur source réelle. Les quatre autres attendent une décision." },
+    voisin: "Le tableau de bord est annoncé à dix indicateurs et six sont branchés sur une source réelle. Les quatre autres attendent une décision." },
 
   /* COUSP : veille cholera */
   { dir: "COUSP", grp: "Riposte au choléra", lib: "Cas cumulés", calc: { def: "Somme des cas notifiés depuis le début de l'épisode, tous districts atteints" },
@@ -201,15 +201,15 @@ function dsrDec(u) { return ["/100 000", "unités", "femmes", "effectif"].includ
    denominateur faux. */
 function dsrHorsBornes(v, u) { return u === "%" && v != null && (v > 100 || v < 0); }
 function dsrFmt(v, u) {
-  if (u === "%" && v != null && v < 0) return cidNb(v, 1) + '\u00a0% <span class="hors-bornes" title="Proportion négative : valeur à revoir">hors bornes</span>';
+  if (u === "%" && v != null && v < 0) return pevNb(v, 1) + '\u00a0% <span class="hors-bornes" title="Proportion négative : valeur à revoir">hors bornes</span>';
   if (u === "%") return cidPct(v, 1);
-  const s = cidNb(v, dsrDec(u));
+  const s = pevNb(v, dsrDec(u));
   return s === "ND" || !u ? s : s + "\u00a0" + u;
 }
 function dsrFmtTexte(v, u) {
-  if (u === "%" && v != null && v < 0) return cidNb(v, 1) + "\u00a0% (hors bornes)";
+  if (u === "%" && v != null && v < 0) return pevNb(v, 1) + "\u00a0% (hors bornes)";
   if (u === "%") return cidPctTexte(v, 1);
-  const s = cidNb(v, dsrDec(u));
+  const s = pevNb(v, dsrDec(u));
   return s === "ND" || !u ? s : s + "\u00a0" + u;
 }
 function dsrMediane(liste) {
@@ -259,10 +259,10 @@ function dsrCibleTexte(code, u) {
   if (!t || t.cible == null) return "Sans cible au registre";
   return "Cible : " + (t.inverse ? "≤ " : "") + dsrFmtCible(t.cible, u);
 }
-/* Ecart en points de pourcentage. */
-function dsrPts(d) { return (d > 0 ? "+" : "") + cidNb(d, 1) + (Math.abs(d) >= 2 ? " pts" : " pt"); }
-/* Periode ecrite en clair : "2025-01 à 2026-06" devient "janv. 25 à juin 26". */
-function dsrPeriodeTexte(s) { return String(s || "ND").replace(/\b(\d{4})-(\d{2})\b/g, (m) => cidMoisC(m)); }
+/* Ecart en points de pourcentage, signe et accorde. */
+function dsrPts(d) { return pevPoints(d, 1, true); }
+/* Periode ecrite en clair : "2025-01 à 2026-06" devient "janvier 2025 à juin 2026". */
+function dsrPeriodeTexte(s) { return String(s || "ND").replace(/\b(\d{4})-(\d{2})\b/g, (m) => cidMois(m)); }
 /* Serie annuelle arrondie pour l'affichage des graphiques. */
 function dsrAnnee(serie, an, dec) {
   const k = Math.pow(10, dec);
@@ -495,7 +495,7 @@ function dsrTableauSources(dir, sansDir) {
 
 /* ---------- vues ---------- */
 VIEWS["dsr-mat"] = () => {
-  const crumbs = ["Santé Reproductive", "Santé maternelle"];
+  const crumbs = ["Santé reproductive", "Santé maternelle"];
   const et = dsrEntete("Santé maternelle · DSR", "Santé maternelle · continuum de soins");
   if (!DSRN) return { crumbs, html: et + DSR_CHARGEMENT };
   const cpn1 = dsrLireNat("cpn1"), cpn4 = dsrLireNat("cpn4"), acc = dsrLireNat("acc_qualifie"),
@@ -519,13 +519,13 @@ VIEWS["dsr-mat"] = () => {
         ${dsrKpiNat("Accouchements assistés", "acc_qualifie", acc)}
         ${dsrKpiNat("Mortalité maternelle hospitalière", "mort_mat_hosp", mm)}
       </div>
-      <div class="g-2-1">
+      <div class="grid-2">
         ${card("Continuum de la grossesse à l'accouchement", "Relevé national · " + cidMois(DSRN.meta.mois_max), renderBars([
           barre("CPN 1", "cpn1", cpn1), barre("CPN 4", "cpn4", cpn4), barre("Acc. assisté", "acc_qualifie", acc),
           barre("GATPA", "gatpa", gatpa), barre("CPoN", "cpon", cpon)
         ]) + (dsrHorsBornes(cpon.v, cpon.u) ? `<div class="dsrv-note">CPoN au-dessus de 100 % : la barre est tronquée à 100 %, la valeur est celle du relevé.</div>` : ""),
-          "Source : " + DSRN.meta.source)}
-        ${card("Mortalité maternelle hospitalière · série nationale", "Pour 100 000 naissances vivantes en formation sanitaire", renderLineChart([
+          "Source : " + pevSource(DSRN.meta.source))}
+        ${card("Mortalité maternelle hospitalière · série nationale", "Pour 100 000 naissances vivantes en formation sanitaire", pevCourbe([
           { name: "2026", data: dsrAnnee(DSRN.indicateurs.mort_mat_hosp.serie, 2026, 0), color: PAL.serie1, style: "solid" },
           { name: "2025", data: dsrAnnee(DSRN.indicateurs.mort_mat_hosp.serie, 2025, 0), color: PAL.serie3, style: "dashed" }
         ]), "")}
@@ -542,7 +542,7 @@ VIEWS["dsr-mat"] = () => {
       ${cidChips(choix.map(([v, l]) => ({ v, l })), "__dsrMatCarte", carteInd)}
       <div class="g-2-1">
         ${card(libCarte + " par province · " + cidMois(prov.per), dsrCibleTexte(carteInd, dsrUniteProv(carteInd)) + " · " + prov.n + " provinces renseignées",
-          DSRP ? dsrCarte(carteInd, prov.val) : '<div class="cid-res-note">Relevé provincial non chargé.</div>', DSRP ? "Source : " + DSRP.meta.source : "")}
+          DSRP ? dsrCarte(carteInd, prov.val) : '<div class="cid-res-note">Relevé provincial non chargé.</div>', DSRP ? "Source : " + pevSource(DSRP.meta.source) : "")}
         ${card(inverse ? "Provinces les plus exposées" : "Provinces les plus éloignées de la cible", libCarte,
           DSRP ? dsrBarresProv(carteInd, prov.val, inverse) : "", "")}
       </div>
@@ -557,7 +557,7 @@ VIEWS["dsr-mat"] = () => {
 };
 
 VIEWS["dsr-neonat"] = () => {
-  const crumbs = ["Santé Reproductive", "Santé néonatale"];
+  const crumbs = ["Santé reproductive", "Santé néonatale"];
   const et = dsrEntete("Santé néonatale · DSR", "Santé néonatale");
   if (!DSRN) return { crumbs, html: et + DSR_CHARGEMENT };
   const nn = dsrLireNat("deces_neonat"), fp = dsrLireNat("faible_poids"), pn = dsrLireNat("mort_perinat");
@@ -576,12 +576,12 @@ VIEWS["dsr-neonat"] = () => {
         ${dsrKpiAttente("Mortalité néonatale intrahospitalière", "décès néonatals en structure rapportés aux naissances vivantes institutionnelles")}
         ${dsrKpiAttente("Part des décès néonatals liés à l'asphyxie", "cause de décès néonatal, champ non codé")}
       </div>
-      <div class="g-2-1">
-        ${card("Décès néonatals précoces et faible poids · séries nationales", "Relevé mensuel, 2026 et 2025", renderLineChart([
+      <div class="grid-2">
+        ${card("Décès néonatals précoces et faible poids · séries nationales", "Relevé mensuel, 2026 et 2025", pevCourbe([
           { name: "Décès néonatals précoces 2026 (" + nn.u + ")", data: dsrAnnee(DSRN.indicateurs.deces_neonat.serie, 2026, 1), color: PAL.serie1, style: "solid" },
           { name: "Faible poids de naissance 2026 (" + fp.u + ")", data: dsrAnnee(DSRN.indicateurs.faible_poids.serie, 2026, 1), color: PAL.serie2, style: "solid" },
           { name: "Décès néonatals précoces 2025 (" + nn.u + ")", data: dsrAnnee(DSRN.indicateurs.deces_neonat.serie, 2025, 1), color: PAL.serie3, style: "dashed" }
-        ]), "Source : " + DSRN.meta.source)}
+        ]), "Source : " + pevSource(DSRN.meta.source))}
         ${card("Limites des deux séries", "Séries voisines et unités déclarées", `
           <table class="tbl-s">
             <tr><th scope="col">Série voisine</th><th scope="col" class="num">Valeur</th><th scope="col">Périmètre</th></tr>
@@ -597,14 +597,14 @@ VIEWS["dsr-neonat"] = () => {
       <div class="g-2-1">
         ${card(libCarte + " par province · " + cidMois(prov.per), prov.n + " provinces renseignées",
           DSRP ? dsrCarte(carteInd, prov.val) : '<div class="cid-res-note">Relevé provincial non chargé.</div>',
-          DSRP ? "Source : " + DSRP.meta.source : "")}
+          DSRP ? "Source : " + pevSource(DSRP.meta.source) : "")}
         ${card("Provinces les plus exposées", libCarte, DSRP ? dsrBarresProv(carteInd, prov.val, true) : "", "")}
       </div>
     </div>` };
 };
 
 VIEWS["dsr-pf"] = () => {
-  const crumbs = ["Santé Reproductive", "Planification familiale"];
+  const crumbs = ["Santé reproductive", "Planification familiale"];
   const et = dsrEntete("Planification familiale · DSR", "Planification familiale");
   if (!DSRN) return { crumbs, html: et + DSR_CHARGEMENT };
   const prev = dsrLireNat("prev_contra"), acc = dsrLireNat("accept_contra");
@@ -633,10 +633,10 @@ VIEWS["dsr-pf"] = () => {
           ${dsrKpiAttente("Formations sanitaires sans rupture d'une méthode traceuse", "SIGL, dénombrement des formations déclarantes et en rupture")}
         </div>`, "")}
       <div class="g-2-1">
-        ${card("Nouvelles acceptantes par mois · 2026", "Somme des provinces déclarantes", renderLineChart([
+        ${card("Nouvelles acceptantes par mois · 2026", "Somme des provinces déclarantes", pevCourbe([
           { name: "Implants et DIU", data: cidAnnee(longues.somme, 2026), color: PAL.serie1, style: "solid" },
           { name: "Pilules et injectables", data: cidAnnee(courtes.somme, 2026), color: PAL.serie2, style: "solid" }
-        ]) + dsrExclusTexte(longues.exclus.concat(courtes.exclus), "femmes"), DSRP ? "Source : " + DSRP.meta.source : "")}
+        ]) + dsrExclusTexte(longues.exclus.concat(courtes.exclus), "femmes"), DSRP ? "Source : " + pevSource(DSRP.meta.source) : "")}
         ${card("Prévalence contraceptive par province · " + cidMois(prevProv.per), prevProv.n + " provinces renseignées",
           DSRP ? dsrCarte("prev_contra", prevProv.val) : '<div class="cid-res-note">Relevé provincial non chargé.</div>', "")}
       </div>
@@ -644,7 +644,7 @@ VIEWS["dsr-pf"] = () => {
 };
 
 VIEWS["dsr-sraj"] = () => {
-  const crumbs = ["Santé Reproductive", "Santé des adolescents"];
+  const crumbs = ["Santé reproductive", "Santé des adolescents"];
   const et = dsrEntete("Santé des adolescents et des jeunes · DSR", "Santé des adolescents");
   if (!DSRP) return { crumbs, html: et + `<div class="ph-sub">Relevé provincial DSR en cours de chargement.</div></div>` };
   const ids = Object.keys(PROV_CANON);
@@ -666,10 +666,10 @@ VIEWS["dsr-sraj"] = () => {
         ${dsrKpi("Part des moins de 19 ans parmi les nouvelles acceptantes", nat.v, "%", `${cidMois(per)} · ${nat.n} provinces déclarant les deux tranches d'âge`)}
       </div>
       <div class="g-2-1">
-        ${card("Recrutement des moins de 19 ans en planification familiale", "Nouvelles acceptantes par mois, 2026, somme des provinces déclarantes", renderLineChart([
+        ${card("Recrutement des moins de 19 ans en planification familiale", "Nouvelles acceptantes par mois, 2026, somme des provinces déclarantes", pevCourbe([
           { name: "Moins de 19 ans", data: cidAnnee(jeunes.somme, 2026), color: PAL.serie1, style: "solid" },
           { name: "20 ans et plus", data: cidAnnee(adultes.somme, 2026), color: PAL.serie3, style: "solid" }
-        ]), "Source : " + DSRP.meta.source + ".")}
+        ]), "Source : " + pevSource(DSRP.meta.source) + ".")}
         ${card("Portée de l'indicateur", "Seule série disponible sur les jeunes", `
           <div class="dsrv-note">La part des moins de 19 ans porte sur les femmes qui adoptent une première méthode. Elle décrit la composition du recrutement et ne rapporte pas les adolescentes couvertes à leur effectif dans la population.</div>
           <div class="dsrv-note">Le relevé déclare deux tranches, moins de 19 ans et 20 ans et plus : la part est calculée sur leur somme, sans savoir où sont comptées les femmes de 19 ans.</div>
@@ -686,7 +686,7 @@ VIEWS["dsr-sraj"] = () => {
 };
 
 VIEWS["dsr-stock"] = () => {
-  const crumbs = ["Santé Reproductive", "Stocks produits SR"];
+  const crumbs = ["Santé reproductive", "Stocks produits SR"];
   const et = dsrEntete("Stocks SR · DSR", "Stocks des produits de santé reproductive");
   if (!DSRP) return { crumbs, html: et + `<div class="ph-sub">Données DSR provinciales en cours de chargement.</div></div>` };
   const PRODS = [["stock_implant", "Implants (Implanon)"], ["stock_noristerat", "Injectables (Noristerat)"], ["stock_oxytocine", "Oxytocine injectable"]];
@@ -714,17 +714,17 @@ VIEWS["dsr-stock"] = () => {
     <div class="content">
       ${cidChips(PRODS.map(([v, l]) => ({ v, l })), "__dsrProd", prod)}
       <div class="kpi-grid">
-        ${kpi("Stock cumulé des provinces", total == null ? null : cidNb(total), "unités", lib + " · " + cidMois(per) + " · " + (S.n[per] || 0) + " provinces",
-          delta == null ? "" : (delta.v >= 0 ? "+" : "") + cidNb(delta.v, 0) + " % sur " + delta.n + " provinces vs " + cidMois(delta.p),
-          delta == null ? "flat" : delta.v >= 0 ? "up" : "down", "na")}
+        ${kpi("Stock cumulé des provinces", total == null ? null : cidNb(total), "unités", lib + " · " + cidMois(per) + " · " + (S.n[per] || 0) + " provinces"
+          + (delta == null ? "" : `<div class="pev-kpi-var">${pevSigne(delta.v, 0)}\u00a0% par rapport à ${cidMois(delta.p)}, sur ${delta.n} provinces</div>`),
+          "", "flat", "na")}
         ${kpi("Provinces renseignées", n, "/ " + ids.length, cidMois(per), "", "flat", "na")}
         ${kpi("Provinces à stock nul", aZero.length, "", aZero.length ? aZero.map(cidProvNom).join(", ") : "aucune", "", "flat", aZero.length ? "orange" : "na")}
-        ${kpi("Série disponible", cidMois(DSRP.meta.mois_min) + " à " + cidMois(DSRP.meta.mois_max), "", "Référence : " + dsrPeriodeTexte(DSRP.meta.n1), "", "flat", "na")}
+        ${kpi("Série disponible", `<span class="pev-kpi-txt">${pevMoisTitre(DSRP.meta.mois_min)} à ${cidMois(DSRP.meta.mois_max)}</span>`, "", "Référence : " + dsrPeriodeTexte(DSRP.meta.n1), "", "flat", "na")}
       </div>
       <div class="g-2-1">
         ${card("Stock par province · " + cidMois(per), "Teinte selon le volume · gris ND",
-          cidCarte(valCarte, { couleur: cidEchelleVolume(valCarte), format: v => v == null ? "ND" : cidNb(v) + " unités" }), "Source : " + DSRP.meta.source)}
-        ${card("Somme des provinces · 2026 et 2025", lib + (nMois.length ? " · " + (Math.min(...nMois) === Math.max(...nMois) ? Math.min(...nMois) + " provinces déclarantes chaque mois" : Math.min(...nMois) + " à " + Math.max(...nMois) + " provinces déclarantes selon le mois") + " en " + an : ""), renderLineChart([
+          cidCarte(valCarte, { couleur: cidEchelleVolume(valCarte), format: v => v == null ? "ND" : cidNb(v) + " unités" }), "Source : " + pevSource(DSRP.meta.source))}
+        ${card("Somme des provinces · 2026 et 2025", lib + (nMois.length ? " · " + (Math.min(...nMois) === Math.max(...nMois) ? Math.min(...nMois) + " provinces déclarantes chaque mois" : Math.min(...nMois) + " à " + Math.max(...nMois) + " provinces déclarantes selon le mois") + " en " + an : ""), pevCourbe([
           { name: "2026", data: cidAnnee(S.somme, 2026), color: PAL.serie1, style: "solid" },
           { name: "2025", data: cidAnnee(S.somme, 2025), color: PAL.serie3, style: "dashed" }
         ]) + dsrExclusTexte(S.exclus, "unités"), "")}

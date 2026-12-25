@@ -1,6 +1,6 @@
 "use strict";
 /* ==============================================================
-   RESSOURCES HUMAINES : FICHIER DONNEES_RH (rh_donnees.json)
+   RESSOURCES HUMAINES : BASE DES EFFECTIFS DE LA DRH (rh_donnees.json)
    Effectifs par province et par statut, rapportes a la population,
    aux structures et aux zones de responsabilite ; agents en formation ;
    correlations entre dotation et indicateurs de service.
@@ -15,15 +15,20 @@ const RH_ETAPES = [
   { id: "rh-apercu",  t: "Aperçu du capital humain", q: "Effectifs et répartition" },
   { id: "rh-repart",  t: "Allocation et écarts",     q: "Écart à la répartition proportionnelle" },
   { id: "rh-statut",  t: "Statuts et continuité",    q: "Contrats hors budget de l'État" },
+  { id: "rh-qualif",  t: "Qualifications",           q: "Effectif par qualification" },
   { id: "rh-form",    t: "Agents en formation",      q: "Spécialisations par programme" },
   { id: "rh-metier",  t: "Personnel par service",    q: "Filières et indicateurs par service" },
-  { id: "rh-service", t: "Effectifs et service",     q: "Dotation et indicateurs de service" }
+  { id: "rh-service", t: "Effectifs et service",     q: "Dotation et indicateurs de service" },
+  { id: "c10-moyens", t: "Intégrations à la fonction publique", q: "Vagues du Chantier 10" }
 ];
+/* Cartes de navigation entre les huit vues RH (fichiers 23, 29, 36). */
 function rhFil(actif) {
-  return '<div class="fn-fil">' + RH_ETAPES.map(e =>
-    '<button class="fn-fil-e' + (e.id === actif ? " on" : "") + '" onclick="selectSub(\'rh\',\'' + e.id + '\')">'
-    + '<span class="fn-fil-x"><span class="fn-fil-t">' + e.t + '</span><span class="fn-fil-q">' + e.q + '</span></span></button>'
-  ).join("") + '</div>';
+  return '<nav class="fn-fil rhi-fil" aria-label="Vues des ressources humaines">' + RH_ETAPES.map(e => {
+    const on = e.id === actif;
+    return '<button type="button" class="fn-fil-e' + (on ? " on" : "") + '"' + (on ? ' aria-current="page"' : "")
+      + ' onclick="selectSub(\'rh\',\'' + e.id + '\')">'
+      + '<span class="fn-fil-x"><span class="fn-fil-t">' + e.t + '</span><span class="fn-fil-q">' + e.q + '</span></span></button>';
+  }).join("") + '</nav>';
 }
 const RH_TAG = "Ressources humaines · DRH";
 function rhAttente(crumbs, titre) { return rhiAttente(crumbs, RH_TAG, titre, RH_ABSENT, "Base des ressources humaines"); }
@@ -38,6 +43,8 @@ function rhMediane(vals) {
   if (!v.length) return null;
   return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
 }
+/* Libelle en milieu de phrase : seule l'initiale passe en minuscule (Penta 3, CPN). */
+function rhMinInit(t) { t = String(t == null ? "" : t); return /^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
 /* Tri croissant sur une cle, valeurs absentes en fin de liste. */
 function rhTri(liste, f) {
   return liste.slice().sort((a, b) => { const x = f(a), y = f(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : x - y; });
@@ -50,11 +57,6 @@ function rhClasses(vals) {
   return [0.2, 0.4, 0.6, 0.8].map(f => v[Math.min(v.length - 1, Math.floor(v.length * f))]);
 }
 function rhClasse(v, bornes) { let k = 0; while (k < bornes.length && v >= bornes[k]) k++; return k; }
-/* Nom court pour les etiquettes de carte (Logone-Occ., Logone-Or., Ennedi-O.). */
-function rhNomCourt(nom) {
-  const ab = { Occidental: "Occ.", Oriental: "Or.", Ouest: "O.", Est: "E." };
-  return nom.replace(/^(Mayo[- ]Kebbi|Logone|Ennedi)[- ](\S+)$/, (m, a, b) => a + "-" + (ab[b] || b));
-}
 function rhCarte(vals, bornes, fmt, titre) {
   const ids = Object.keys(PROVINCE_PATHS);
   const paths = ids.map(id => {
@@ -62,13 +64,8 @@ function rhCarte(vals, bornes, fmt, titre) {
     return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + (v == null ? PAL.ndPale : RHI_SEQ[rhClasse(v, bornes)]) + '" stroke="' + PAL.surface + '" stroke-width="1.4">'
       + '<title>' + cidProvNom(id) + ' · ' + (v == null ? "ND" : fmt(v)) + ' · ' + titre + '</title></path>';
   }).join("");
-  const lab = ids.map(id => {
-    const c = CID_CENTROIDES[id]; if (!c) return "";
-    const nom = rhNomCourt(cidProvNom(id));
-    return '<g class="cid-map-lbl" pointer-events="none"><text x="' + c[0] + '" y="' + (c[1] - 5) + '" text-anchor="middle">'
-      + nom + '</text><text x="' + c[0] + '" y="' + (c[1] + 10) + '" text-anchor="middle" class="v">'
-      + (vals[id] == null ? "ND" : fmt(vals[id])) + '</text></g>';
-  }).join("");
+  const lab = rhiEtiqCarte(ids.filter(id => CID_CENTROIDES[id]).map(id => ({
+    x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id), val: vals[id] == null ? "ND" : fmt(vals[id]) })));
   return '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte par province : ' + titre + '">' + paths + lab + '</svg>';
 }
 function rhLegende(bornes, fmt) {
@@ -96,16 +93,16 @@ VIEWS["rh-apercu"] = function () {
   const vd = P.map(p => p.dens).filter(x => x != null);
   const dMin = vd.length ? Math.min.apply(null, vd) : null, dMax = vd.length ? Math.max.apply(null, vd) : null;
   const b = rhClasses(vd);
-  const fmt = x => cidNb(x, 1);
+  const fmt = x => rhiNb(x, 1);
   const horsN = P.reduce((a, p) => a + rhHors(p), 0) + RH.chu.reduce((a, c) => a + rhHors(c), 0);
   const horsPct = horsN / M.effectif_total * 100;
 
   const tbl = '<table class="dt"><thead><tr><th>Province</th><th class="rhi-r">Agents</th>'
     + '<th class="rhi-r">Pour 10 000 habitants</th><th class="rhi-r">Par structure</th>'
     + '<th class="rhi-r">Par zone de responsabilité</th><th class="rhi-r">Sur budget de l\'État (%)</th></tr></thead><tbody>'
-    + rhTri(P, p => p.dens).map(p => '<tr><td class="l"><strong>' + cidProvNom(p.id) + '</strong></td><td class="num">' + cidNb(p.total) + '</td>'
-        + '<td class="num">' + cidNb(p.dens, 2) + '</td><td class="num">' + cidNb(p.par_fosa, 2) + '</td>'
-        + '<td class="num">' + cidNb(p.par_zr, 2) + '</td><td class="num">' + cidNb(p.part_etat, 1) + '</td></tr>').join("")
+    + rhTri(P, p => p.dens).map(p => '<tr><td class="l"><strong>' + cidProvNom(p.id) + '</strong></td><td class="num">' + rhiNb(p.total) + '</td>'
+        + '<td class="num">' + rhiNb(p.dens, 2) + '</td><td class="num">' + rhiNb(p.par_fosa, 2) + '</td>'
+        + '<td class="num">' + rhiNb(p.par_zr, 2) + '</td><td class="num">' + rhiNb(p.part_etat, 1) + '</td></tr>').join("")
     + '</tbody></table>';
   const rep = RH.statuts.map(s => {
     const n = P.reduce((a, p) => a + p[s.code], 0) + RH.chu.reduce((a, c) => a + c[s.code], 0);
@@ -114,23 +111,23 @@ VIEWS["rh-apercu"] = function () {
   const barres = '<div class="rh-bars">' + rep.map(r =>
     '<div class="rh-bar"><div class="rh-bar-l">' + r.s.lib + '<span>' + r.s.fam + '</span></div>'
     + '<div class="sup-av-g"><i class="' + (r.s.fam === "État" ? "rhi-b1" : "rhi-b2") + '" style="width:' + r.part.toFixed(1) + '%"></i></div>'
-    + '<div class="rh-bar-v"><strong>' + cidNb(r.n) + '</strong><span>' + cidPct(r.part) + '</span></div></div>').join("") + '</div>'
+    + '<div class="rh-bar-v"><strong>' + rhiNb(r.n) + '</strong><span>' + cidPct(r.part) + '</span></div></div>').join("") + '</div>'
     + '<div class="fn-lg"><span><i class="rhi-q4"></i>budget de l\'État</span><span><i class="rhi-q2"></i>hors budget de l\'État</span></div>';
 
   return { crumbs: crumbs, html: ''
     + '<div class="ph"><div class="ph-tag">' + RH_TAG + '</div>'
     + '<div class="ph-title">Aperçu du capital humain</div>'
-    + '<div class="ph-sub">' + cidNb(M.effectif_total) + ' agents, dont ' + cidNb(M.effectif_chu)
+    + '<div class="ph-sub">' + rhiNb(M.effectif_total) + ' agents, dont ' + rhiNb(M.effectif_chu)
     + ' dans les ' + M.n_chu + ' centres hospitaliers universitaires, tenus hors des ratios provinciaux. '
     + cidPct(horsPct) + ' de l\'effectif ne relève pas du budget de l\'État. La densité va de '
-    + cidNb(dMin, 2) + ' à ' + cidNb(dMax, 2) + ' agents pour dix mille habitants selon la province. Source : ' + M.source + '.</div></div>'
+    + rhiNb(dMin, 2) + ' à ' + rhiNb(dMax, 2) + ' agents pour dix mille habitants selon la province. Source : ' + rhiSource(M.source) + ', base des effectifs.</div></div>'
     + '<div class="content">' + rhFil("rh-apercu")
     + '<div class="kpi-grid">'
-    + kpi("Effectif recensé", cidNb(M.effectif_total), " agents", M.n_provinces + " provinces et " + M.n_chu + " centres universitaires", "", "flat", "", true)
-    + kpi("Densité médiane", cidNb(rhMediane(vd), 2), " pour 10 000 hab.",
-        "Rapport de 1 à " + cidNb(dMin ? dMax / dMin : null, 0) + " entre provinces", "", "flat", "", true)
-    + kpi("Hors budget de l'État", cidNb(horsPct, 1), " %", cidNb(horsN) + " agents : contrats de partenaires, contrats locaux et comités de gestion", "", "flat", "", true)
-    + kpi("Agents en formation", cidNb(M.agents_en_formation), "", M.specialites + " spécialités · " + cidPct(M.part_femmes_formation) + " de femmes", "", "flat", "", true)
+    + kpi("Effectif recensé", rhiNb(M.effectif_total), " agents", M.n_provinces + " provinces et " + M.n_chu + " centres universitaires", "", "flat", "", true)
+    + kpi("Densité médiane", rhiNb(rhMediane(vd), 2), " pour 10 000 hab.",
+        "Rapport de 1 à " + rhiNb(dMin ? dMax / dMin : null, 0) + " entre provinces", "", "flat", "", true)
+    + kpi("Hors budget de l'État", rhiNb(horsPct, 1), " %", rhiNb(horsN) + " agents : contrats de partenaires, contrats locaux et comités de gestion", "", "flat", "", true)
+    + kpi("Agents en formation", rhiNb(M.agents_en_formation), "", M.specialites + " spécialités · " + cidPct(M.part_femmes_formation) + " de femmes", "", "flat", "", true)
     + '</div>'
     + card("Densité de personnel", "Agents pour dix mille habitants · classes de quintile",
         rhCarte(dens, b, fmt, "agents pour 10 000 habitants") + rhLegende(b, fmt) + '<p class="rhi-note">' + M.note + '</p>', "")
@@ -166,15 +163,15 @@ VIEWS["rh-repart"] = function () {
     + '<th>Lecture</th></tr></thead><tbody>'
     + tri.map(p => {
         const e = p[base], ratio = p[att] ? p.total / p[att] : null;
-        return '<tr><td class="l"><strong>' + cidProvNom(p.id) + '</strong></td><td class="num">' + cidNb(p.total) + '</td>'
-          + '<td class="num">' + cidNb(p[att]) + '</td><td class="num rhi-fort">' + fmt(e) + '</td>'
-          + '<td class="num">' + (ratio == null ? "ND" : cidNb(ratio, 2) + " fois") + '</td>'
+        return '<tr><td class="l"><strong>' + cidProvNom(p.id) + '</strong></td><td class="num">' + rhiNb(p.total) + '</td>'
+          + '<td class="num">' + rhiNb(p[att]) + '</td><td class="num rhi-fort">' + fmt(e) + '</td>'
+          + '<td class="num">' + (ratio == null ? "ND" : rhiNb(ratio, 2) + " fois") + '</td>'
           + '<td>' + lecture(e, p[att]) + '</td></tr>';
       }).join("") + '</tbody></table>';
   const chuTbl = '<table class="dt"><thead><tr><th>Établissement</th><th class="rhi-r">Agents</th>'
     + '<th class="rhi-r">Part de l\'effectif national (%)</th></tr></thead><tbody>'
-    + RH.chu.map(c => '<tr><td class="l"><strong>' + c.nom + '</strong></td><td class="num">' + cidNb(c.total)
-        + '</td><td class="num">' + cidNb(c.total / RH.meta.effectif_total * 100, 1) + '</td></tr>').join("")
+    + RH.chu.map(c => '<tr><td class="l"><strong>' + c.nom + '</strong></td><td class="num">' + rhiNb(c.total)
+        + '</td><td class="num">' + rhiNb(c.total / RH.meta.effectif_total * 100, 1) + '</td></tr>').join("")
     + '</tbody></table>';
 
   return { crumbs: crumbs, html: ''
@@ -189,10 +186,10 @@ VIEWS["rh-repart"] = function () {
     + '</div>'
     + '<div class="kpi-grid">'
     + kpi("Provinces sous l'attendu", deficit.length, " / " + P.length, "Effectif inférieur à la répartition proportionnelle", "", "flat", "", true)
-    + kpi("Écart négatif cumulé", cidNb(manque), " agents", "Somme des écarts négatifs, à effectif national constant", "", "flat", "", true)
+    + kpi("Écart négatif cumulé", rhiNb(manque), " agents", "Somme des écarts négatifs, à effectif national constant", "", "flat", "", true)
     + kpi("Écart négatif le plus fort", cidProvNom(tri[0].id), "", fmt(tri[0][base]) + " agents par rapport à l'attendu", "", "flat", "", true)
-    + kpi("Centres universitaires", cidNb(RH.meta.effectif_chu / RH.meta.effectif_total * 100, 1), " %",
-        cidNb(RH.meta.effectif_chu) + " agents dans " + RH.meta.n_chu + " établissements", "", "flat", "", true)
+    + kpi("Centres universitaires", rhiNb(RH.meta.effectif_chu / RH.meta.effectif_total * 100, 1), " %",
+        rhiNb(RH.meta.effectif_chu) + " agents dans " + RH.meta.n_chu + " établissements", "", "flat", "", true)
     + '</div>'
     + card("Écart à la répartition proportionnelle", "Agents en plus ou en moins par rapport à " + libBase + " · classes de quintile",
         rhCarte(vals, b, fmt, "agents d'écart") + rhLegende(b, fmt), "")
@@ -221,10 +218,10 @@ VIEWS["rh-statut"] = function () {
     + desc.map(p => '<tr><td>' + cidProvNom(p.id) + '</td>'
         + S.map(s => {
             const v = p.total ? p[s.code] / p.total * 100 : null;
-            return '<td class="c ' + rhTeinte(v, [15, 30, 45]) + '" title="' + cidProvNom(p.id) + ' · ' + s.lib + ' · ' + cidNb(p[s.code]) + ' agents">' + cidNb(v, 1) + '</td>';
+            return '<td class="c ' + rhTeinte(v, [15, 30, 45]) + '" title="' + cidProvNom(p.id) + ' · ' + s.lib + ' · ' + rhiNb(p[s.code]) + ' agents">' + rhiNb(v, 1) + '</td>';
           }).join("")
-        + '<td class="c"><strong>' + cidNb(hors[p.id], 1) + '</strong></td>'
-        + '<td class="c">' + cidNb(p.total) + '</td></tr>').join("") + '</tbody></table>';
+        + '<td class="c"><strong>' + rhiNb(hors[p.id], 1) + '</strong></td>'
+        + '<td class="c">' + rhiNb(p.total) + '</td></tr>').join("") + '</tbody></table>';
   const risque = P.filter(p => hors[p.id] != null && hors[p.id] >= SEUIL);
   const expose = P.reduce((a, p) => a + rhHors(p), 0);
   const totP = P.reduce((a, p) => a + p.total, 0);
@@ -233,14 +230,14 @@ VIEWS["rh-statut"] = function () {
   return { crumbs: crumbs, html: ''
     + '<div class="ph"><div class="ph-tag">Ressources humaines · continuité</div>'
     + '<div class="ph-title">Statuts et continuité du service</div>'
-    + '<div class="ph-sub">Sur les provinces, ' + cidNb(expose) + ' agents sur ' + cidNb(totP) + ' (' + cidPct(expose / totP * 100)
+    + '<div class="ph-sub">Sur les provinces, ' + rhiNb(expose) + ' agents sur ' + rhiNb(totP) + ' (' + cidPct(expose / totP * 100)
     + ') relèvent de contrats de partenaires, de contrats locaux ou de comités de gestion, hors budget de l\'État.</div></div>'
     + '<div class="content">' + rhFil("rh-statut")
     + '<div class="kpi-grid">'
-    + kpi("Agents hors budget de l'État", cidNb(expose), "", "Provinces seules, hors centres universitaires", "", "flat", "", true)
+    + kpi("Agents hors budget de l'État", rhiNb(expose), "", "Provinces seules, hors centres universitaires", "", "flat", "", true)
     + kpi("Provinces à " + SEUIL + " % ou plus", risque.length, " / " + P.length, "Part de l'effectif hors budget de l'État", "", "flat", "", true)
-    + kpi("Part la plus élevée", cidNb(hors[haut.id], 1), " %", cidProvNom(haut.id), "", "flat", "", true)
-    + kpi("Part la plus basse", cidNb(hors[bas.id], 1), " %", cidProvNom(bas.id), "", "flat", "", true)
+    + kpi("Part la plus élevée", rhiNb(hors[haut.id], 1), " %", cidProvNom(haut.id), "", "flat", "", true)
+    + kpi("Part la plus basse", rhiNb(hors[bas.id], 1), " %", cidProvNom(bas.id), "", "flat", "", true)
     + '</div>'
     + card("Part de l'effectif hors budget de l'État", "Par province · classes de quintile",
         rhCarte(hors, b, fmt, "hors budget de l'État") + rhLegende(b, fmt), "")
@@ -248,6 +245,43 @@ VIEWS["rh-statut"] = function () {
         + '<p class="rhi-note">Seuil de ' + SEUIL + ' % retenu par le tableau de bord pour le décompte, non normatif.</p>', "")
     + '</div>' };
 };
+
+/* Libelles de specialite de la source : fautes d'orthographe manifestes
+   corrigees a l'affichage (effectifs inchanges, le nombre est signale dans
+   la vue), puis casse de phrase. */
+const RH_SPEC_CORR = {
+  "(vide)": "Spécialité non renseignée", "XXX": "Spécialité codée « XXX »", "Phd": "PhD",
+  "Microbiolgie Appliquée": "Microbiologie appliquée", "Gastroentérilogie": "Gastroentérologie",
+  "Odontostomalogie": "Odontostomatologie", "Otorinolaryngologie": "Oto-rhino-laryngologie",
+  "Otorinolaryngologie et Chirurgie Cervico-Faciale": "Oto-rhino-laryngologie et chirurgie cervico-faciale",
+  "Epidémiologie": "Épidémiologie", "Pediatrie": "Pédiatrie", "Nephrologie": "Néphrologie",
+  "Infirmier Diplomé d'Etat": "Infirmier diplômé d'État", "Sage Femme Diplomée d'Etat": "Sage-femme diplômée d'État",
+  "Gestion des Réssources Humaines": "Gestion des ressources humaines", "Rhumatoloie": "Rhumatologie",
+  "Bactérologie et virologie": "Bactériologie et virologie", "Imagérie Médicale": "Imagerie médicale",
+  "Chirurgie Orthopedie": "Chirurgie orthopédie", "Chirurchie Pediatrique": "Chirurgie pédiatrique",
+  "Epidemiologie Biostatistique": "Épidémiologie biostatistique", "Mainténance en biomédicale": "Maintenance en biomédicale",
+  "Radiologie et Imagrie Médicales": "Radiologie et imagerie médicales", "Administration generale": "Administration générale",
+  "Alimenation et Science des Aliments": "Alimentation et science des aliments", "Assainisement": "Assainissement",
+  "Cancerologie Chirurgie": "Cancérologie chirurgie", "Chirurgie Maxilo Faciale": "Chirurgie maxillo-faciale",
+  "Chirurgie Medicale": "Chirurgie médicale", "Chirurgie Viscerale": "Chirurgie viscérale",
+  "Chirurgie Cervico faciale": "Chirurgie cervico-faciale",
+  "Dermopharmacie et Cosmetologie": "Dermopharmacie et cosmétologie", "Eau, hygiene et assainissement": "Eau, hygiène et assainissement",
+  "Economie Appliquee": "Économie appliquée", "Epidémilolgie et Essai Clinique": "Épidémiologie et essai clinique",
+  "Etudes de Langue": "Études de langue", "Génie Biomédicale": "Génie biomédical", "Hophtalmologie": "Ophtalmologie",
+  "Ingénerie Biologie Médicale": "Ingénierie biologie médicale", "Infections Emergentes": "Infections émergentes",
+  "Management de la qualité et securité des soins": "Management de la qualité et sécurité des soins",
+  "Medecine Clinique": "Médecine clinique", "Medecine Nucliare": "Médecine nucléaire", "Medico Chirurgical": "Médico-chirurgical",
+  "Parsitologie et mycologie médicale": "Parasitologie et mycologie médicale",
+  "Pédagogie des Sciences de l a Santé": "Pédagogie des sciences de la santé", "Pédogie": "Pédagogie",
+  "Pneunomophtislogie": "Pneumophtisiologie", "Hygiene et Assainissement": "Hygiène et assainissement",
+  "Neuro-Chirurgie": "Neurochirurgie", "Radio oncologie": "Radio-oncologie", "Hépato Gastrologie": "Hépato-gastrologie"
+};
+function rhSpecAff(lib) {
+  const t = RH_SPEC_CORR[lib] || String(lib);
+  return t.split(/([\s-]+)/).map((w, i) => i === 0 || /État|PhD|XXX/.test(w) || /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join("");
+}
+/* Nombre de libelles de la liste corriges en orthographe (hors casse). */
+function rhSpecCorriges(liste) { return liste.filter(x => RH_SPEC_CORR[x.lib] && !/^(\(vide\)|XXX|Phd)$/.test(x.lib)).length; }
 
 /* ==============================================================
    04 · AGENTS EN FORMATION
@@ -266,22 +300,26 @@ VIEWS["rh-form"] = function () {
     '<div class="rh-bar"><div class="rh-bar-l">' + g.prog + '<span>' + g.n_spec + ' spécialités · '
     + cidPct(g.part_f) + ' de femmes</span></div>'
     + '<div class="sup-av-g"><i class="rhi-b1" style="width:' + (g.t / max * 100).toFixed(1) + '%"></i></div>'
-    + '<div class="rh-bar-v"><strong>' + cidNb(g.t) + '</strong><span>' + cidPct(g.t / M.agents_en_formation * 100) + '</span></div></div>').join("") + '</div>';
+    + '<div class="rh-bar-v"><strong>' + rhiNb(g.t) + '</strong><span>' + cidPct(g.t / M.agents_en_formation * 100) + '</span></div></div>').join("") + '</div>';
   const tbl = '<table class="dt"><thead><tr><th>Spécialité</th><th>Programme concerné</th>'
     + '<th class="rhi-r">Femmes</th><th class="rhi-r">Hommes</th>'
     + '<th class="rhi-r">Total</th><th class="rhi-r">Part de femmes (%)</th></tr></thead><tbody>'
-    + liste.slice(0, 30).map(x => '<tr><td class="l"><strong>' + x.lib + '</strong></td><td>' + x.prog + '</td>'
-        + '<td class="num">' + cidNb(x.f) + '</td><td class="num">' + cidNb(x.m) + '</td>'
-        + '<td class="num"><strong>' + cidNb(x.t) + '</strong></td>'
-        + '<td class="num">' + cidNb(x.t ? x.f / x.t * 100 : null, 1) + '</td></tr>').join("") + '</tbody></table>';
+    + liste.slice(0, 30).map(x => '<tr><td class="l"><strong>' + rhSpecAff(x.lib) + '</strong></td><td>' + x.prog + '</td>'
+        + '<td class="num">' + rhiNb(x.f) + '</td><td class="num">' + rhiNb(x.m) + '</td>'
+        + '<td class="num"><strong>' + rhiNb(x.t) + '</strong></td>'
+        + '<td class="num">' + rhiNb(x.t ? x.f / x.t * 100 : null, 1) + '</td></tr>').join("") + '</tbody></table>';
   const doubles = (RH.anomalies || []).filter(a => a.type === "libelle_double");
-  const noteDoubles = doubles.length ? '<p class="rhi-note">Libellés en double dans la source, non fusionnés : '
-    + doubles.map(a => a.variantes.map(v => "« " + v + " »").join(" et ")).join(" ; ") + '.</p>' : "";
+  const noteDoubles = doubles.length ? '<p class="rhi-note">Variantes d\'un même libellé dans la source : '
+    + doubles.map(a => a.variantes.map(v => "« " + v + " »").join(" et ")).join(" ; ") + '. Chaque paire figure sous un seul libellé dans le fichier de formation.</p>' : "";
+  const nCorr = rhSpecCorriges(F), nVide = F.filter(x => /^(\(vide\)|XXX)$/.test(x.lib));
+  const noteLib = '<p class="rhi-note">Libellés de spécialité affichés en casse de phrase'
+    + (nCorr ? ' ; ' + nCorr + ' libellés de la source sont corrigés à l\'affichage (orthographe, accents, traits d\'union), effectifs inchangés' : '')
+    + '.' + (nVide.length ? ' ' + rhiNb(rhiSomme(nVide, "t")) + ' agents ont une spécialité non renseignée dans la source (« (vide) » ou « XXX »).' : '') + '</p>';
 
   return { crumbs: crumbs, html: ''
     + '<div class="ph"><div class="ph-tag">Ressources humaines · formation</div>'
     + '<div class="ph-title">Agents en formation</div>'
-    + '<div class="ph-sub">' + cidNb(M.agents_en_formation) + ' agents en spécialisation, répartis sur ' + M.specialites
+    + '<div class="ph-sub">' + rhiNb(M.agents_en_formation) + ' agents en spécialisation, répartis sur ' + M.specialites
     + ' spécialités dont ' + seul + ' ne comptent qu\'un seul agent, soit ' + cidPct(M.agents_en_formation / M.effectif_total * 100)
     + ' de l\'effectif recensé.</div></div>'
     + '<div class="content">' + rhFil("rh-form")
@@ -289,13 +327,13 @@ VIEWS["rh-form"] = function () {
     + cidListeFiltre("Programme", [{ v: "*", l: "Tous" }].concat(G.map(g => ({ v: g.prog, l: g.prog }))), "__rhProg", sel)
     + '</div>'
     + '<div class="kpi-grid">'
-    + kpi("Agents en formation", cidNb(M.agents_en_formation), "", cidPct(M.agents_en_formation / M.effectif_total * 100) + " de l'effectif recensé", "", "flat", "", true)
-    + kpi("Part de femmes", cidNb(M.part_femmes_formation, 1), " %", cidNb(nF) + " femmes sur " + cidNb(nT) + " agents en spécialisation", "", "flat", "", true)
+    + kpi("Agents en formation", rhiNb(M.agents_en_formation), "", cidPct(M.agents_en_formation / M.effectif_total * 100) + " de l'effectif recensé", "", "flat", "", true)
+    + kpi("Part de femmes", rhiNb(M.part_femmes_formation, 1), " %", rhiNb(nF) + " femmes sur " + rhiNb(nT) + " agents en spécialisation", "", "flat", "", true)
     + kpi("Spécialités à un seul agent", seul, " / " + M.specialites, "", "", "flat", "", true)
-    + kpi("Premier programme", G[0].prog, "", cidNb(G[0].t) + " agents, soit " + cidPct(G[0].t / M.agents_en_formation * 100), "", "flat", "", true)
+    + kpi("Premier programme", G[0].prog, "", rhiNb(G[0].t) + " agents, soit " + cidPct(G[0].t / M.agents_en_formation * 100), "", "flat", "", true)
     + '</div>'
     + card("Répartition par programme", "Spécialités rapprochées du programme qu'elles servent", barres, "")
-    + card("Spécialités" + (sel === "*" ? "" : " · " + sel), "Trente premières par effectif" + (sel === "*" ? "" : ", programme retenu"), tbl + noteDoubles, "")
+    + card("Spécialités" + (sel === "*" ? "" : " · " + sel), "Trente premières par effectif" + (sel === "*" ? "" : ", programme retenu"), tbl + noteDoubles + noteLib, "")
     + '</div>' };
 };
 
@@ -327,39 +365,43 @@ VIEWS["rh-service"] = function () {
     + '<th class="c">Médiane, moitié la moins dotée</th><th class="c">Médiane, moitié la mieux dotée</th>'
     + '<th class="c">t de Welch</th></tr></thead><tbody>'
     + lignes.map(x => '<tr' + (x.serv === cur.serv ? ' class="rhi-sel"' : '') + '><td>' + x.serv_lib + '</td>'
-        + '<td class="c ' + tR(x.r) + '">' + cidNb(x.r, 2) + '</td>'
-        + '<td class="c ' + tR(x.rho) + '">' + cidNb(x.rho, 2) + '</td>'
-        + '<td class="c">' + (x.infl ? cidProvNom(x.infl.id) + '<div class="dsr-o">écart de ' + cidNb(x.infl.delta, 2) + '</div>' : "ND") + '</td>'
-        + '<td class="c ' + tR(x.infl ? x.infl.r : null) + '">' + cidNb(x.infl ? x.infl.r : null, 2) + '</td>'
+        + '<td class="c ' + tR(x.r) + '">' + rhiNb(x.r, 2) + '</td>'
+        + '<td class="c ' + tR(x.rho) + '">' + rhiNb(x.rho, 2) + '</td>'
+        + '<td class="c">' + (x.infl ? cidProvNom(x.infl.id) + '<div class="dsr-o">écart de ' + rhiNb(x.infl.delta, 2) + '</div>' : "ND") + '</td>'
+        + '<td class="c ' + tR(x.infl ? x.infl.r : null) + '">' + rhiNb(x.infl ? x.infl.r : null, 2) + '</td>'
         + '<td class="c">' + cidPct(x.med_bas, 1) + '</td><td class="c">' + cidPct(x.med_haut, 1) + '</td>'
-        + '<td class="c">' + cidNb(x.t, 2) + '</td></tr>').join("") + '</tbody></table>'
+        + '<td class="c">' + rhiNb(x.t, 2) + '</td></tr>').join("") + '</tbody></table>'
     + '<p class="rhi-note">Teinte croissante avec la valeur absolue du coefficient ; le signe se lit sur le nombre.</p>';
 
   /* Nuage : une province par point, la province la plus influente distinguee. */
-  const W = 860, H = 280, ml = 44, mr = 14, mt = 12, mb = 34, iw = W - ml - mr, ih = H - mt - mb;
+  const W = 860, H = 300, ml = 48, mr = 70, mt = 12, mb = 34, iw = W - ml - mr, ih = H - mt - mb;
   const pts = P.filter(p => p[dens] != null && p[cur.serv] != null);
   const nHors = pts.filter(p => p[cur.serv] > 100).length;
   const idInfl = cur.infl ? cur.infl.id : null;
   let nuage = '<p>ND : aucune province ne porte les deux valeurs.</p>';
   if (pts.length) {
     const xs = pts.map(p => p[dens]), ys = pts.map(p => p[cur.serv]);
-    const x0 = 0, x1 = Math.max.apply(null, xs) * 1.05 || 1;
-    const y0 = Math.min.apply(null, ys) * 0.9, y1 = Math.max.apply(null, ys) * 1.05;
-    const X = v => ml + (v - x0) / (x1 - x0) * iw, Y = v => mt + ih - (v - y0) / Math.max(0.001, y1 - y0) * ih;
-    nuage = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="rhi-svg" role="img" aria-label="' + densLib + ' et ' + cur.serv_lib.toLowerCase() + ', une province par point">'
-      + [0, 0.5, 1].map(f => { const y = mt + ih - f * ih;
-          return '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" class="rhi-grille"/>'
-            + '<text x="' + (ml - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" class="rhi-ax">' + cidNb(y0 + f * (y1 - y0), 1) + '</text>'; }).join("")
+    const gx = rhiGrad(0, Math.max.apply(null, xs), 6);
+    const gy = rhiGrad(Math.min.apply(null, ys), Math.max.apply(null, ys), 5);
+    const X = v => ml + (v - gx.bas) / (gx.haut - gx.bas) * iw, Y = v => mt + ih - (v - gy.bas) / (gy.haut - gy.bas) * ih;
+    const poses = [];
+    nuage = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="rhi-svg" role="img" aria-label="' + densLib + ' et ' + rhMinInit(cur.serv_lib) + ', une province par point">'
+      + gy.ticks.map(v => { const y = Y(v);
+          return '<line x1="' + ml + '" y1="' + y.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + y.toFixed(1) + '" class="rhi-grille"/>'
+            + '<text x="' + (ml - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" class="rhi-ax">' + rhiNb(v, gy.dec) + '</text>'; }).join("")
       + pts.map(p => {
           const inf = p.id === idInfl;
+          /* Etiquette omise si elle chevauche une etiquette deja posee. */
+          const ex = X(p[dens]) + 7, ey = Y(p[cur.serv]) + 4, nom = cidProvCourt(p.id);
+          const bx = { x0: ex, x1: ex + nom.length * 5.6, y0: ey - 9, y1: ey + 2 };
+          const etiq = bx.x1 <= W && !poses.some(a => bx.x0 < a.x1 && bx.x1 > a.x0 && bx.y0 < a.y1 && bx.y1 > a.y0);
+          if (etiq) poses.push(bx);
           return '<circle cx="' + X(p[dens]).toFixed(1) + '" cy="' + Y(p[cur.serv]).toFixed(1) + '" r="' + (inf ? 6 : 4.5)
             + '" fill="' + (inf ? PAL.vigilance : PAL.accent) + '" fill-opacity="' + (inf ? 0.95 : 0.55) + '">'
-            + '<title>' + cidProvNom(p.id) + ' · ' + cidNb(p[dens], 2) + ' · ' + cidPctTexte(p[cur.serv], 1) + '</title></circle>'
-            + '<text x="' + (X(p[dens]) + 7).toFixed(1) + '" y="' + (Y(p[cur.serv]) + 3).toFixed(1) + '" class="rhi-lib">'
-            + cidProvNom(p.id).slice(0, 12) + '</text>';
+            + '<title>' + cidProvNom(p.id) + ' · ' + rhiNb(p[dens], 2) + ' · ' + cidPctTexte(p[cur.serv], 1) + '</title></circle>'
+            + (etiq ? '<text x="' + ex.toFixed(1) + '" y="' + ey.toFixed(1) + '" class="rhi-lib">' + nom + '</text>' : "");
         }).join("")
-      + [0, 0.5, 1].map(f => { const v = x0 + f * (x1 - x0);
-          return '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" class="rhi-ax">' + cidNb(v, 2) + '</text>'; }).join("")
+      + gx.ticks.map(v => '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" class="rhi-ax">' + rhiNb(v, gx.dec) + '</text>').join("")
       + '</svg><div class="fn-lg"><span><i class="rhi-q4"></i>une province</span>'
       + (idInfl ? '<span><i class="rhi-s-vigilance"></i>' + cidProvNom(idInfl) + ', province la plus influente sur le coefficient</span>' : "") + '</div>';
   }
@@ -370,7 +412,7 @@ VIEWS["rh-service"] = function () {
     + '<div class="ph-sub">' + denss.length + ' mesures de dotation croisées avec ' + servs.length + ' indicateurs de service sur '
     + P.length + ' provinces, soit ' + I.length + ' croisements. ' + (rPos.length > 1 ? rPos.length + ' coefficients linéaires sont positifs'
       : rPos.length ? 'Un coefficient linéaire est positif' : 'Aucun coefficient linéaire n\'est positif')
-    + (rPos.length ? ', le plus élevé à ' + cidNb(rMax, 2) : '') + '. Sur ' + P.length + ' points, une seule province peut porter '
+    + (rPos.length ? ', le plus élevé à ' + rhiNb(rMax, 2) : '') + '. Sur ' + P.length + ' points, une seule province peut porter '
     + 'un coefficient : chaque ligne indique la plus influente et le coefficient sans elle.</div></div>'
     + '<div class="content">' + rhFil("rh-service")
     + '<div class="fn-f">'
@@ -378,16 +420,16 @@ VIEWS["rh-service"] = function () {
     + foncGroupeFiltre("Indicateur de service", servs, "__rhServ", cur.serv)
     + '</div>'
     + '<div class="kpi-grid">'
-    + kpi("Corrélation linéaire", cidNb(cur.r, 2), "", densLib + " et " + cur.serv_lib.toLowerCase(), "", "flat", "", true)
-    + kpi("Corrélation de rang", cidNb(cur.rho, 2), "", "Moins sensible aux valeurs extrêmes", "", "flat", "", true)
+    + kpi("Corrélation linéaire", rhiNb(cur.r, 2), "", densLib + " et " + rhMinInit(cur.serv_lib), "", "flat", "", true)
+    + kpi("Corrélation de rang", rhiNb(cur.rho, 2), "", "Moins sensible aux valeurs extrêmes", "", "flat", "", true)
     + kpi("Écart entre les deux moitiés", rhiSigne(cur.med_haut - cur.med_bas, 1), " points",
-        "Médianes " + cidPct(cur.med_bas, 1) + " et " + cidPct(cur.med_haut, 1) + " · t de Welch " + cidNb(cur.t, 2), "", "flat", "", true)
-    + kpi("Sans la province la plus influente", cidNb(cur.infl ? cur.infl.r : null, 2), "",
-        cur.infl ? cidProvNom(cur.infl.id) + " · écart de " + cidNb(cur.infl.delta, 2) : "ND", "", "flat", "", true)
+        "Médianes " + cidPct(cur.med_bas, 1) + " et " + cidPct(cur.med_haut, 1) + " · t de Welch " + rhiNb(cur.t, 2), "", "flat", "", true)
+    + kpi("Sans la province la plus influente", rhiNb(cur.infl ? cur.infl.r : null, 2), "",
+        cur.infl ? cidProvNom(cur.infl.id) + " · écart de " + rhiNb(cur.infl.delta, 2) : "ND", "", "flat", "", true)
     + '</div>'
     + card("Matrice des croisements", densLib + " et chaque indicateur de service · " + P.length + " provinces",
         '<div class="si-mx-wrap">' + mat + '</div>', "")
-    + card(densLib + " et " + cur.serv_lib.toLowerCase(), "Une province par point · ordonnée en % · la province la plus influente distinguée", nuage
+    + card(densLib + " et " + rhMinInit(cur.serv_lib), "Une province par point · ordonnée en % · noms qui se chevaucheraient laissés à l'infobulle", nuage
         + (nHors ? '<p class="rhi-note">' + nHors + ' province' + (nHors > 1 ? 's portent' : ' porte') + ' une valeur au-dessus de 100 % pour cet indicateur '
           + '(dénominateur à revoir) ; les coefficients sont calculés sur ces valeurs telles quelles.</p>' : ""), "")
     + '</div>' };
@@ -424,7 +466,7 @@ VIEWS["rh-metier"] = function () {
   const mat = inds.length ? '<table class="fn-mx"><thead><tr><th>Province</th><th class="c">' + densLib + '</th>'
     + inds.map(i => '<th class="c" title="' + i.src + ' · dénominateur : ' + famLib(i.fam).toLowerCase() + '">' + i.lib + '</th>').join("")
     + '</tr></thead><tbody>'
-    + rhTri(P, p => p[dens] == null ? null : -p[dens]).map(p => '<tr><td>' + cidProvNom(p.id) + '</td><td class="c">' + cidNb(p[dens], 2) + '</td>'
+    + rhTri(P, p => p[dens] == null ? null : -p[dens]).map(p => '<tr><td>' + cidProvNom(p.id) + '</td><td class="c">' + rhiNb(p[dens], 2) + '</td>'
         + inds.map(i => '<td class="c ' + (quart[i.code] ? rhTeinte(p[i.code], quart[i.code]) : "") + '">' + cidPct(p[i.code], 1) + '</td>').join("")
         + '</tr>').join("") + '</tbody></table>'
     + '<p class="rhi-note">Teinte croissante par quartile de la distribution provinciale de chaque indicateur. '
@@ -449,8 +491,8 @@ VIEWS["rh-metier"] = function () {
     + lignes.map(x => '<tr' + (x.prog === sel ? ' class="rhi-sel"' : '') + '>'
         + '<td>' + x.ind_lib + '<div class="dsr-o">' + x.src + '</div></td>'
         + '<td class="c">' + x.prog + '</td><td class="c">' + famLib(x.fam) + '</td>'
-        + '<td class="c ' + tR(x.rho) + '">' + cidNb(x.rho, 2) + '</td>'
-        + '<td class="c ' + tR(x.r) + '">' + cidNb(x.r, 2) + '</td>'
+        + '<td class="c ' + tR(x.rho) + '">' + rhiNb(x.rho, 2) + '</td>'
+        + '<td class="c ' + tR(x.r) + '">' + rhiNb(x.r, 2) + '</td>'
         + '<td class="c">' + (x.infl ? cidProvNom(x.infl.id) : "ND") + '</td></tr>').join("") + '</tbody></table>';
 
   const specTbl = '<table class="dt"><thead><tr><th>Service</th><th>Filière qui l\'alimente</th>'
@@ -459,7 +501,7 @@ VIEWS["rh-metier"] = function () {
     + SV.map(s => '<tr' + (s.code === sel ? ' class="rhi-sel"' : '') + '>'
         + '<td class="l"><strong>' + s.lib + '</strong><div class="dsr-o">' + s.dir + '</div></td>'
         + '<td>' + (s.formation_progs.length ? s.formation_progs.join(", ") : 'aucune filière isolable') + '</td>'
-        + '<td class="num">' + (s.formation_progs.length ? cidNb(nForm(s)) : "ND") + '</td>'
+        + '<td class="num">' + (s.formation_progs.length ? rhiNb(nForm(s)) : "ND") + '</td>'
         + '<td class="num">' + s.indicateurs.length + '</td>'
         + '<td>' + (s.indicateurs.length ? "l'effectif affecté au service" : "l'effectif affecté et un indicateur de pratique") + '</td></tr>').join("")
     + '</tbody></table>';
@@ -469,7 +511,7 @@ VIEWS["rh-metier"] = function () {
     + '<div class="ph-title">Personnel par service</div>'
     + '<div class="ph-sub">La base des effectifs ne porte ni catégorie professionnelle ni affectation à un service. Le personnel '
     + 'd\'un service se lit donc par les indicateurs d\'actes qui exigent une qualification et par la filière de spécialisation '
-    + 'qui l\'alimente. Service retenu : ' + S.lib + ' · ' + densLib.toLowerCase() + '.</div></div>'
+    + 'qui l\'alimente. Service retenu : ' + S.lib + ' · ' + rhMinInit(densLib) + '.</div></div>'
     + '<div class="content">' + rhFil("rh-metier")
     + '<div class="fn-f">'
     + foncGroupeFiltre("Service", SV.map(s => ({ v: s.code, l: s.code })), "__rhSv", sel)
@@ -477,7 +519,7 @@ VIEWS["rh-metier"] = function () {
     + '</div>'
     + '<div class="kpi-grid">'
     + kpi("Indicateurs de pratique rattachés", S.indicateurs.length, "", S.lib + " · " + S.dir, "", "flat", "", true)
-    + kpi("Agents en formation pour ce service", S.formation_progs.length ? cidNb(nForm(S)) : null, "",
+    + kpi("Agents en formation pour ce service", S.formation_progs.length ? rhiNb(nForm(S)) : null, "",
         S.formation_progs.length ? S.formation_progs.join(", ") : "Aucune filière de spécialisation isolable", "", "flat", "", true)
     + kpi("Effectif affecté au service", null, "", "La base ne porte ni métier ni affectation", "", "flat", "na", true)
     + kpi("Coefficient de rang moyen le plus haut", rhiSigne(FR[0].rho, 2), "", FR[0].lib, "", "flat", "", true)

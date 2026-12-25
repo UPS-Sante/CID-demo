@@ -218,3 +218,26 @@ dans les vues, avec mention quand c'est utile.
 - Quelques cibles recopiées dans `37-fonctionnalite.js` (planification
   familiale 30 %) divergent du registre DSR ; à aligner une fois les cibles
   validées.
+
+## Deuxième passe : contrôle du site en ligne (24 décembre 2026)
+
+Le site publié a été ouvert dans un navigateur, à 1440 px puis à 500 px de
+large, sur les 73 vues. La revue complète est dans
+`docs/audit/revue-visuelle-2026-12-24.md` ; les corrections par module dans
+`docs/audit/passe2-*.md`. Principales corrections :
+
+- en-tête sur deux rangées sous 760 px, sans perte du choix de période ni du
+  filtre province ;
+- grilles qui ne débordent plus (`minmax(0, 1fr)`), tableaux larges qui
+  défilent dans leur carte, graphiques SVG bornés à 1,25 fois leur largeur
+  de dessin, carte pays bornée à la hauteur de l'écran ;
+- polices de graphiques relevées, graduations rondes, libellés d'axe et
+  légendes ajoutés, étiquettes de carte lisibles et non superposées ;
+- classement Sao : indice ND quand moins de la moitié des indicateurs est
+  notée (des provinces presque entièrement en ND étaient classées en tête) ;
+- textes : plus d'anglais, de noms de fichiers ni de codes internes visibles ;
+  noms de province du référentiel ; signe moins typographique ; fils
+  d'Ariane alignés sur le menu ; coquilles et accords corrigés.
+
+Les mêmes réserves s'appliquent : la mise en page de cette passe n'est
+vérifiable qu'une fois en ligne.

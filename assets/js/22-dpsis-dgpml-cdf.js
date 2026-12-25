@@ -64,7 +64,8 @@ VIEWS["dpsis-comp"] = () => {
     const prov = Object.keys(PROV_CANON).map(id => { const u = V[PROV_CANON[id]]; return u && u[sys] ? u[sys].comp : null; }).filter(v => v != null);
     const sous = prov.filter(v => CID_NIV_DE_STATUT[cidStatut("compRMA", v)]).length;
     const st = cidStatut("compRMA", c);
-    return `<tr><td class="l">${lib}<div class="cid-sous-lib">${cidEsc(sysDef.perimetre || "")}</div></td>
+    const peri = sysDef.perimetre && sysDef.perimetre.toLowerCase() !== lib.toLowerCase() ? `<div class="cid-sous-lib">${cidEsc(sysDef.perimetre)}</div>` : "";
+    return `<tr><td class="l">${lib}${peri}</td>
       <td class="num">${cidPct(c, 1)}</td>
       <td class="num">${cidPct(p, 1)}</td>
       <td class="num">${prov.length ? sous + " sur " + prov.length : "ND"}</td>
@@ -76,8 +77,8 @@ VIEWS["dpsis-comp"] = () => {
     ["Hôpitaux de district et provinciaux", lireN("rma_hdhp", "comp"), compH, hS.v, hA.v],
     ["RMA global", lireN("rma_global", "comp"), compGlobComptes, csS.v != null && hS.v != null ? csS.v + hS.v : null, csA.v != null && hA.v != null ? csA.v + hA.v : null]
   ].map(([l, src, cpt, n, d]) => `<tr><td class="l">${l}</td><td class="num">${cidNb(n)}</td><td class="num">${cidNb(d)}</td>
-      <td class="num">${cidPct(cpt, 2)}</td><td class="num">${cidPct(src, 2)}</td>
-      <td class="num">${src != null && cpt != null ? cidNb(src - cpt, 2) + " pt" : "ND"}</td></tr>`).join("");
+      <td class="num">${cidPct(cpt, 1)}</td><td class="num">${cidPct(src, 1)}</td>
+      <td class="num">${src != null && cpt != null ? (Math.abs(src - cpt) < 0.05 ? "moins de 0,1\u00a0pt" : cidPts(src - cpt)) : "ND"}</td></tr>`).join("");
   const ecartGlob = lireN("rma_global", "comp") != null && compGlobComptes != null ? Math.abs(lireN("rma_global", "comp") - compGlobComptes) : null;
 
   const anomP = (DPSISQ.anomalies || []).filter(a => a.periode === perAff);
@@ -98,25 +99,25 @@ VIEWS["dpsis-comp"] = () => {
         ${kpi("Rapports CS saisis", csS.v == null ? null : cidNb(csS.v), "", csA.v == null ? "Attendus ND" : "sur " + cidNb(csA.v) + " attendus, soit " + cidPctTexte(compCS, 1) + (csS.somme ? " (somme des provinces)" : ""), "", "flat", cidClasse(cidStatut("compRMA", compCS)))}
         ${kpi("Rapports HD et HP saisis", hS.v == null ? null : cidNb(hS.v), "", hA.v == null ? "Attendus ND" : "sur " + cidNb(hA.v) + " attendus, soit " + cidPctTexte(compH, 1) + (hS.somme ? " (somme des provinces)" : ""), "", "flat", cidClasse(cidStatut("compRMA", compH)))}
       </div>
-      <div class="g-2-1">
+      <div class="grid-2">
         ${card("Complétude RMA · 2026 et 2025", "Série nationale mensuelle, seuil vert " + cidPctTexte(vertComp, 0), renderLineChart([
           { name: "2026", data: serieNat("comp", 2026), color: PAL.serie1, style: "solid" },
-          { name: "2025", data: serieNat("comp", 2025), color: PAL.serie3, style: "dash" },
-        ]), "Source : " + DPSISQ.meta.source)}
+          { name: "2025", data: serieNat("comp", 2025), color: PAL.serie3, style: "dashed" },
+        ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
         ${card("Promptitude RMA · 2026 et 2025", "Série nationale mensuelle, cible " + cidPctTexte(cidCible("prompRMA"), 0), renderLineChart([
           { name: "2026", data: serieNat("promp", 2026), color: PAL.serie1, style: "solid" },
-          { name: "2025", data: serieNat("promp", 2025), color: PAL.serie3, style: "dash" },
-        ]), "Source : " + DPSISQ.meta.source)}
+          { name: "2025", data: serieNat("promp", 2025), color: PAL.serie3, style: "dashed" },
+        ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
       </div>
       <div class="g-2-1">
-        ${card("Complétude RMA par province · " + cidMois(perAff), "Couleurs selon seuils_rag.json (" + CID_CIBLES.compRMA.metrique + ")",
+        ${card("Complétude RMA par province · " + cidMois(perAff), "Couleurs selon les seuils de complétude (bouton Seuils)",
           cidCarte(valProv, { couleur: v => cidCouleur(cidStatut("compRMA", v)), format: v => cidPctTexte(v, 1) }) + tvLegendeStatut("compRMA"), "")}
         ${card("Complétudes les plus basses", "Huit provinces · " + cidMois(perAff), renderBars(pires.map(id => ({
           label: cidProvNom(id), val: valProv[id], target: vertComp, rag: cidClasse(cidStatut("compRMA", valProv[id])), showVal: cidPctTexte(valProv[id], 1)
         }))), "")}
       </div>
       ${card("Rapportage par périmètre · " + cidMois(perAff), "Valeurs nationales de la source et provinces sous le seuil vert de " + cidPctTexte(vertComp, 0), `
-        <table class="dt"><thead><tr><th>Périmètre</th><th class="tv-num">Complétude</th><th class="tv-num">Promptitude</th><th class="tv-num">Provinces sous le seuil</th><th>État</th></tr></thead>
+        <table class="dt"><thead><tr><th>Périmètre</th><th class="tv-num">Complétude</th><th class="tv-num">Promptitude</th><th class="tv-num">Provinces sous le seuil (sur celles renseignées)</th><th>État</th></tr></thead>
         <tbody>${lgnSys}</tbody></table>`, "")}
       ${card("Contrôle du dénominateur · " + cidMois(perAff), "Complétude recalculée sur les rapports saisis et attendus du relevé, comparée à la valeur de la source", `
         <table class="dt"><thead><tr><th>Périmètre</th><th class="tv-num">Saisis</th><th class="tv-num">Attendus</th><th class="tv-num">Sur les comptes</th><th class="tv-num">Valeur source</th><th class="tv-num">Écart</th></tr></thead>
@@ -125,7 +126,7 @@ VIEWS["dpsis-comp"] = () => {
       ${reserves.length ? card("Réserves sur le relevé", "Signalées par la chaîne de traitement, valables pour toute la série",
         `<ul class="tv-liste">${reserves.map(a => `<li>${cidEsc(a.detail)}</li>`).join("")}</ul>`, "") : ""}
       ${anomP.length ? card("Signalements qualité · " + cidMois(perAff), anomP.length + " signalement" + (anomP.length > 1 ? "s" : "") + ", valeurs affichées sans correction",
-        `<ul class="tv-liste">` + anomP.slice(0, 8).map(a => `<li><strong>${cidEsc(a.unite || "ND")}</strong> · ${cidEsc(a.systeme || "")}${a.valeur != null ? " : " + cidNb(a.valeur, 1) : ""}, ${cidEsc(a.detail)}</li>`).join("") + `</ul>`
+        `<ul class="tv-liste">` + anomP.slice(0, 8).map(a => `<li><strong>${cidEsc(a.unite ? cidNomProvince(a.unite) : "ND")}</strong> · ${cidEsc(((DPSISQ.systemes.find(x => x.code === a.systeme) || {}).libelle) || a.systeme || "")}${a.valeur != null ? " : " + cidNbTypo(a.valeur, 1) : ""}, ${cidEsc(a.detail)}</li>`).join("") + `</ul>`
         + (anomP.length > 8 ? `<p class="cid-res-note">Et ${anomP.length - 8} autres, visibles dans la vue Qualité des données.</p>` : ""), "") : ""}
       ${card("Carte sanitaire de référence", "Dénominateurs du relevé DPSIS, ligne nationale", `
         <div class="cid-strip">
@@ -142,6 +143,36 @@ VIEWS["dpsis-comp"] = () => {
 /* ==============================================================
    DPSIS : qualite des donnees, centre des signalements
 ============================================================== */
+/* Libelles des types de signalement et des codes lus dans les fichiers ;
+   un code inconnu est rendu lisible (tirets bas en espaces). */
+const CID_TYPES_SIGNALEMENT = {
+  completude_hors_bornes: "Complétude hors bornes", promptitude_hors_bornes: "Promptitude hors bornes",
+  promptitude_non_mesuree: "Promptitude non mesurée", promptitude_superieure_completude: "Promptitude supérieure à la complétude",
+  saisis_superieurs_attendus: "Rapports saisis supérieurs aux attendus", systeme_non_renseigne: "Système non renseigné",
+  denominateurs_constants: "Dénominateurs constants", zero_non_distinguable: "Zéro non distinguable",
+  series_globales_paralleles: "Séries globales parallèles", superieur_100: "Valeur supérieure à 100 %",
+  superieur_150: "Valeur supérieure à 150 %", cascade_cpn_incoherente: "Cascade des CPN incohérente",
+  valeur_negative: "Valeur négative", stock_negatif: "Stock négatif", letalite_hors_bornes: "Létalité hors bornes",
+  periode_non_couverte: "Période non couverte", unite_absente_export: "Unité absente de l'export",
+  metrique_manquante: "Métrique manquante", unite_de_mesure_non_documentee: "Unité de mesure non documentée",
+  lignes_vides_ecartees: "Lignes vides écartées", rattachement_divergent: "Rattachement divergent",
+  doublon_population_divergente: "Doublon à population divergente", population_en_rupture: "Population en rupture",
+  libelle_population_perime: "Libellé de population périmé", convention_cible_modifiee: "Convention de cible modifiée",
+  besoins_vaccinaux_absents: "Besoins vaccinaux absents", centres_nouveaux: "Centres nouveaux",
+  centres_du_referentiel_absents: "Centres du référentiel absents"
+};
+function cidLibCode(c) {
+  if (c == null || c === "") return "ND";
+  const t = String(c).replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function cidLibSignalement(a) {
+  const ind = a.indicateur ? ((DSRP && DSRP.indicateurs[a.indicateur]) || (DSRN && DSRN.indicateurs[a.indicateur]) || {}).libelle || a.indicateur : null;
+  const prod = a.produit && DPML ? (DPML.produits.find(x => x.code === a.produit) || {}).libelle || a.produit : a.produit;
+  const sys = a.systeme && DPSISQ ? (DPSISQ.systemes.find(x => x.code === a.systeme) || {}).libelle || a.systeme : a.systeme;
+  return [sys, ind, prod, a.maladie, a.detail].filter(Boolean).join(" : ") || null;
+}
+
 VIEWS["dpsis-qual"] = () => {
   const crumbs = ["Système d'Information", "Qualité des données"];
   const jeux = [
@@ -155,28 +186,28 @@ VIEWS["dpsis-qual"] = () => {
   ];
   const total = jeux.reduce((s, j) => s + (j.a ? j.a.length : 0), 0);
   const charges = jeux.filter(j => j.a != null).length;
-  const sup100 = jeux.reduce((s, j) => s + (j.a || []).filter(a => /100|hors_bornes/.test(String(a.type || ""))).length, 0);
+  const sup100 = jeux.reduce((s, j) => s + (j.a || []).filter(a => /hors_bornes|superieur_1\d\d/.test(String(a.type || ""))).length, 0);
   const negatifs = jeux.reduce((s, j) => s + (j.a || []).filter(a => String(a.type || "").includes("negati")).length, 0);
 
   const lignesJeux = jeux.map(j => `<tr>
     <td class="l">${j.l}</td>
     <td class="num">${j.a == null ? "ND" : cidNb(j.a.length)}</td>
     <td>${j.a == null ? '<span class="pill na">non chargé</span>' : j.a.length === 0 ? '<span class="pill na">aucun signalement</span>' : '<span class="pill yellow">à reprendre avec la source</span>'}</td>
-    <td><button type="button" class="cid-lien" onclick="selectSub('${j.vue[0]}','${j.vue[1]}')">ouvrir la vue</button></td></tr>`).join("");
+    <td><button type="button" class="cid-lien" onclick="selectSub('${j.vue[0]}','${j.vue[1]}')">Ouvrir la vue</button></td></tr>`).join("");
 
   const tout = [];
   jeux.forEach(j => (j.a || []).forEach(a => tout.push({
     jeu: j.l, type: a.type || null, periode: a.periode || null, unite: a.unite || a.province || null,
-    detail: a.detail || a.indicateur || a.produit || a.systeme || a.maladie || null, valeur: a.valeur != null ? a.valeur : null
+    detail: cidLibSignalement(a), valeur: a.valeur != null ? a.valeur : null
   })));
   tout.sort((a, b) => String(b.periode || "").localeCompare(String(a.periode || "")));
   window.__cidCSV["qualite"] = {
     entetes: ["jeu", "type", "periode", "unite", "detail", "valeur"],
-    lignes: tout.map(x => [x.jeu, x.type, x.periode, x.unite, x.detail, x.valeur])
+    lignes: tout.map(x => [x.jeu, CID_TYPES_SIGNALEMENT[x.type] || cidLibCode(x.type), x.periode, x.unite ? cidNomProvince(x.unite) : null, x.detail, x.valeur])
   };
   const lignesDetail = tout.slice(0, 30).map(x => `<tr>
-    <td class="l tv-col-jeu">${x.jeu}</td><td>${cidEsc(x.type || "ND")}</td><td>${x.periode ? cidMoisC(x.periode) : "ND"}</td>
-    <td>${cidEsc(x.unite || "ND")}</td><td>${cidEsc(x.detail || "ND")}</td><td class="num">${x.valeur == null ? "ND" : cidNb(x.valeur, Number.isInteger(x.valeur) ? 0 : 1)}</td></tr>`).join("");
+    <td class="l tv-col-jeu">${x.jeu}</td><td>${cidEsc(CID_TYPES_SIGNALEMENT[x.type] || cidLibCode(x.type))}</td><td class="tv-nowrap">${x.periode ? cidMois(x.periode) : "ND"}</td>
+    <td>${cidEsc(x.unite ? cidNomProvince(x.unite) : "ND")}</td><td>${cidEsc(x.detail || "ND")}</td><td class="num">${x.valeur == null ? "ND" : cidNbTypo(x.valeur, 1)}</td></tr>`).join("");
 
   const corrections = STDS && STDS.meta ? STDS.meta.corrections : null;
 
@@ -232,7 +263,7 @@ VIEWS["dpsis-carte"] = () => {
   }
   window.__cidCSV["fosa"] = { entetes: ["province", "district", "formation_sanitaire"], lignes: resultats };
   const nRes = resultats.length;
-  const lignes = resultats.slice(0, 200).map(r => `<tr><td>${cidEsc(r[0])}</td><td>${cidEsc(r[1])}</td><td class="l">${cidEsc(r[2])}</td></tr>`).join("");
+  const lignes = resultats.slice(0, 200).map(r => `<tr><td>${cidEsc(cidNomProvince(r[0]))}</td><td>${cidEsc(r[1])}</td><td class="l">${cidEsc(r[2])}</td></tr>`).join("");
 
   const std24 = STDS && STDS.annees && STDS.annees["2024"] ? STDS.annees["2024"].national : null;
 
@@ -246,7 +277,7 @@ VIEWS["dpsis-carte"] = () => {
       </div>
       <div class="g-2-1">
         ${card("Formations sanitaires par province", "Nombre de formations sanitaires, teinte selon le volume · cliquer une province pour restreindre le répertoire",
-          cidCarte(nFosa, { couleur: cidEchelleVolume(nFosa), format: v => cidNb(v), clic: "cidFosaClic" }), "Source : " + FOSAR.meta.source)}
+          cidCarte(nFosa, { couleur: cidEchelleVolume(nFosa), format: v => cidNb(v), clic: "cidFosaClic" }) + cidLegendeVolume(nFosa, "formations sanitaires"), "Source : référentiel des formations sanitaires de la DPSIS.")}
         ${card("Recherche dans le répertoire", provSel ? "Province : " + cidProvNom(provSel) : "Toutes provinces", `
           <div class="cid-recherche">
             <input id="cid-fosa-q" class="cid-input" type="search" aria-label="Rechercher une formation sanitaire, un district ou une province" placeholder="Nom de FOSA, district ou province" value="${cidEsc(q)}"
@@ -267,7 +298,7 @@ function cidFosaClic(id) { window.__fosaProv = id; renderMain(); }
 
 /* ==============================================================
    CHAINE DU FROID · INVENTAIRE NATIONAL DES EQUIPEMENTS
-   Releve a l'appareil (outil OMS d'inventaire et d'analyse de gap).
+   Releve a l'appareil (outil OMS d'inventaire et d'analyse des ecarts).
    Le parc froid se lit avec le parc bati de la DIEM.
 ============================================================== */
 let CCE = null;
@@ -400,7 +431,7 @@ VIEWS["diem-cdf"] = function () {
     const W = 860, H = 380, mx = 62, my = 34;
     const X = P.map(p => p.couv_parc), Y = P.map(p => p.part_hs);
     const x0 = Math.floor(Math.min.apply(null, X) / 5) * 5, x1 = Math.ceil(Math.max.apply(null, X) / 5) * 5;
-    const y1 = Math.max(2, Math.ceil(Math.max.apply(null, Y) / 2) * 2);
+    const echY = cidGraduations(0, Math.max(2, Math.max.apply(null, Y)), 4), y1 = echY.max;
     const px = v => mx + (v - x0) / Math.max(1, x1 - x0) * (W - mx - 26);
     const py = v => H - my - v / y1 * (H - my - 26);
     const medX = cdfMediane("couv_parc"), medY = cdfMediane("part_hs");
@@ -413,28 +444,27 @@ VIEWS["diem-cdf"] = function () {
         + '" stroke="' + PAL.surface + '" stroke-width="1.4"><title>' + cidEsc(cidProvNom(p.id) + ' · couverture '
         + cidPctTexte(p.couv_parc, 1) + ' · hors service ' + cidPctTexte(p.part_hs, 1)) + '</title></circle>'
         + ((crit || on) ? '<text x="' + (px(p.couv_parc) + 9).toFixed(1) + '" y="' + (py(p.part_hs) + 3.5).toFixed(1)
-          + '" font-size="10" fill="' + PAL.encre + '">' + cidEsc(cidProvCourt(p.id)) + '</text>' : "")
+          + '" font-size="12" fill="' + PAL.encre + '">' + cidEsc(cidProvCourt(p.id)) + '</text>' : "")
         + '</g>';
     }).join("");
-    const grille = [0, .25, .5, .75, 1].map(f => {
-      const v = y1 * f;
+    const grille = echY.ticks.map(v => {
       return '<line x1="' + mx + '" y1="' + py(v).toFixed(1) + '" x2="' + (W - 26) + '" y2="' + py(v).toFixed(1)
         + '" stroke="' + PAL.traitLeger + '" stroke-width="1"/>'
-        + '<text x="' + (mx - 8) + '" y="' + (py(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="' + PAL.discret + '">'
-        + cidPctTexte(v, 1) + '</text>';
+        + '<text x="' + (mx - 8) + '" y="' + (py(v) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="' + PAL.discret + '">'
+        + cidPctTexte(v, 0) + '</text>';
     }).join("");
-    const axeX = [x0, (x0 + x1) / 2, x1].map(v =>
-      '<text x="' + px(v).toFixed(1) + '" y="' + (H - my + 16) + '" text-anchor="middle" font-size="10" fill="' + PAL.discret + '">'
-        + cidPctTexte(v, 1) + '</text>').join("");
+    const axeX = cidGraduations(x0, x1, 4).ticks.filter(v => v >= x0 && v <= x1).map(v =>
+      '<text x="' + px(v).toFixed(1) + '" y="' + (H - my + 18) + '" text-anchor="middle" font-size="12" fill="' + PAL.discret + '">'
+        + cidPctTexte(v, 0) + '</text>').join("");
     corps = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="tv-svg" role="img" aria-label="Couverture du parc et part hors service par province">' + grille
       + '<line x1="' + px(medX).toFixed(1) + '" y1="20" x2="' + px(medX).toFixed(1) + '" y2="' + (H - my)
       + '" stroke="' + PAL.trait + '" stroke-dasharray="4 3"/>'
       + '<line x1="' + mx + '" y1="' + py(medY).toFixed(1) + '" x2="' + (W - 26) + '" y2="' + py(medY).toFixed(1)
       + '" stroke="' + PAL.trait + '" stroke-dasharray="4 3"/>'
       + pts + axeX
-      + '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10.5" fill="' + PAL.discret + '">'
+      + '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" fill="' + PAL.discret + '">'
       + 'Couverture du parc de structures</text>'
-      + '<text x="14" y="16" font-size="10.5" fill="' + PAL.discret + '">Part hors service</text></svg>'
+      + '<text x="14" y="16" font-size="12" fill="' + PAL.discret + '">Part hors service</text></svg>'
       + '<div class="fn-lg"><span><i style="background:' + PAL.critique + '"></i>sous la médiane de couverture et au-dessus de la médiane de panne</span>'
       + '<span><i style="background:' + PAL.accentMoyen + '"></i>autres provinces</span>'
       + '<span>traits pointillés : médianes</span></div>';
@@ -447,13 +477,14 @@ VIEWS["diem-cdf"] = function () {
     html: et + '<div class="ph-sub">' + cidNb(M.n_equipements) + ' appareils recensés dans '
       + cidNb(M.n_fosa) + ' formations sanitaires et ' + cidNb(M.n_districts) + ' districts : '
       + cidPctTexte(N.part_fonct, 1) + ' marchent sans réserve, ' + cidPctTexte(N.part_hs, 1) + ' sont à l\'arrêt pour panne. '
-      + 'Source : ' + cidEsc(M.source) + ', ' + cidEsc(M.version) + '.</div></div>'
+      + 'Source : ' + cidEsc(cidSourceLisible(M.source)) + ', ' + cidEsc(M.version) + '.</div></div>'
       + '<div class="content">'
       + '<div class="kpi-grid">'
       + kpi("Appareils recensés", cidNb(M.n_equipements), "", cidNb(M.hors_province) + " en dépôts centraux et sous-nationaux, hors ratios provinciaux", "", "flat", "")
       + kpi("Formations dotées", cidNb(M.n_fosa), "", cidPctTexte(parcDIEM ? N.fosa / parcDIEM * 100 : null, 1) + " des " + cidNb(parcDIEM) + " structures du parc DIEM", "", "flat", "")
       + kpi("Hors service", cidNb(N.part_hs, 1), "%", cidNb(N.ar) + " appareils à l'arrêt pour panne", "", "flat", "")
-      + kpi("Alimentés en solaire", cidNb(N.solaire / M.n_equipements * 100, 1), "%", cidNb(N.solaire) + " appareils sur " + cidNb(M.n_equipements), "", "flat", "")
+      + kpi("Alimentés en solaire", cidNb(N.solaire / M.n_equipements * 100, 1), "%", cidNb(N.solaire) + " appareils sur " + cidNb(M.n_equipements)
+          + (N.solaire === N.mb ? " · effectif identique à celui des appareils en bon état : à vérifier à la source" : ""), "", "flat", "")
       + '</div>'
       + card(sel ? cidProvNom(sel.id) + " · " + def.l : def.l, sousTitre, barre + corps, note)
       + (sel ? card(cidProvNom(sel.id) + " · détail du parc froid",
@@ -467,6 +498,11 @@ VIEWS["diem-cdf"] = function () {
       + '</div>'
   };
 };
+
+/* Financeurs lus en casse de titre dans l'inventaire : sigles retablis. */
+const CDF_FINANCEURS = { "Cceop": "CCEOP", "Unicef": "UNICEF", "Pnud": "PNUD", "Rss": "RSS", "Cdc Africa": "CDC Afrique",
+  "Msp": "MSP", "Covax": "COVAX", "Acf": "ACF", "Pev/Msp": "PEV et MSP" };
+function cdfFinanceur(src) { return CDF_FINANCEURS[src] || src; }
 
 VIEWS["diem-cdf-renouv"] = function () {
   const crumbs = ["Infrastructures sanitaires", "Vieillissement et renouvellement"];
@@ -483,7 +519,7 @@ VIEWS["diem-cdf-renouv"] = function () {
   const queue = CCE.calendrier.filter(c => c.annee > BORNE).reduce((a, c) => a + c.n, 0);
   if (queue) CAL.push({ annee: "après " + BORNE, n: queue, apres: true });
   const maxN = Math.max.apply(null, CAL.map(c => c.n));
-  const W = 860, H = 300, mx = 48, my = 40;
+  const W = 860, H = 240, mx = 20, my = 44;
   const bw = (W - mx - 24) / CAL.length;
   const barres = CAL.map((c, i) => {
     const h = c.n / maxN * (H - my - 26);
@@ -492,18 +528,20 @@ VIEWS["diem-cdf-renouv"] = function () {
     return '<rect x="' + (x + bw * .16).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * .68).toFixed(1)
       + '" height="' + h.toFixed(1) + '" fill="' + (echu ? PAL.critique : PAL.accentMoyen) + '">'
       + '<title>' + c.annee + ' · ' + cidNb(c.n) + ' appareil' + (c.n > 1 ? 's' : '') + '</title></rect>'
-      + '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="10" fill="' + PAL.encre + '">'
+      + '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="12" fill="' + PAL.encre + '">'
       + cidNb(c.n) + '</text>'
-      + '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - my + 16) + '" text-anchor="middle" font-size="10" fill="' + PAL.discret + '">'
-      + c.annee + '</text>';
+      + (c.apres
+        ? '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - my + 17) + '" text-anchor="middle" font-size="12" fill="' + PAL.discret + '">après'
+          + '<tspan x="' + (x + bw / 2).toFixed(1) + '" dy="14">' + BORNE + '</tspan></text>'
+        : '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - my + 17) + '" text-anchor="middle" font-size="12" fill="' + PAL.discret + '">' + c.annee + '</text>');
   }).join("");
   const nEchus = CCE.calendrier.filter(c => c.annee <= anRef).reduce((a, c) => a + c.n, 0);
 
   const FIN = CCE.financement;
   const maxFin = Math.max.apply(null, FIN.map(f => f.n));
   const barreFin = '<div class="si-mx-wrap"><table class="ec-tbl"><thead><tr>'
-    + '<th>Source de financement</th><th>Appareils</th><th>Part</th><th><span class="tv-sr">Répartition</span></th></tr></thead><tbody>'
-    + FIN.map(f => '<tr><td class="tv-g">' + cidEsc(f.src) + '</td><td>' + cidNb(f.n) + '</td>'
+    + '<th>Source de financement</th><th>Appareils</th><th>Part</th><th>Répartition</th></tr></thead><tbody>'
+    + FIN.map(f => '<tr><td class="tv-g">' + cidEsc(cdfFinanceur(f.src)) + '</td><td>' + cidNb(f.n) + '</td>'
         + '<td>' + cidPctTexte(f.n / M.n_equipements * 100, 1) + '</td>'
         + '<td class="tv-col-barre"><div class="tv-barre' + (f.src === "Non renseigné" ? " tv-barre-nd" : "") + '" style="width:'
         + (f.n / maxFin * 100).toFixed(1) + '%"></div></td></tr>').join("")
@@ -520,8 +558,8 @@ VIEWS["diem-cdf-renouv"] = function () {
       + '<div class="kpi-grid">'
       + kpi("Remplacements échus", cidNb(CCE.en_retard), "", "Année de remplacement prévue atteinte ou dépassée en " + anRef, "", "flat", "")
       + kpi("Âge moyen du parc", cidNb(N.age_moy, 1), "ans", cidEsc(M.version), "", "flat", "")
-      + kpi("Maintenance annuelle", cidNb(N.maint), "$", "Estimation de l'outil d'inventaire OMS", "", "flat", "")
-      + kpi("Énergie annuelle", cidNb(N.cout_energie), "$", "Estimation de l'outil d'inventaire OMS", "", "flat", "")
+      + kpi("Maintenance annuelle", cidNb(N.maint), "dollars US", "Estimation de l'outil d'inventaire OMS", "", "flat", "")
+      + kpi("Énergie annuelle", cidNb(N.cout_energie), "dollars US", "Estimation de l'outil d'inventaire OMS", "", "flat", "")
       + '</div>'
       + card("Calendrier de remplacement",
           "Nombre d'appareils atteignant leur année de mise au rebut prévue",

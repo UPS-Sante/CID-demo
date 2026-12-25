@@ -56,12 +56,15 @@
 
 /* Matrice de correlation */
 .dsrv-mx { border-spacing: 2px; }
-.dsrv-mx th { width: auto; font-size: 9.5px; padding: 0 4px 6px; }
+.dsrv-mx th { width: auto; font-size: 11px; padding: 0 4px 6px; }
 .dsrv-mx td.dsrv-mx-c { width: auto; height: 30px; font-size: 11.5px; font-weight: 700; text-align: center; }
 
-/* Qualite des series : grille province par mois */
-.dsrv-hm th.dsrv-hm-an { font-size: 9px; }
-.dsrv-hm th.dsrv-hm-a { color: var(--c-accent); }
+/* Qualite des series : grille province par mois, rangee des annees,
+   initiales des mois, separation a chaque janvier */
+.dsrv-hm th.dsrv-hm-a { color: var(--c-encre); text-align: left; padding: 0 0 2px 2px; }
+.dsrv-hm th.dsrv-hm-m { font-size: 11px; font-weight: 600; padding: 0 0 4px; }
+.dsrv-hm th[scope="row"] { font-weight: 600; color: var(--c-encre); padding-right: 9px; white-space: nowrap; text-align: left; font-size: 12px; }
+.dsrv-hm td.dsrv-hm-jan, .dsrv-hm th.dsrv-hm-jan { border-left: 3px solid var(--c-surface); }
 
 /* Ecarts par direction productrice */
 .dsrv-dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
@@ -76,3 +79,18 @@
 .dsrv-carte path { cursor: pointer; }
 .dsrv-anom { font-size: 12px; line-height: 1.6; color: var(--c-texte); }
 .dsrv-anom li { margin-left: 16px; }
+
+/* Nuage couverture x stock : corps du dessin releve (voir .pev-nuage) */
+.dsrv-nuage .pd-ax, .dsrv-nuage .pd-zone-lbl, .dsrv-nuage .pd-axt, .dsrv-nuage .pd-pt-lbl { font-size: 12.5px; }
+
+/* Explorateur : la liste des indicateurs montre le libelle entier ;
+   separation a chaque janvier dans la matrice */
+.dsrv-explo-f .fn-sel { max-width: min(100%, 560px); }
+.si-mx td.dsrv-mx-jan, .si-mx th.dsrv-mx-jan { border-left: 3px solid var(--c-surface); }
+
+/* Apercu DSR : tuiles dans le contenu, sous la navigation de section ;
+   valeur, unite et courbe passent a la ligne plutot que de se chevaucher */
+.dsrv-ck { display: flex; flex-direction: column; gap: 16px; margin-bottom: 14px; }
+.dsr-ck .ck2-mid { flex-wrap: wrap; gap: 6px 8px; }
+.dsr-ck .ck2-val { font-size: 30px; }
+.dsr-ck .ck2-spark { width: 72px; }

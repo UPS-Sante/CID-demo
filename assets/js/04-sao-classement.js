@@ -1,5 +1,5 @@
 "use strict";
-/* Sao Health Challenge : notation et classement des provinces, et moteur
+/* Defi sante Sao : notation et classement des provinces, et moteur
    de classement immunisation sur le releve PEV. */
 let SAO = { indicateurs: [], en_attente: [], paliers: { eleve: 80, modere: 60 } };
 /* Le site est en francais seulement ; la signature garde les trois libelles
@@ -29,7 +29,8 @@ function saoProvince(provId) {
   const notes = details.filter(d => d.score != null);
   const total = notes.reduce((s, d) => s + d.score, 0);
   const N = notes.length;
-  const ipi = N ? Math.round((total / (N * 3)) * 1000) / 10 : null;
+  /* indice calcule seulement quand au moins la moitie des indicateurs est notee */
+  const ipi = N >= Math.ceil(details.length / 2) ? Math.round((total / (N * 3)) * 1000) / 10 : null;
   return { provId, details, total, N, ipi };
 }
 function saoTier(ipi) {
@@ -92,7 +93,9 @@ function imEvalue(entite) {
   /* cle de departage : l'abandon, seul indicateur independant du denominateur */
   const ab = details.find(x => x.def.code === "abandon");
   const cle = ab && ab.score != null ? ab.val : null;
-  return { nom: entite.nom, province: entite.province, details, total, N, cle, ipi: N ? Math.round((total / (N * 3)) * 1000) / 10 : null };
+  /* indice calcule seulement quand au moins la moitie des indicateurs est notee */
+  const assez = N >= Math.ceil(defs.length / 2);
+  return { nom: entite.nom, province: entite.province, details, total, N, cle, ipi: assez ? Math.round((total / (N * 3)) * 1000) / 10 : null };
 }
 function imClassement(niveau) {
   if (!PEV) return [];

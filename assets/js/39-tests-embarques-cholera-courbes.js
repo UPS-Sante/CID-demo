@@ -73,7 +73,7 @@ function cidTestClassement(indId) {
     ok ? "Podium établi" : "Podium fragile",
     `${brut} province${brut > 1 ? "s se distinguent" : " se distingue"} de la moyenne au seuil brut,
      <strong>${corr}</strong> après correction pour les ${L.length} comparaisons simultanées.
-     ${a0.nom} devance ${a1.nom} de ${cidNb(a0.m - a1.m, 1)} point${Math.abs(a0.m - a1.m) >= 2 ? "s" : ""}, p ${pf(pD)}.
+     ${a0.nom} devance ${a1.nom} de ${cidNb(a0.m - a1.m, 1)} ${c.unite === "%" ? "point" + (Math.abs(a0.m - a1.m) >= 2 ? "s" : "") : c.unite}, p ${pf(pD)}.
      ${ok ? "La première place résiste au test."
           : "L'écart entre les deux premiers n'est pas distinguable du bruit : le rang exact ne doit pas être présenté comme un résultat."}
      ${horsBornes.length ? `Hors classement, moyenne au-dessus de 100\u00a0% (hors bornes) : ${horsBornes.map(x => x.nom).join(", ")}.` : ""}`,
@@ -117,15 +117,18 @@ function cholCourbeProv(gran) {
   const val = (k, pr, ch) => { const o = (src[k].periode.provinces || []).find(x => x.nom === pr); return o ? o[ch] : 0; };
   const totC = cles.map(k => provs.reduce((a, pr) => a + val(k, pr, "cas"), 0));
   const totD = cles.map(k => provs.reduce((a, pr) => a + val(k, pr, "deces"), 0));
-  const mxC = Math.max(...totC, 1), mxD = Math.max(...totD, 1);
-  const W = 900, H = 300, PL = 46, PR = 14, PT = 16, PB = 46;
+  /* echelles a graduations rondes ; dessin de 560 de large, a la taille
+     d'une carte en demi-largeur, pour un corps d'axe de 11 px */
+  const echC = cidGraduations(0, Math.max(...totC, 1), 3), echD = cidGraduations(0, Math.max(...totD, 1), 1);
+  const mxC = echC.max, mxD = echD.max;
+  const W = 560, H = 280, PL = 46, PR = 10, PT = 16, PB = 46;
   const iw = W - PL - PR, hC = (H - PT - PB) * 0.68, hD = (H - PT - PB) * 0.32;
   const y0 = PT + hC, bw = iw / cles.length;
   const etiq = k => gran === "jour" ? k.slice(8) + "/" + k.slice(5, 7) : "S" + parseInt(k.slice(6), 10);
   let g = "";
-  for (let k = 0; k <= 3; k++) { const yy = y0 - hC * k / 3;
+  echC.ticks.forEach(t => { const yy = y0 - hC * t / mxC;
     g += `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${PL + iw}" y2="${yy.toFixed(1)}" stroke="${PAL.traitLeger}"/>
-      <text x="${PL - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${cidNb(mxC * k / 3)}</text>`; }
+      <text x="${PL - 6}" y="${(yy + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${cidNb(t)}</text>`; });
   g += `<line x1="${PL}" y1="${y0.toFixed(1)}" x2="${PL + iw}" y2="${y0.toFixed(1)}" stroke="${PAL.discret}" stroke-width="1.2"/>
     <line x1="${PL}" y1="${(y0 + hD).toFixed(1)}" x2="${PL + iw}" y2="${(y0 + hD).toFixed(1)}" stroke="${PAL.traitLeger}"/>
     <text x="${PL - 6}" y="${(y0 + hD + 4).toFixed(1)}" text-anchor="end" class="pd-ax">${cidNb(mxD)}</text>`;
@@ -133,20 +136,20 @@ function cholCourbeProv(gran) {
     let cum = 0, cd = 0;
     provs.forEach(pr => { const v = val(k, pr, "cas"); if (!v) return;
       const h = hC * v / mxC;
-      g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 - cum - h).toFixed(1)}" width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${teinte[pr]}"><title>${etiq(k)} · ${pr} : ${cidNb(v)} cas</title></rect>`;
+      g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 - cum - h).toFixed(1)}" width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${teinte[pr]}"><title>${etiq(k)} · ${cidNomProvince(pr)} : ${cidNb(v)} cas</title></rect>`;
       cum += h; });
     provs.forEach(pr => { const v = val(k, pr, "deces"); if (!v) return;
       const h = hD * v / mxD;
-      g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 + cd).toFixed(1)}" width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${teinte[pr]}" fill-opacity=".55" stroke="${PAL.critique}" stroke-width=".6"><title>${etiq(k)} · ${pr} : ${cidNb(v)} décès</title></rect>`;
+      g += `<rect x="${(PL + i * bw + bw * .16).toFixed(1)}" y="${(y0 + cd).toFixed(1)}" width="${(bw * .68).toFixed(1)}" height="${h.toFixed(1)}" fill="${teinte[pr]}" fill-opacity=".55" stroke="${PAL.critique}" stroke-width=".6"><title>${etiq(k)} · ${cidNomProvince(pr)} : ${cidNb(v)} décès</title></rect>`;
       cd += h; });
-    const pas = gran === "jour" ? Math.ceil(cles.length / 13) : 1;
+    const pas = gran === "jour" ? Math.ceil(cles.length / 9) : 1;
     if (i % pas === 0) g += `<text x="${(PL + i * bw + bw / 2).toFixed(1)}" y="${(y0 + hD + 18).toFixed(1)}" text-anchor="middle" class="pd-ax">${etiq(k)}</text>`;
   });
   g += `<text transform="translate(13,${(PT + hC / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="pd-axt">Cas</text>
     <text transform="translate(13,${(y0 + hD / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="pd-axt">Décès</text>`;
   const note = gran === "jour" ? `<div class="vc-note">Seuls les jours ayant au moins un cas figurent sur l'axe (${cles.length} jours entre le ${dateChol(cles[0])} et le ${dateChol(cles[cles.length - 1])}).</div>` : "";
   return `<svg viewBox="0 0 ${W} ${H}" class="vc-svg-plein" role="img" aria-label="Cas et décès ${gran === "jour" ? "journaliers" : "hebdomadaires"} par province">${g}</svg>
-    <div class="pd-leg">${provs.map(pr => `<span><i style="background:${teinte[pr]}"></i>${pr}</span>`).join("")}
+    <div class="pd-leg">${provs.map(pr => `<span><i style="background:${teinte[pr]}"></i>${cidNomProvince(pr)}</span>`).join("")}
       <span>Décès portés sous l'axe, à leur propre échelle</span></div>${note}`;
 }
 /* Deshydratation a l'admission par semaine (chol_complement.json) et par
@@ -175,7 +178,7 @@ function cholDeshydratation() {
   if (strat) {
     const hl = deStrat("hl"), nd = deStrat("nd");
     const nat = { legere: hl.legere + nd.legere, moderee: hl.moderee + nd.moderee, severe: hl.severe + nd.severe };
-    parProv = barre(hl, "Hadjer Lamis") + barre(nd, "N'Djamena") + `<div class="cd-nat">${barre(nat, "Ensemble")}</div>`;
+    parProv = barre(hl, "Hadjer-Lamis") + barre(nd, "N'Djamena") + `<div class="cd-nat">${barre(nat, "Ensemble")}</div>`;
   }
   return `<div class="cd-lgd">${NIV.map(([k, l]) => `<span><i class="vc-desh-${k}"></i>${l}</span>`).join("")}</div>
     <div class="cd-t">Par semaine épidémiologique</div>${hebdo}
