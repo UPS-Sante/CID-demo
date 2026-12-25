@@ -244,10 +244,18 @@ cidJSON("pev_sup_sim.json")
   .then(j => { SUPSIM = j || false; if (String(state.sub).indexOf("vacc") === 0) renderMain(); });
 
 const SUP_RES = {
-  cov: { lib: "Penta3 local", unite: " % de la cible annuelle", sens: 1, det: "Penta3 du mois rapporté à la cible annuelle de la zone" },
-  ab: { lib: "Abandon Penta1 à Penta3", unite: " %", sens: -1, det: "Écart entre première et troisième dose" },
-  sc: { lib: "Score de conformité", unite: " %", sens: 1, det: "Part des onze exigences tenues" }
+  cov: { lib: "Penta3 local", unite: " % de la cible annuelle", sens: 1, dec: 2, det: "Penta3 du mois rapporté à la cible annuelle de la zone" },
+  ab: { lib: "Abandon Penta1 à Penta3", unite: " %", sens: -1, dec: 1, det: "Écart entre première et troisième dose" },
+  sc: { lib: "Score de conformité", unite: " %", sens: 1, dec: 1, det: "Part des onze exigences tenues" }
 };
+/* Valeur d'un indicateur de resultat avec ses decimales : deux pour le
+   Penta3 local (valeurs proches de 8, ecarts de quelques dixiemes), une
+   pour les taux en %. */
+function supVal(v, k) { return k === "cov" ? cidNb(v, 2) : pevPct(v, 1); }
+/* Ecart signe en points ; le Penta3 local rappelle son unite. */
+function supEcartUnite(v, k) {
+  return (v != null && Math.abs(v) >= 2 ? " points" : " point") + (k === "cov" ? " (% de la cible annuelle)" : "");
+}
 const SUP_RANGS = { "*": "Toutes les visites", "1": "Première visite", "2": "Deuxième et suivantes" };
 
 /* Selection courante du tableau de bord. */
@@ -341,7 +349,7 @@ function supNuage(idx, cle) {
   let d = "";
   tr.forEach(function (p, k) { d += (k ? "L" : "M") + X(p.x).toFixed(1) + "," + Y(p.y).toFixed(1) + " "; });
   const marq = tr.map(p => '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1)
-    + '" r="3.6" fill="' + PAL.vigilance + '"><title>Conformité ' + (p.x - 5) + ' à ' + (p.x + 5) + ' % : moyenne ' + cidNb(p.y, 2)
+    + '" r="3.6" fill="' + PAL.vigilance + '"><title>Conformité ' + (p.x - 5) + ' à ' + (p.x + 5) + ' % : moyenne ' + supVal(p.y, cle)
     + ', ' + p.n + ' visites</title></circle>').join("");
   const gr = ech.ticks.map(function (v) {
     const y = Y(v).toFixed(1);
@@ -402,7 +410,7 @@ VIEWS["vacc-sup-effet"] = function () {
       .map(function (x) {
         return '<div class="sup-duo-l"><span class="l">' + x[0] + '</span>'
           + '<div class="sup-av-g"><i style="width:' + (x[1] == null ? 0 : x[1] / vmax * 100) + '%;background:' + x[3] + '"></i></div>'
-          + '<span class="v"><strong>' + cidNb(x[1], 2) + '</strong>' + RES.unite + '</span>'
+          + '<span class="v"><strong>' + cidNb(x[1], RES.dec) + '</strong>' + RES.unite + '</span>'
           + '<span class="n">' + cidNb(x[2]) + ' visites</span></div>';
       }).join("") + '</div>';
 
@@ -433,9 +441,9 @@ VIEWS["vacc-sup-effet"] = function () {
           + l.c.map(function (c, ci) {
               const k = cles[ci];
               return '<td class="c ' + clsEcart(c.ecart, SUP_RES[k].sens, ampl[ci]) + '"'
-                + ' title="tenue ' + cidNb(c.mA, 2) + ' sur ' + c.nA + ' visites, non tenue ' + cidNb(c.mB, 2) + ' sur ' + c.nB
+                + ' title="tenue ' + supVal(c.mA, k) + ' sur ' + c.nA + ' visites, non tenue ' + supVal(c.mB, k) + ' sur ' + c.nB
                 + ' visites, t de Welch ' + pevNb(c.t, 2) + '">'
-                + pevSigne(c.ecart, 2) + '</td>';
+                + pevSigne(c.ecart, SUP_RES[k].dec) + '</td>';
             }).join("") + '</tr>';
       }).join("") + '</tbody></table>'
     + '<div class="pd-leg">' + pevSw(PAL.okPale, "Écart favorable") + pevSw(PAL.critiquePale, "Écart défavorable")
@@ -474,7 +482,7 @@ VIEWS["vacc-sup-effet"] = function () {
           + '<td class="num">' + cidNb(x.n) + '</td>'
           + '<td class="num">' + cidPct(x.sc, 1) + '</td>'
           + '<td class="num">' + cidPct(x.part, 1) + '</td>'
-          + '<td class="num">' + cidNb(x.res, 2) + '</td></tr>';
+          + '<td class="num">' + supVal(x.res, sel.res) + '</td></tr>';
       }).join("") + '</tbody></table>';
 
   const C = S.controle;
@@ -507,11 +515,11 @@ VIEWS["vacc-sup-effet"] = function () {
     + kpi("Visites retenues", cidNb(idx.length), "", nProv + (nProv > 1 ? " provinces" : " province") + ", " + cidNb(M.n_centres) + " centres au total, données simulées", "", "flat", "na")
     + kpi("Conformité médiane", cidNb(supMed(idx, "sc"), 1), "%", "Onze exigences relevées à chaque visite, données simulées", "", "flat", "na")
     + kpi(itemLib + ", tenue", cidNb(pTenue, 1), "%", cidNb(sep.oui.length) + " visites sur " + cidNb(idx.length) + ", données simulées", "", "flat", "na")
-    + kpi("Écart sur " + RES.lib, pevSigne(cmp.ecart, 2), RES.unite,
+    + kpi("Écart sur " + RES.lib, pevSigne(cmp.ecart, RES.dec), supEcartUnite(cmp.ecart, sel.res),
         "Exigence tenue moins exigence non tenue, données simulées", "", "flat", "na")
     + '</div>'
     + card(itemLib + " croisé avec " + RES.lib, RES.det + " · " + cadre + " · données simulées", duo, "")
-    + card("Matrice des croisements", "Écart entre visites conformes et non conformes, sur les " + cidNb(idx.length) + " visites retenues (simulées)", matrice, "")
+    + card("Matrice des croisements", "Écart en points entre visites conformes et non conformes, sur les " + cidNb(idx.length) + " visites retenues (simulées)", matrice, "")
     + card("Conformité et " + RES.lib, "Une visite par point, moyenne par tranche de dix points (données simulées)", supNuage(idx, sel.res), "")
     + card("Progression au fil des visites", "Le même centre, visite après visite (données simulées)", serieRang + tblRang, "")
     + card("Provinces", "De la moins conforme à la plus conforme, filtres appliqués (données simulées)", tblProv, "")

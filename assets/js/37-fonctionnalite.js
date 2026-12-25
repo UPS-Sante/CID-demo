@@ -91,7 +91,7 @@ const FONC_REF = [
     { p: "personnel", l: "Personnel formé au dépistage et à la prise en charge", nec: true,
       src: "IHRIS · DRH" },
     { p: "presta", l: "Couverture du dépistage de la malnutrition aiguë", nec: false,
-      src: "DHIS2 nutrition, non versé au dépôt" },
+      src: "DHIS2 nutrition, non transmis au CID" },
     { p: "info", l: "Rapportage nutritionnel intégré au RMA", nec: false,
       src: "Relevé DPSIS" }
   ]},
@@ -210,8 +210,31 @@ const FONC_FIGE = {
   pma_cs: "relevé annuel, porté sur chaque mois de son année",
   pev_abandon: "cumul annuel, lu au seul dernier mois du relevé"
 };
+/* Mesure lue par chaque condition, affichee avec sa periode a cote de la
+   valeur (une couverture du mois ne se compare pas a un cumul). */
+const FONC_MESURE = {
+  pev_penta3: "couverture du mois, doses rapportées à la cohorte mensuelle",
+  pev_abandon: "cumul",
+  pev_super: "taux du mois",
+  pev_comp_ids: "complétude du mois",
+  sr_acc_qual: "taux du mois", sr_cpn1: "taux du mois", sr_cpn4: "taux du mois",
+  sr_hd: "part en bon état, relevé annuel",
+  sr_comp_rma: "complétude du mois",
+  pf_prev: "taux du mois",
+  pf_accept_pp: "taux du mois, médiane non pondérée des provinces",
+  pma_cs: "part en bon état, relevé annuel",
+  pma_comp_cs: "complétude du mois"
+};
+function foncPeriodeMesure(c, per) {
+  const m = FONC_MESURE[c.k];
+  if (!m) return "";
+  if (c.k === "sr_hd" || c.k === "pma_cs") return m + " " + (INFRA && INFRA.meta ? INFRA.meta.annee : "");
+  if (c.k === "pev_abandon") return "janvier à " + cidMois(per) + " · " + m;
+  return cidMois(per) + " · " + m;
+}
 FONC_REF.forEach(function (p) {
   p.conditions.forEach(function (c) {
+    if (c.k && !FONC_MESURE[c.k]) console.warn("Fonctionnalité : condition " + c.k + " sans mesure décrite.");
     if (c.k && (!FONC_FX[c.k] || typeof c.cible !== "number"))
       console.warn("Fonctionnalité : condition " + c.k + " sans lecteur ou sans cible.");
   });
@@ -353,9 +376,10 @@ VIEWS["fonc-vue"] = () => {
 
   const valeur = (x) => {
     if (x.etat === "nd") return foncNd();
+    const mes = `<span class="vo-mes">${foncPeriodeMesure(x.c, foncPer())}</span>`;
     const v = cidPct(x.v, 1);
-    if (x.etat === "hb") return v;
-    return v + `<span class="fn-cible vo-cible">cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, 0)}</span>`;
+    if (x.etat === "hb") return v + mes;
+    return v + `<span class="fn-cible vo-cible">cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, 0)}</span>` + mes;
   };
   const carte = (p) => {
     const V = p.v;
@@ -544,12 +568,12 @@ function foncCarteSVG(par, mode) {
       + ' onclick="window.__foncProv=\'' + id + '\';selectSub(\'fonc\',\'fonc-suivi\')"'
       + ' onkeydown="if(event.key===\'Enter\'){window.__foncProv=\'' + id + '\';selectSub(\'fonc\',\'fonc-suivi\')}"><title>' + t + '</title></path>';
   }).join("");
-  const lab = rhiEtiqCarte(ids.filter(function (id) { return CID_CENTROIDES[id]; }).map(function (id) {
+  const etiq = ids.map(function (id) {
     const a = par[id];
-    return { x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id),
+    return { id: id, nom: cidProvCourt(id),
       val: !a ? "ND" : mode === "instr" ? cidPctTexte(a.pInstr, 0) : mode === "remplies" ? cidPctTexte(a.pRemp, 0) : FONC_ABR[a.statut] };
-  }));
-  return '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte">' + paths + lab + '</svg>';
+  });
+  return rhiCarte(paths, etiq, "Carte de la fonctionnalité par province", true);
 }
 function foncLegende(mode) {
   if (mode === "verdict") return foncLegendeVerdict()
@@ -816,7 +840,7 @@ VIEWS["fonc-suivi"] = function () {
     + '<div class="kpi-grid">'
     + kpi("Conditions exploitables au dernier mois", rhiNb(derMes), " / " + totC,
         "Conditions du référentiel sur le périmètre retenu : " + totC, "", "flat", "")
-    + kpi("Évolution sur la fenêtre", (ecart > 0 ? "+" : "") + rhiNb(ecart), " conditions",
+    + kpi("Évolution sur la fenêtre", rhiSigne(ecart), " conditions",
         "Écart entre le premier et le dernier mois", "", "flat", "")
     + kpi("Changements de verdict", rhiNb(chg), "",
         "Tous programmes du périmètre, sur " + prof + " mois", "", "flat", "")

@@ -64,9 +64,8 @@ function rhCarte(vals, bornes, fmt, titre) {
     return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + (v == null ? PAL.ndPale : RHI_SEQ[rhClasse(v, bornes)]) + '" stroke="' + PAL.surface + '" stroke-width="1.4">'
       + '<title>' + cidProvNom(id) + ' · ' + (v == null ? "ND" : fmt(v)) + ' · ' + titre + '</title></path>';
   }).join("");
-  const lab = rhiEtiqCarte(ids.filter(id => CID_CENTROIDES[id]).map(id => ({
-    x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id), val: vals[id] == null ? "ND" : fmt(vals[id]) })));
-  return '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte par province : ' + titre + '">' + paths + lab + '</svg>';
+  return rhiCarte(paths, ids.map(id => ({ id: id, nom: cidProvCourt(id), val: vals[id] == null ? "ND" : fmt(vals[id]) })),
+    "Carte par province : " + titre);
 }
 function rhLegende(bornes, fmt) {
   if (bornes.length < 4) return "";
@@ -101,8 +100,8 @@ VIEWS["rh-apercu"] = function () {
     + '<th class="rhi-r">Pour 10 000 habitants</th><th class="rhi-r">Par structure</th>'
     + '<th class="rhi-r">Par zone de responsabilité</th><th class="rhi-r">Sur budget de l\'État (%)</th></tr></thead><tbody>'
     + rhTri(P, p => p.dens).map(p => '<tr><td class="l"><strong>' + cidProvNom(p.id) + '</strong></td><td class="num">' + rhiNb(p.total) + '</td>'
-        + '<td class="num">' + rhiNb(p.dens, 2) + '</td><td class="num">' + rhiNb(p.par_fosa, 2) + '</td>'
-        + '<td class="num">' + rhiNb(p.par_zr, 2) + '</td><td class="num">' + rhiNb(p.part_etat, 1) + '</td></tr>').join("")
+        + '<td class="num">' + rhiNb(p.dens, 1) + '</td><td class="num">' + rhiNb(p.par_fosa, 1) + '</td>'
+        + '<td class="num">' + rhiNb(p.par_zr, 1) + '</td><td class="num">' + rhiNb(p.part_etat, 1) + '</td></tr>').join("")
     + '</tbody></table>';
   const rep = RH.statuts.map(s => {
     const n = P.reduce((a, p) => a + p[s.code], 0) + RH.chu.reduce((a, c) => a + c[s.code], 0);
@@ -120,11 +119,11 @@ VIEWS["rh-apercu"] = function () {
     + '<div class="ph-sub">' + rhiNb(M.effectif_total) + ' agents, dont ' + rhiNb(M.effectif_chu)
     + ' dans les ' + M.n_chu + ' centres hospitaliers universitaires, tenus hors des ratios provinciaux. '
     + cidPct(horsPct) + ' de l\'effectif ne relève pas du budget de l\'État. La densité va de '
-    + rhiNb(dMin, 2) + ' à ' + rhiNb(dMax, 2) + ' agents pour dix mille habitants selon la province. Source : ' + rhiSource(M.source) + ', base des effectifs.</div></div>'
+    + rhiNb(dMin, 1) + ' à ' + rhiNb(dMax, 1) + ' agents pour dix mille habitants selon la province. Source : ' + rhiSource(M.source) + ', base des effectifs.</div></div>'
     + '<div class="content">' + rhFil("rh-apercu")
     + '<div class="kpi-grid">'
     + kpi("Effectif recensé", rhiNb(M.effectif_total), " agents", M.n_provinces + " provinces et " + M.n_chu + " centres universitaires", "", "flat", "", true)
-    + kpi("Densité médiane", rhiNb(rhMediane(vd), 2), " pour 10 000 hab.",
+    + kpi("Densité médiane", rhiNb(rhMediane(vd), 1), " pour 10 000 hab.",
         "Rapport de 1 à " + rhiNb(dMin ? dMax / dMin : null, 0) + " entre provinces", "", "flat", "", true)
     + kpi("Hors budget de l'État", rhiNb(horsPct, 1), " %", rhiNb(horsN) + " agents : contrats de partenaires, contrats locaux et comités de gestion", "", "flat", "", true)
     + kpi("Agents en formation", rhiNb(M.agents_en_formation), "", M.specialites + " spécialités · " + cidPct(M.part_femmes_formation) + " de femmes", "", "flat", "", true)
@@ -398,7 +397,7 @@ VIEWS["rh-service"] = function () {
           if (etiq) poses.push(bx);
           return '<circle cx="' + X(p[dens]).toFixed(1) + '" cy="' + Y(p[cur.serv]).toFixed(1) + '" r="' + (inf ? 6 : 4.5)
             + '" fill="' + (inf ? PAL.vigilance : PAL.accent) + '" fill-opacity="' + (inf ? 0.95 : 0.55) + '">'
-            + '<title>' + cidProvNom(p.id) + ' · ' + rhiNb(p[dens], 2) + ' · ' + cidPctTexte(p[cur.serv], 1) + '</title></circle>'
+            + '<title>' + cidProvNom(p.id) + ' · ' + rhiNb(p[dens], 1) + ' · ' + cidPctTexte(p[cur.serv], 1) + '</title></circle>'
             + (etiq ? '<text x="' + ex.toFixed(1) + '" y="' + ey.toFixed(1) + '" class="rhi-lib">' + nom + '</text>' : "");
         }).join("")
       + gx.ticks.map(v => '<text x="' + X(v).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" class="rhi-ax">' + rhiNb(v, gx.dec) + '</text>').join("")
@@ -466,7 +465,7 @@ VIEWS["rh-metier"] = function () {
   const mat = inds.length ? '<table class="fn-mx"><thead><tr><th>Province</th><th class="c">' + densLib + '</th>'
     + inds.map(i => '<th class="c" title="' + i.src + ' · dénominateur : ' + famLib(i.fam).toLowerCase() + '">' + i.lib + '</th>').join("")
     + '</tr></thead><tbody>'
-    + rhTri(P, p => p[dens] == null ? null : -p[dens]).map(p => '<tr><td>' + cidProvNom(p.id) + '</td><td class="c">' + rhiNb(p[dens], 2) + '</td>'
+    + rhTri(P, p => p[dens] == null ? null : -p[dens]).map(p => '<tr><td>' + cidProvNom(p.id) + '</td><td class="c">' + rhiNb(p[dens], 1) + '</td>'
         + inds.map(i => '<td class="c ' + (quart[i.code] ? rhTeinte(p[i.code], quart[i.code]) : "") + '">' + cidPct(p[i.code], 1) + '</td>').join("")
         + '</tr>').join("") + '</tbody></table>'
     + '<p class="rhi-note">Teinte croissante par quartile de la distribution provinciale de chaque indicateur. '

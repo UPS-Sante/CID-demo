@@ -21,7 +21,7 @@ function rhiAttente(crumbs, tag, titre, absent, objet) {
    fichiers 23, 29, 30, 36, 37 et 38. */
 function rhiNb(x, dec) {
   const s = cidNb(x, dec || 0);
-  if (s.charAt(0) !== "-") return s;
+  if (s.charAt(0) !== "-" && s.charAt(0) !== "\u2212") return s;
   return /[1-9]/.test(s) ? "\u2212" + s.slice(1) : s.slice(1);
 }
 /* Nombre signe (+12, \u22127), ND si absent. */
@@ -49,41 +49,181 @@ function rhiGrad(min, max, nMax) {
   }
   return { bas: min, haut: max, pas: max - min, dec: 0, ticks: [min, max] };
 }
-/* Etiquettes de carte provinciale (repere MAP_VIEWBOX, 600 x 946,5).
-   La carte est rendue a environ 0,68 fois sa taille a 1440 px : corps de
-   16,5 et 17,5 unites pour rester au-dessus de 11 px. Chaque valeur est
-   posee sur son point d'etiquette ; le nom se place au-dessus, sinon
-   au-dessous, et n'est omis que s'il chevaucherait une autre etiquette
-   (le nom reste dans l'infobulle de la province).
-   liste : [{ x, y, nom, val }]. */
-const RHI_ETQ = { nom: 16.5, val: 17.5, larg: 600, haut: 946.5 };
-function rhiEtiqCarte(liste) {
-  const FN = RHI_ETQ.nom, FV = RHI_ETQ.val;
-  const larg = (t, f, gras) => String(t).length * f * (gras ? 0.6 : 0.55) / 2 + 2;
-  const pris = [];
-  const libre = b => b.x0 >= 0 && b.x1 <= RHI_ETQ.larg && b.y0 >= 0 && b.y1 <= RHI_ETQ.haut
-    && !pris.some(a => b.x0 < a.x1 && b.x1 > a.x0 && b.y0 < a.y1 && b.y1 > a.y0);
-  const pos = liste.map(it => {
-    const w = larg(it.val, FV, true);
-    const b = { x0: it.x - w, x1: it.x + w, y0: it.y - 0.45 * FV, y1: it.y + 0.45 * FV };
-    const ok = libre(b);
-    if (ok) pris.push(b);
-    return ok;
-  });
-  return liste.map((it, i) => {
-    if (!pos[i]) return "";
-    let yNom = null;
-    if (it.nom) {
-      const w = larg(it.nom, FN, false);
-      for (const yb of [it.y - 0.45 * FV - 3 - 0.2 * FN, it.y + 0.45 * FV + 3 + 0.8 * FN]) {
-        const b = { x0: it.x - w, x1: it.x + w, y0: yb - 0.8 * FN, y1: yb + 0.2 * FN };
-        if (libre(b)) { pris.push(b); yNom = yb; break; }
-      }
+/* ---- Cartes provinciales (fichiers 23, 30, 36, 37) ----
+   Le trace suit le repere MAP_VIEWBOX (600 x 946,5). Sa largeur est bornee
+   par .rhi-carte (vues-rh-infra.css) entre 384 et 431 px selon la hauteur
+   d'ecran, sans depasser son conteneur : la hauteur reste sous 72vh et
+   680 px. Les etiquettes sont du HTML pose par-dessus, en pixels ecran
+   (nom 11 px, valeur 12 px) : elles gardent leur taille quand la carte
+   retrecit. Le placement est calcule pour la plus petite largeur, 384 px,
+   soit 0,64 fois le repere ; au-dela, l'espace entre etiquettes grandit. */
+const RHI_CARTE = { larg: 600, haut: 946.5, ech: 0.64, fNom: 11, fVal: 12, lh: 1.2, marge: 2, pas: 5 };
+/* Chasse des caracteres en em, prise sur une police large (DejaVu Sans)
+   pour que l'estimation majore la largeur reelle. */
+const RHI_CHASSE = { a: .613, b: .635, c: .55, d: .635, e: .615, f: .352, g: .635, h: .634, i: .278, j: .278,
+  k: .579, l: .278, m: .974, n: .634, o: .612, p: .635, q: .635, r: .411, s: .521, t: .392, u: .634, v: .592,
+  w: .818, x: .592, y: .592, z: .525 };
+function rhiChasse(t) {
+  let w = 0;
+  for (const c0 of String(t)) {
+    const c = c0.normalize("NFD").charAt(0);
+    if (RHI_CHASSE[c] != null) w += RHI_CHASSE[c];
+    else if (/[A-Z]/.test(c)) w += c === "I" ? .295 : /[MW]/.test(c) ? .9 : .72;
+    else if (/[0-9]/.test(c)) w += .636;
+    else if (c === "\u202f") w += .25;
+    else if (c === " " || c === "\u00a0" || c === "." || c === "," || c === "'") w += .318;
+    else if (c === "%") w += .95;
+    else if (c === "-") w += .361;
+    else w += .84;
+  }
+  return w;
+}
+/* Anneaux de points sur chaque contour (sous-chemins M ... Z). */
+function rhiAnneaux(d) {
+  return String(d).split("Z").filter(x => x.trim()).map(r => r.replace(/^\s*M/, "").split("L").map(q => q.split(",").map(Number)));
+}
+function rhiDansAnneaux(x, y, an) {
+  let dedans = false;
+  an.forEach(r => {
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dedans = !dedans;
     }
-    return '<g class="rhi-carte-lbl" pointer-events="none" aria-hidden="true">'
-      + (yNom == null ? "" : '<text x="' + it.x + '" y="' + yNom.toFixed(1) + '" text-anchor="middle">' + cidEsc(it.nom) + '</text>')
-      + '<text x="' + it.x + '" y="' + (it.y + 0.35 * FV).toFixed(1) + '" text-anchor="middle" class="v">' + cidEsc(it.val) + '</text></g>';
-  }).join("");
+  });
+  return dedans;
+}
+/* Grille de pas RHI_CARTE.pas : province de chaque cellule, ou null hors
+   du pays. Calculee une fois, le trace ne change pas. */
+let RHI_GRILLE = null;
+function rhiGrille() {
+  if (RHI_GRILLE) return RHI_GRILLE;
+  const P = RHI_CARTE.pas, nx = Math.ceil(RHI_CARTE.larg / P), ny = Math.ceil(RHI_CARTE.haut / P);
+  const cel = new Array(nx * ny).fill(null);
+  Object.keys(PROVINCE_PATHS).forEach(id => {
+    const an = rhiAnneaux(PROVINCE_PATHS[id].d);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    an.forEach(r => r.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }));
+    for (let i = Math.max(0, Math.floor(x0 / P)); i <= Math.min(nx - 1, Math.floor(x1 / P)); i++)
+      for (let j = Math.max(0, Math.floor(y0 / P)); j <= Math.min(ny - 1, Math.floor(y1 / P)); j++)
+        if (rhiDansAnneaux((i + .5) * P, (j + .5) * P, an)) cel[j * nx + i] = id;
+  });
+  RHI_GRILLE = { nx: nx, ny: ny, cel: cel };
+  return RHI_GRILLE;
+}
+function rhiProvinceEn(x, y) {
+  const G = rhiGrille(), i = Math.floor(x / RHI_CARTE.pas), j = Math.floor(y / RHI_CARTE.pas);
+  return i < 0 || j < 0 || i >= G.nx || j >= G.ny ? null : G.cel[j * G.nx + i];
+}
+/* Segment du point d'ancrage au bord le plus proche d'une boite. */
+function rhiSegment(it, b) {
+  return { x0: it.x, y0: it.y, x1: Math.max(b.x0, Math.min(it.x, b.x1)), y1: Math.max(b.y0, Math.min(it.y, b.y1)) };
+}
+/* Le segment traverse-t-il la boite (Liang-Barsky) ? */
+function rhiCoupe(sg, b) {
+  let t0 = 0, t1 = 1;
+  const dx = sg.x1 - sg.x0, dy = sg.y1 - sg.y0;
+  const bords = [[-dx, sg.x0 - b.x0], [dx, b.x1 - sg.x0], [-dy, sg.y0 - b.y0], [dy, b.y1 - sg.y0]];
+  for (const [p, q] of bords) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+    else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  return t1 - t0 > 1e-6;
+}
+function rhiChevauche(a, b) { return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0; }
+/* Placement des etiquettes (nom au-dessus, valeur au-dessous) sans
+   chevauchement. Candidats sur des anneaux autour du point d'ancrage ;
+   cout : distance, sortie de la province, recouvrement d'une autre
+   province ou d'un autre point d'ancrage. Placement glouton repete sur
+   quarante ordres (suite pseudo-aleatoire fixe), le moins couteux est
+   retenu. Une etiquette eloignee de son point y est reliee par un trait ;
+   une etiquette qui ne trouve aucune place garde sa valeur seule, ou rien
+   (le nom et la valeur restent dans l'infobulle).
+   liste : [{ id, x, y, nom, val }] ; rend [{ x, y, b, trait, nom }] ou null. */
+function rhiPlacer(liste) {
+  const K = RHI_CARTE, s = K.ech;
+  const taille = (nom, val) => {
+    const w = (Math.max(nom ? rhiChasse(nom) * K.fNom * 1.07 : 0, rhiChasse(val) * K.fVal * 1.09) + 2 * K.marge) / s;
+    return { w: w, h: ((nom ? K.fNom : 0) + K.fVal) * K.lh / s };
+  };
+  const ANNEAUX = [0, 10, 20, 30, 42, 55, 70, 88, 108, 130, 155, 180];
+  const candidats = (it, i, avecNom) => {
+    const t = taille(avecNom ? it.nom : "", it.val), out = [];
+    ANNEAUX.forEach(r => {
+      const na = r === 0 ? 1 : Math.max(8, Math.round(r / 6));
+      for (let a = 0; a < na; a++) {
+        const ang = a / na * 2 * Math.PI, x = it.x + r * Math.cos(ang), y = it.y + r * Math.sin(ang) * 0.8;
+        const b = { x0: x - t.w / 2, x1: x + t.w / 2, y0: y - t.h / 2, y1: y + t.h / 2 };
+        if (b.x0 < 0 || b.x1 > K.larg || b.y0 < 0 || b.y1 > K.haut) continue;
+        const contient = it.x >= b.x0 && it.x <= b.x1 && it.y >= b.y0 && it.y <= b.y1;
+        let cout = r + (contient ? 0 : 25) + (rhiProvinceEn(x, y) === it.id ? 0 : 20);
+        [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].forEach(q => {
+          const pv = rhiProvinceEn(q[0], q[1]);
+          if (pv && pv !== it.id) cout += 6;
+        });
+        liste.forEach((o, k) => {
+          if (k !== i && o.x >= b.x0 - 4 && o.x <= b.x1 + 4 && o.y >= b.y0 - 4 && o.y <= b.y1 + 4) cout += 60;
+        });
+        out.push({ x: x, y: y, b: b, cout: cout, trait: !contient });
+      }
+    });
+    return out.sort((p, q) => p.cout - q.cout);
+  };
+  const avec = liste.map((it, i) => candidats(it, i, !!it.nom));
+  const seuls = liste.map((it, i) => it.nom ? candidats(it, i, false) : avec[i]);
+  const base = liste.map((_, i) => i).sort((a, b) => avec[a].length - avec[b].length);
+  let graine = 7;
+  const alea = () => { graine = graine * 16807 % 2147483647; return graine / 2147483647; };
+  let meilleur = null;
+  for (let essai = 0; essai < 40; essai++) {
+    const ordre = essai ? base.slice().sort(() => alea() - 0.5) : base;
+    const pris = [], traits = [], res = liste.map(() => null);
+    let total = 0;
+    const libre = (it, c) => !pris.some(p => rhiChevauche(p, c.b)) && !traits.some(sg => rhiCoupe(sg, c.b))
+      && (!c.trait || !pris.some(p => rhiCoupe(rhiSegment(it, c.b), p)));
+    const poser = (i, c, nom) => {
+      res[i] = { x: c.x, y: c.y, b: c.b, trait: c.trait, nom: nom };
+      pris.push(c.b);
+      if (c.trait) traits.push(rhiSegment(liste[i], c.b));
+      total += c.cout;
+    };
+    ordre.forEach(i => {
+      const c = avec[i].find(x => libre(liste[i], x));
+      if (c) poser(i, c, !!liste[i].nom); else total += 1000;
+    });
+    ordre.forEach(i => {
+      if (res[i]) return;
+      const c = seuls[i].find(x => libre(liste[i], x));
+      if (c) poser(i, c, false);
+    });
+    if (!meilleur || total < meilleur.total) meilleur = { total: total, res: res };
+  }
+  return meilleur.res;
+}
+/* Carte provinciale complete : contours (paths, chaine SVG) et etiquettes.
+   etiq : [{ id, nom, val }], ancrees sur CID_CENTROIDES. interactif : les
+   contours sont focalisables, la carte est un groupe et non une image. */
+function rhiCarte(paths, etiq, aria, interactif) {
+  const K = RHI_CARTE;
+  const liste = (etiq || []).filter(e => CID_CENTROIDES[e.id]).map(e =>
+    ({ id: e.id, x: CID_CENTROIDES[e.id][0], y: CID_CENTROIDES[e.id][1], nom: e.nom || "", val: String(e.val) }));
+  const pos = liste.length ? rhiPlacer(liste) : [];
+  let traits = "", lab = "";
+  liste.forEach((it, i) => {
+    const p = pos[i];
+    if (!p) return;
+    if (p.trait) {
+      const sg = rhiSegment(it, p.b);
+      traits += '<line x1="' + it.x + '" y1="' + it.y + '" x2="' + sg.x1.toFixed(1) + '" y2="' + sg.y1.toFixed(1)
+        + '" stroke="' + PAL.encre + '" stroke-width="1.4"/><circle cx="' + it.x + '" cy="' + it.y + '" r="3" fill="' + PAL.encre + '"/>';
+    }
+    lab += '<div class="rhi-carte-e" style="left:' + (p.x / K.larg * 100).toFixed(2) + '%;top:' + (p.y / K.haut * 100).toFixed(2) + '%">'
+      + (p.nom ? '<span>' + cidEsc(it.nom) + '</span>' : "") + '<b>' + cidEsc(it.val) + '</b></div>';
+  });
+  return '<div class="rhi-carte"><svg viewBox="' + MAP_VIEWBOX + '" role="' + (interactif ? "group" : "img") + '" aria-label="' + cidEsc(aria) + '">'
+    + paths + (traits ? '<g pointer-events="none" aria-hidden="true">' + traits + '</g>' : "") + '</svg>'
+    + (lab ? '<div class="rhi-carte-lbl" aria-hidden="true">' + lab + '</div>' : "") + '</div>';
 }
 /* Source lue dans un fichier, sans nom de fichier ni mention de depot. */
 function rhiSource(s) {
@@ -157,7 +297,7 @@ VIEWS["c10-traj"] = function () {
         + '<p class="rhi-note">' + M.note + '</p>', "")
     + card("Provinces ayant reçu au moins un ouvrage",
         nPres + " provinces sur " + ids.length + (sans.length ? " · sans ouvrage au classeur : " + sans.join(", ") : ""),
-        '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte des provinces ayant reçu au moins un ouvrage">' + paths + '</svg>'
+        rhiCarte(paths, [], "Carte des provinces ayant reçu au moins un ouvrage")
         + '<div class="fn-lg"><span><i class="rhi-q2"></i>au moins un ouvrage</span><span><i class="rhi-nd"></i>aucun ouvrage au classeur</span></div>'
         + (M.n_provinces_servies !== nPres ? '<p class="rhi-note">Écart de contrôle : le classeur annonce '
           + M.n_provinces_servies + ' provinces servies, la liste de présence en compte ' + nPres + '.</p>' : ""),
@@ -258,31 +398,56 @@ VIEWS["c10-moyens"] = function () {
 
 /* Libelle de produit avec espace insecable avant le signe % (« 1 % »). */
 function dpmlLib(p) { return String(p.libelle).replace(/(\d)\s?%/g, "$1\u00a0%"); }
-/* Carte des stocks : teinte de cidEchelleVolume, etiquettes rhiEtiqCarte. */
-function dpmlCarte(vals) {
-  const coul = cidEchelleVolume(vals);
+/* Liste des valeurs provinciales a cote d'une carte : de la plus basse a la
+   plus haute, ND en fin de liste. */
+function rhiListeCarte(titre, vals, fmt) {
+  const ids = Object.keys(PROVINCE_PATHS).sort((a, b) => {
+    const x = vals[a], y = vals[b];
+    return x == null ? (y == null ? cidProvNom(a).localeCompare(cidProvNom(b)) : 1) : y == null ? -1 : x - y;
+  });
+  return '<div class="rhi-carte-liste"><div class="rhi-carte-liste-t">' + titre + '</div><ol>'
+    + ids.map(id => '<li><span>' + cidProvNom(id) + '</span><b>' + (vals[id] == null ? "ND" : fmt(vals[id])) + '</b></li>').join("")
+    + '</ol></div>';
+}
+/* Echelle des stocks : classes de meme largeur a bornes rondes (rhiGrad,
+   cinq classes au plus, pas entier) entre zero et le stock provincial le plus eleve du
+   mois ; stock nul, valeur negative et ND a part. */
+function dpmlEchelle(vals) {
+  const vs = Object.values(vals).filter(v => v != null && v > 0);
+  if (!vs.length) return { coul: v => v == null ? PAL.nd : v < 0 ? PAL.critique : PAL.traitLeger, classes: [] };
+  const max = Math.max.apply(null, vs);
+  const pas = Math.max(1, rhiGrad(0, max, 5).pas), n = Math.max(1, Math.ceil(max / pas - 1e-9));
+  const rang = k => n > 1 ? Math.round(k * 4 / (n - 1)) : 4;
+  const classes = [];
+  for (let k = 0; k < n; k++) classes.push({ bas: k * pas, haut: (k + 1) * pas, q: rang(k) });
+  const coul = v => {
+    if (v == null) return PAL.nd;
+    if (v < 0) return PAL.critique;
+    if (v === 0) return PAL.traitLeger;
+    return RHI_SEQ[classes[Math.min(n - 1, Math.floor(v / pas))].q];
+  };
+  return { coul: coul, classes: classes };
+}
+/* Carte des stocks : etiquettes de rhiCarte, liste des valeurs a cote. */
+function dpmlCarte(vals, E) {
   const ids = Object.keys(PROVINCE_PATHS);
   const paths = ids.map(id => {
     const v = vals[id] === undefined ? null : vals[id];
-    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + coul(v) + '" stroke="' + PAL.surface + '" stroke-width="1.4"><title>'
+    return '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + E.coul(v) + '" stroke="' + PAL.surface + '" stroke-width="1.4"><title>'
       + cidEsc(cidProvNom(id) + " · " + (v == null ? "ND" : rhiNb(v) + " unités")) + '</title></path>';
   }).join("");
-  const lab = rhiEtiqCarte(ids.filter(id => CID_CENTROIDES[id]).map(id => ({
-    x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id), val: rhiNb(vals[id]) })));
-  return '<div class="cid-carte-wrap"><svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte des stocks par province">'
-    + paths + lab + '</svg></div>';
+  const carte = rhiCarte(paths, ids.map(id => ({ id: id, nom: cidProvCourt(id), val: rhiNb(vals[id]) })), "Carte des stocks par province");
+  return '<div class="rhi-carte-bloc cid-carte-wrap">' + carte
+    + rhiListeCarte("Stock par province, en unités", vals, v => rhiNb(v)) + '</div>';
 }
-/* Legende des cinq classes de cidEchelleVolume : classe k pour
-   v / max de k / 4,999 a (k + 1) / 4,999. */
-function dpmlLegende(vals) {
-  const vs = Object.values(vals).filter(v => v != null && v > 0);
-  const max = vs.length ? Math.max.apply(null, vs) : null;
-  const b = max == null ? [] : [1, 2, 3, 4].map(k => k * max / 4.999);
-  const cls = max == null ? "" : ["moins de " + rhiNb(b[0]), rhiNb(b[0]) + " à " + rhiNb(b[1]), rhiNb(b[1]) + " à " + rhiNb(b[2]),
-    rhiNb(b[2]) + " à " + rhiNb(b[3]), rhiNb(b[3]) + " et plus"].map((l, k) => '<span><i class="rhi-q' + k + '"></i>' + l + '</span>').join("");
+function dpmlLegende(E) {
+  const n = E.classes.length;
+  const cls = E.classes.map((c, k) => '<span><i class="rhi-q' + c.q + '"></i>'
+    + (k === 0 ? "moins de " + rhiNb(c.haut) : k === n - 1 ? rhiNb(c.bas) + " et plus" : rhiNb(c.bas) + " à moins de " + rhiNb(c.haut))
+    + '</span>').join("");
   return '<div class="fn-lg">' + cls + '<span><i class="rhi-zero"></i>stock nul</span>'
     + '<span><i class="rhi-s-critique"></i>valeur négative, à corriger à la source</span><span><i class="rhi-nd-plein"></i>ND</span></div>'
-    + (max == null ? "" : '<p class="rhi-note">Classes de même largeur entre zéro et le stock provincial le plus élevé du mois, en unités.</p>');
+    + (n ? '<p class="rhi-note">Classes de même largeur, de zéro au stock provincial le plus élevé du mois, en unités.</p>' : "");
 }
 
 VIEWS["dpml-dispo"] = () => {
@@ -314,6 +479,7 @@ VIEWS["dpml-dispo"] = () => {
   const aZero = Object.keys(valProv).filter(id => valProv[id] === 0);
   const negatives = Object.keys(valProv).filter(id => valProv[id] != null && valProv[id] < 0);
   const an = Number(String(perAff).slice(0, 4));
+  const echelle = dpmlEchelle(valProv);
 
   const chips = cidChips(prods.map(p => ({ v: p.code, l: dpmlLib(p) + (p.groupe === "traceur" ? " (traceur)" : "") })), "__dpmlProd", prod.code);
 
@@ -328,7 +494,7 @@ VIEWS["dpml-dispo"] = () => {
       </div>
       <div class="g-2-1">
         ${card("Stock par province · " + cidMois(perAff), "Unités en stock en fin de mois, teinte selon le volume",
-          dpmlCarte(valProv) + dpmlLegende(valProv), "Source : " + rhiSource(DM.source) + ".")}
+          dpmlCarte(valProv, echelle) + dpmlLegende(echelle), "Source : " + rhiSource(DM.source) + ".")}
         ${card("Série nationale · " + an + " et " + (an - 1), dpmlLib(prod) + " · stock de fin de mois", renderLineChart([
           { name: String(an), data: cidAnnee(natS, an), color: PAL.accent, style: "solid" },
           { name: String(an - 1), data: cidAnnee(natS, an - 1), color: PAL.discret, style: "dash" }

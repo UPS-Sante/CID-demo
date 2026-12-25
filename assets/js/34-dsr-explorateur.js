@@ -142,7 +142,8 @@ VIEWS["dsr-explo"] = function () {
     const grad = ey.ticks.map(t => `<line x1="${ml}" y1="${Y(t).toFixed(1)}" x2="${W - mr}" y2="${Y(t).toFixed(1)}" stroke="${PAL.traitLeger}"/>
       <text x="${ml - 6}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${PAL.discret}">${pevNb(t, ey.dec)}</text>`).join("")
       + ex.ticks.map(t => `<text x="${X(t).toFixed(1)}" y="${mt + ih + 16}" text-anchor="middle" font-size="11" fill="${PAL.discret}">${pevNb(t, ex.dec)}</text>`).join("");
-    const etq = pevEtiqueteur({ x0: ml, x1: W - 4, y0: mt, y1: mt + ih }, 6, 13);
+    const etq = pevEtiqueteur({ x0: ml, x1: W - 4, y0: mt, y1: mt + ih }, 6.6, 14);
+    pts.forEach(p => etq.eviter(X(p.x), Y(p.y), S.prov === p.id ? 6.5 : 4.5));
     corps = pts.length ? `<svg viewBox="0 0 ${W} ${H}" class="dsrv-svg" role="img" aria-label="${def.lib} et ${def2.lib} par province">`
       + grad
       + pts.map(p => {

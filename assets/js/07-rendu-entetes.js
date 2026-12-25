@@ -13,19 +13,18 @@ function cidRail(progId, subId) {
   p.sub.forEach(s => { if (s.g && fams.indexOf(s.g) < 0) fams.push(s.g); });
   if (fams.length < 2) return "";
   const pages = p.sub.filter(s => s.g === cur.g);
-  return '<nav class="cid-rail" aria-label="Navigation de section">'
-    + '<div class="cid-rail-f">' + fams.map(function (f) {
-        const prem = p.sub.filter(s => s.g === f)[0];
-        return '<button type="button" class="cid-rail-fb' + (f === cur.g ? " on" : "") + '"'
-          + (f === cur.g ? ' aria-current="true"' : "")
-          + ' onclick="selectSub(\'' + progId + '\',\'' + prem.id + '\')">' + f + '</button>';
-      }).join("") + '</div>'
-    + (pages.length > 1 ? '<div class="cid-rail-s">' + pages.map(function (s) {
-        return '<button type="button" class="cid-rail-sb' + (s.id === subId ? " on" : "") + '"'
-          + (s.id === subId ? ' aria-current="page"' : "")
-          + ' onclick="selectSub(\'' + progId + '\',\'' + s.id + '\')">' + s.label + '</button>';
-      }).join("") + '</div>' : "")
-    + '</nav>';
+  /* une seule rangee : les familles, et a la place de la famille courante
+     ses pages (quand elle en compte plusieurs) */
+  const bouton = (cls, on, courant, action, lib) => '<button type="button" class="' + cls + (on ? " on" : "") + '"'
+    + (on ? ' aria-current="' + courant + '"' : "") + ' onclick="' + action + '">' + lib + '</button>';
+  return '<nav class="cid-rail" aria-label="Navigation de section"><div class="cid-rail-f">' + fams.map(function (f) {
+      if (f === cur.g && pages.length > 1)
+        return '<span class="cid-rail-g" role="group" aria-label="' + cidEsc(f) + '"><span class="cid-rail-gl">' + f + '</span>'
+          + pages.map(s => bouton("cid-rail-fb cid-rail-pb", s.id === subId, "page", "selectSub(\'" + progId + "\',\'" + s.id + "\')", s.label)).join("")
+          + '</span>';
+      const prem = p.sub.filter(s => s.g === f)[0];
+      return bouton("cid-rail-fb", f === cur.g, "page", "selectSub(\'" + progId + "\',\'" + prem.id + "\')", f);
+    }).join("") + '</div></nav>';
 }
 
 /* Elements cliquables poses par les vues sur des div, span ou path : ils
@@ -83,6 +82,7 @@ function renderMainNoyau() {
   main.querySelectorAll(".bar-fill[data-w], .pda-prov-bar-fill[data-w]").forEach(b => { b.style.width = b.dataset.w + "%"; });
   rendreCliquablesAccessibles(main);
   bornerGraphiques(main);
+  cidEtqAjusterTout(main);
   setupMapInteractions();
   setupScrollableTabs();
 }
@@ -170,8 +170,7 @@ function ouvrirSeuils() {
   boite.innerHTML = `
     <div class="seuils-panel">
       <h2 class="seuils-titre" id="seuils-titre">Seuils vert, jaune, orange et rouge</h2>
-      <div class="seuils-note">Les seuils par indicateur ci-dessous sont des valeurs suggérées, modifiables librement ;
-      vos réglages restent propres à ce navigateur, les défauts institutionnels du dépôt ne changent pas.
+      <div class="seuils-note">Les seuils par indicateur ci-dessous sont des valeurs suggérées, modifiables librement.
       Croissant : vert au-dessus du seuil vert. Décroissant (ruptures, abandons, décès) : vert en dessous.
       Le rouge s'applique au-delà du dernier seuil. Un indicateur absent de la liste suit le réglage général.
       Un champ vide ou non numérique garde la valeur précédente.</div>

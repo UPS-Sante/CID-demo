@@ -253,11 +253,13 @@ function dsrFmtCible(v, u) {
   const s = cidNb(v, Number.isInteger(v) ? 0 : 1);
   return s === "ND" || !u ? s : s + "\u00a0" + u;
 }
+/* Espaces insecables dans le libelle et dans la valeur : la ligne ne se
+   coupe qu'entre les deux ("Cible :" puis "≤ 700 /100 000"). */
 function dsrCibleTexte(code, u) {
-  const t = dsrRepere(code);
-  if (t && t.plage) return `Repère : ${t.plage[0]} à ${t.plage[1]}\u00a0%`;
+  const t = dsrRepere(code), ins = x => String(x).replace(/ /g, "\u00a0");
+  if (t && t.plage) return `Repère\u00a0: ${ins(t.plage[0] + " à " + t.plage[1] + " %")}`;
   if (!t || t.cible == null) return "Sans cible au registre";
-  return "Cible : " + (t.inverse ? "≤ " : "") + dsrFmtCible(t.cible, u);
+  return "Cible\u00a0: " + ins((t.inverse ? "≤ " : "") + dsrFmtCible(t.cible, u));
 }
 /* Ecart en points de pourcentage, signe et accorde. */
 function dsrPts(d) { return pevPoints(d, 1, true); }
@@ -723,7 +725,7 @@ VIEWS["dsr-stock"] = () => {
       </div>
       <div class="g-2-1">
         ${card("Stock par province · " + cidMois(per), "Teinte selon le volume · gris ND",
-          cidCarte(valCarte, { couleur: cidEchelleVolume(valCarte), format: v => v == null ? "ND" : cidNb(v) + " unités" }), "Source : " + pevSource(DSRP.meta.source))}
+          cidCarte(valCarte, { couleur: cidEchelleVolume(valCarte), format: v => v == null ? "ND" : cidNb(v) + " unités" }) + cidLegendeVolume(valCarte, "Unités"), "Source : " + pevSource(DSRP.meta.source))}
         ${card("Somme des provinces · 2026 et 2025", lib + (nMois.length ? " · " + (Math.min(...nMois) === Math.max(...nMois) ? Math.min(...nMois) + " provinces déclarantes chaque mois" : Math.min(...nMois) + " à " + Math.max(...nMois) + " provinces déclarantes selon le mois") + " en " + an : ""), pevCourbe([
           { name: "2026", data: cidAnnee(S.somme, 2026), color: PAL.serie1, style: "solid" },
           { name: "2025", data: cidAnnee(S.somme, 2025), color: PAL.serie3, style: "dashed" }

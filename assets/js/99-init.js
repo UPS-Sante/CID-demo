@@ -48,7 +48,11 @@ function init() {
   const recherche = document.getElementById("search-input");
   if (recherche) recherche.addEventListener("input", () => filtrerMenu(recherche.value));
   document.addEventListener("keydown", activerAuClavier);
-  window.addEventListener("resize", () => { majTousDebordements(); majBoutonMenu(); }, { passive: true });
+  window.addEventListener("resize", () => {
+    majTousDebordements(); majBoutonMenu();
+    /* sans ResizeObserver, etiquettes de carte remises a la taille d'ecran ici */
+    if (typeof ResizeObserver !== "function") cidEtqAjusterTout(document);
+  }, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(planifierAjustement);
 
   chargerDonneesReelles().catch(e => {

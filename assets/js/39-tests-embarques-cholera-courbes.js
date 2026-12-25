@@ -31,13 +31,13 @@ function cidTestCible(indId, cible, prov) {
      comparaison a la cible n'a pas de sens. */
   if (c.unite === "%" && m > 100) {
     return cidTest("att", "Lecture réservée",
-      `Moyenne ${cidPct(m)} sur ${n} relevés, intervalle de <strong>${d1(lo)} à ${d1(hi)}</strong>, au-dessus de 100\u00a0%.
+      `Moyenne ${cidPct(m)} sur ${n} relevés, intervalle de confiance à 95\u00a0% de <strong>${d1(lo)}\u00a0% à ${d1(hi)}\u00a0%</strong>, au-dessus de 100\u00a0%.
        Le dénominateur est à revoir : la comparaison à une cible de ${d1(cible)}${u} n'a pas de sens tant que les projections
        de population ne sont pas recalées.`, { ind: indId, prov: prov || null, cible });
   }
   return cidTest(sous ? "att" : sur ? "oui" : "non",
     sous ? "Écart établi" : sur ? "Cible tenue" : "Non conclusif",
-    `Moyenne ${d1(m)}${u} sur ${n} relevés, intervalle de confiance à 95\u00a0% de <strong>${d1(lo)} à ${d1(hi)}</strong>
+    `Moyenne ${d1(m)}${u} sur ${n} relevés, intervalle de confiance à 95\u00a0% de <strong>${d1(lo)}${u} à ${d1(hi)}${u}</strong>
      contre une cible de ${d1(cible)}${u}. ${sous
       ? "L'écart dépasse la variation mensuelle."
       : sur ? "La cible est tenue au-delà de la variation mensuelle."

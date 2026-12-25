@@ -135,7 +135,9 @@ function cidGraduations(vmin, vmax, nVise = 4) {
 }
 
 /* Courbes sur douze mois (ou opts.labels). Points absents : ND, ni traces
-   ni relies. Le tableau des valeurs suit la figure, replie par defaut.
+   ni relies. Le tableau des valeurs suit la figure, replie par defaut ;
+   s.couvertJusqua (indice du dernier mois releve) laisse vides, et non en
+   ND, les mois posterieurs au releve.
    opts.w : largeur de dessin pour une carte pleine largeur (la figure
    suit alors la largeur du conteneur, voir .chart-svg-large). */
 function renderLineChart(series, opts = {}) {
@@ -169,7 +171,7 @@ function renderLineChart(series, opts = {}) {
   const grid = ech.ticks.map(v => {
     const y = yDe(v);
     return `<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${w-p.r}" y2="${y.toFixed(1)}" stroke="${PAL.traitLeger}" stroke-width="0.5"/>`
-      + `<text x="${p.l-6}" y="${(y+4).toFixed(1)}" font-size="11" fill="${PAL.discret}" text-anchor="end">${cidNb(v, ech.dec)}</text>`;
+      + `<text class="num-tab" x="${p.l-6}" y="${(y+4).toFixed(1)}" font-size="11" fill="${PAL.discret}" text-anchor="end">${cidNb(v, ech.dec)}</text>`;
   });
   const xLabels = months.map((m, i) => {
     if (i % 2 !== 0 && i !== months.length - 1) return '';
@@ -199,8 +201,9 @@ function renderLineChart(series, opts = {}) {
       <button type="button" class="chart-values-toggle" aria-expanded="false" onclick="const w=this.parentElement;w.classList.toggle('cache');this.setAttribute('aria-expanded',String(!w.classList.contains('cache')))">Afficher ou masquer les valeurs</button>
       <div class="chart-values-defile"><table class="chart-values">
         <tr><th scope="col"><span class="soc-masque">Série</span></th>${months.map(m => `<th scope="col">${m}</th>`).join("")}</tr>
-        ${series.map(s => `<tr><th scope="row">${s.name}</th>${s.data.map(v => `<td>${v == null || !Number.isFinite(v) ? "ND" : cidNb(v, decVal)}</td>`).join("")}</tr>`).join("")}
+        ${series.map(s => `<tr><th scope="row">${s.name}</th>${s.data.map((v, i) => `<td>${s.couvertJusqua != null && i > s.couvertJusqua ? "" : v == null || !Number.isFinite(v) ? "ND" : cidNb(v, decVal)}</td>`).join("")}</tr>`).join("")}
       </table></div>
+      ${series.some(s => s.couvertJusqua != null && s.couvertJusqua < s.data.length - 1) ? '<p class="map-legend-note">Cases vides : mois postérieurs au dernier relevé.</p>' : ""}
     </div>
   `;
 }

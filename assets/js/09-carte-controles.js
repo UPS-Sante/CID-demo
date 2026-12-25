@@ -27,7 +27,7 @@ function clampMapPan() {
 
 function applyMapView() {
   const vb = currentMapViewBox();
-  document.querySelectorAll('.map-svg').forEach(svg => svg.setAttribute('viewBox', vb));
+  document.querySelectorAll('.map-svg').forEach(svg => { svg.setAttribute('viewBox', vb); cidEtqAjuster(svg); });
   document.querySelectorAll('.map-svg-wrap').forEach(w => w.setAttribute('data-size', state.mapSize));
   document.querySelectorAll('.map-tb-zoom-pct').forEach(z => {
     z.textContent = Math.round(state.mapZoom * 100) + "\u00a0%";
