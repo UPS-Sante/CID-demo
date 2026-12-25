@@ -458,7 +458,7 @@ VIEWS["dsr-apercu"] = () => {
       const ecart = lisible ? dsrPts(v - w) : v == null || w == null ? "ND" : "non interprétable";
       const rag = dsrStatut(c, v, u);
       return `<tr><td>${l}</td><td class="num">${dsrFmt(v, u)}</td><td class="num">${dsrFmt(w, u)}</td><td class="num">${ecart}</td>
-        <td>${dsrHorsBornes(v, u) ? "dénominateur à reprendre" : dsrACible(c) ? (v == null ? "ND" : ragLabel(rag)) : "sans cible au registre"}</td></tr>`;
+        <td>${dsrHorsBornes(v, u) ? "dénominateur à reprendre" : dsrACible(c) ? (v == null ? "ND" : ragLabel(rag)) : (c === "cpn1" ? "aucune cible nationale" : "sans cible au registre")}</td></tr>`;
     }).join("");
     traceurs = card("Indicateurs traceurs · " + cidMois(per), "Relevé national, comparaison au même mois de " + n1.slice(0, 4),
       `<table class="tbl-s"><thead><tr><th scope="col">Indicateur</th><th scope="col" class="num">${per.slice(0, 4)}</th><th scope="col" class="num">${n1.slice(0, 4)}</th>
