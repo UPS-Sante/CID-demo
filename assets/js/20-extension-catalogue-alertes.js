@@ -445,7 +445,7 @@ const CID_REGLES = [
         .filter(p => CID_NIV_DE_STATUT[p.st]);
       if (!sous.length) return;
       const bas = sous[0];
-      pousse(CID_NIV_DE_STATUT[cidPire(sous.map(p => p.st))], sous.length + " province" + (sous.length > 1 ? "s" : "") + " sous " + cidPctTexte(cible, 0) + " de couverture Penta 3",
+      pousse(CID_NIV_DE_STATUT[cidPire(sous.map(p => p.st))], sous.length + " province" + (sous.length > 1 ? "s" : "") + " sous " + cidCibleTexte(cible) + " de couverture Penta 3",
         (PEV.meta.periode || "Cumul RIM") + ", la plus basse : " + pevNomAffiche(bas.nom) + " à " + cidPctTexte(bas.val, 1) + ".",
         "vacc", "vacc-couv", PEV.meta.mois_max, "performance", "province");
     }
