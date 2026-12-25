@@ -731,14 +731,19 @@ function vcLegende(items) {
   return `<div class="fn-lg">${items.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;
 }
 /* Classement des provinces affiche tant qu'aucune n'est retenue : valeurs
-   decroissantes, ND en fin de liste. */
-function vcClassementProv(val, texte, aide) {
+   decroissantes ; une valeur au-dessus de la borne (taux > 100 %) n'est pas
+   classee, elle est listee a part comme hors bornes ; ND en fin de liste. */
+function vcClassementProv(val, texte, aide, borne = null) {
   const ids = Object.keys(PROVINCE_PATHS);
-  const avec = ids.filter(c => val(c) != null).sort((a, b) => val(b) - val(a));
+  const hb = v => borne != null && v > borne;
+  const avec = ids.filter(c => val(c) != null && !hb(val(c))).sort((a, b) => val(b) - val(a));
+  const hors = ids.filter(c => val(c) != null && hb(val(c))).sort((a, b) => val(b) - val(a));
   const sans = ids.filter(c => val(c) == null).sort((a, b) => cidProvNom(a).localeCompare(cidProvNom(b)));
-  return `<div class="vc-texte">${aide}</div>
+  const noteHb = hors.length ? `<div class="vc-texte">${hors.length} province${hors.length > 1 ? "s" : ""} au-dessus de ${cidNb(borne)} % ${hors.length > 1 ? "ne sont pas classées" : "n'est pas classée"} : taux hors bornes, dénominateur à revoir.</div>` : "";
+  return `<div class="vc-texte">${aide}</div>${noteHb}
     <div class="cid-table-defile"><table class="dt"><thead><tr><th>Rang</th><th>Province</th><th class="tv-num">Valeur</th></tr></thead><tbody>
     ${avec.map((c, i) => `<tr><td>${i + 1}</td><td class="l">${cidProvNom(c)}</td><td class="num">${texte(val(c))}</td></tr>`).join("")}
+    ${hors.map(c => `<tr><td>non classée</td><td class="l">${cidProvNom(c)}</td><td class="num">${texte(val(c))}</td></tr>`).join("")}
     ${sans.map(c => `<tr><td>ND</td><td class="l">${cidProvNom(c)}</td><td class="num">ND</td></tr>`).join("")}
     </tbody></table></div>`;
 }
@@ -784,7 +789,7 @@ VIEWS["vacc-couv"] = () => {
     <div class="g-2-1">
       ${card("Carte des provinces · " + ant + " · " + periodLabel(), "Couverture du mois en pourcentage, étiquette : valeur de la province", carte, "")}
       ${panneau || card("Classement des provinces · " + ant, periodLabel() + " · aucune province retenue",
-        vcClassementProv(val, v => cidPct(v, 1), "Cliquer une province sur la carte, ou la choisir dans le filtre, affiche sa série mensuelle, ses doses RIM et son dénominateur de population."), "")}
+        vcClassementProv(val, v => cidPct(v, 1), "Cliquer une province sur la carte, ou la choisir dans le filtre, affiche sa série mensuelle, ses doses RIM et son dénominateur de population.", 100), "")}
     </div>
   </div>` };
 };
@@ -1008,7 +1013,7 @@ function carteDomaine(dom, crumbs, tag, titre) {
     <div class="g-2-1">
       ${card("Carte des provinces · " + periodLabel(), (fcfa ? "Teinte proportionnelle au montant, étiquette en millions de FCFA" : "Teinte proportionnelle à la valeur, étiquette en pourcentage") + " · " + cidEsc(lib(ind)), carte, "")}
       ${pan || card("Classement des provinces", periodLabel() + " · aucune province retenue",
-        vcClassementProv(val, texte, "Cliquer une province sur la carte affiche sa série mensuelle.") + libSource, "")}
+        vcClassementProv(val, texte, "Cliquer une province sur la carte affiche sa série mensuelle.", fcfa ? null : 100) + libSource, "")}
     </div>
   </div>` };
 }
