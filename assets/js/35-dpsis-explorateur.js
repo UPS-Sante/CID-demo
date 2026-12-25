@@ -151,7 +151,7 @@ VIEWS["dpsis-explo"] = function () {
   if (S.vue === "serie") {
     const series = [{ lib: "National", coul: PAL.serie1, v: mois.map(m => siVal("National", S.sys, S.mes, m)) }];
     if (S.prov) series.push({ lib: cidProvNom(S.prov), coul: PAL.serie2, v: mois.map(m => siVal(PROV_CANON[S.prov], S.sys, S.mes, m)) });
-    if (cible != null) series.push({ lib: (S.mes === "comp" ? "Seuil vert " : "Cible ") + cidPctTexte(cible, 0), coul: PAL.serie3, v: mois.map(() => cible) });
+    if (cible != null) series.push({ lib: (S.mes === "comp" ? "Seuil vert " : "Cible ") + cidCibleTexte(cible), coul: PAL.serie3, v: mois.map(() => cible) });
     corps = foncSerieSVG(series, mois, S.mes === "ecart" ? 40 : 100);
     sousTitre = S.prof + " mois jusqu'à " + cidMois(per) + " · " + cidEsc(sysDef.libelle)
       + (S.prov ? " · " + cidProvNom(S.prov) : " · choisir une province pour la superposer");
@@ -188,7 +188,7 @@ VIEWS["dpsis-explo"] = function () {
       + '<span><i style="background:' + PAL.accent + '"></i>autres provinces</span>'
       + '<span><i style="background:' + cidCouleur("hb") + '"></i>hors bornes : taux au-delà de cent pour cent ou promptitude supérieure à la complétude</span>'
       + '<span><i style="background:' + PAL.nd + '"></i>diagonale : tout ce qui arrive arrive à temps</span>'
-      + '<span><i style="background:' + PAL.critique + '"></i>seuil vert de complétude ' + cidPctTexte(cC, 0) + ', cible de promptitude ' + cidPctTexte(cP, 0) + '</span></div>'
+      + '<span><i style="background:' + PAL.critique + '"></i>seuil vert de complétude ' + cidCibleTexte(cC) + ', cible de promptitude ' + cidCibleTexte(cP) + '</span></div>'
       : '<p class="cid-res-note">Ce système ne porte pas les deux mesures : le nuage demande la complétude et la promptitude.</p>';
     sousTitre = "Complétude en abscisse, promptitude en ordonnée · " + cidMois(per) + " · " + cidEsc(sysDef.libelle);
   }
@@ -235,7 +235,7 @@ VIEWS["dpsis-explo"] = function () {
     + '<div class="kpi-grid">'
     + kpi("Valeur nationale", nat == null ? null : cidNb(nat, 1), S.mes === "ecart" ? (nat != null && Math.abs(nat) >= 2 ? "pts" : "pt") : "%", cidEsc(sysDef.libelle) + " · " + cidMois(per), "", "flat", cidClasse(stNat))
     + kpi(M.cle ? (S.mes === "comp" ? "Provinces au seuil vert" : "Provinces à la cible") : "Provinces à huit points d'écart ou moins", atteint, "sur " + dispo.length,
-        M.cle ? (S.mes === "comp" ? "Seuil vert " : "Cible ") + cidPctTexte(cible, 0) : "Rapports presque tous parvenus dans le délai", "", "flat", "")
+        M.cle ? (S.mes === "comp" ? "Seuil vert " : "Cible ") + cidCibleTexte(cible) : "Rapports presque tous parvenus dans le délai", "", "flat", "")
     + kpi("Étendue entre provinces", etendue == null ? null : cidNb(etendue, 1), etendue != null && etendue >= 2 ? "pts" : "pt", "Écart entre la province la plus haute et la plus basse", "", "flat", "")
     + kpi("Provinces non renseignées", ids.length - dispo.length, "sur " + ids.length, ids.length - dispo.length ? "Sans valeur pour ce système ce mois" : "Toutes renseignées", "", "flat", "")
     + '</div>'
