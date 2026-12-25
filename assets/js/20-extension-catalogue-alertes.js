@@ -78,9 +78,9 @@ function cidSurvPeriode() {
 const CID_CIBLES = {
   penta3:   { lib: "Couverture Penta 3", metrique: "couv-penta3", taux: true,
               cible: () => (PEV && PEV.meta ? PEV.meta.cible_couverture : null) },
-  cpn1:     { lib: "Couverture CPN 1", metrique: "couv-cpn1", taux: true },
+  cpn1:     { lib: "Couverture CPN 1", metrique: "", taux: true, cible: null, src: CID_CIBLES_NAT.cpn1.src },
   compRMA:  { lib: "Complétude RMA", metrique: "comp-dhis2", taux: true },
-  prompRMA: { lib: "Promptitude RMA", metrique: "", taux: true, cible: 90, aValider: true },
+  prompRMA: { lib: "Promptitude RMA", metrique: "", taux: true, cible: CID_CIBLES_NAT.prompt_rma.v, src: CID_CIBLES_NAT.prompt_rma.src },
   mortMat:  { lib: "Mortalité maternelle hospitalière", metrique: "", cible: 700, inverse: true, aValider: true },
   cholLet:  { lib: "Létalité du choléra", metrique: "chol-letalite", taux: true, cible: 1, inverse: true }
 };
@@ -98,8 +98,9 @@ function cidCible(cle) {
 }
 function cidSourceSeuil(cle) {
   const c = CID_CIBLES[cle];
+  if (cidCible(cle) == null) return c.src || "aucune cible";
   if (cidSeuilsDe(cle)) return "référentiel des seuils, paliers propres à l'indicateur";
-  return "référentiel des seuils, paliers généraux sur une cible de " + cidNb(cidCible(cle), 0) + (c.aValider ? ", cible à valider" : "");
+  return "référentiel des seuils, paliers généraux sur une cible de " + cidCibleTexte(cidCible(cle)) + (c.aValider ? ", cible à valider" : "");
 }
 /* Statut RAG ; "hb" pour un taux au-dela de 100 %, qui ne recoit jamais
    la couleur d'une reussite. */
@@ -463,7 +464,7 @@ const CID_REGLES = [
   },
   {
     id: "cpn1", dom: "Santé maternelle", lib: "Couverture CPN 1 nationale sous le seuil vert",
-    seuil: () => cidSourceSeuil("cpn1"), dispo: () => !!(DSRN && DSRN.indicateurs.cpn1),
+    seuil: () => cidSourceSeuil("cpn1"), dispo: () => cidCible("cpn1") != null && !!(DSRN && DSRN.indicateurs.cpn1),
     eval: pousse => {
       const d = cidDerniere(DSRN.indicateurs.cpn1.serie, DSRN.meta.mois_max), st = cidStatut("cpn1", d.v);
       if (!CID_NIV_DE_STATUT[st]) return;

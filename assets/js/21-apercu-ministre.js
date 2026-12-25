@@ -78,7 +78,7 @@ VIEWS["min-overview"] = () => {
     const c = CID_CIBLES[cle];
     kpis.push({
       label: lib, cat: "Santé maternelle · DSR", v: d.v, taux, unite,
-      st: cidStatut(cle, d.v), cible: (c.inverse ? "Cible ≤ " : "Seuil vert ") + (taux ? cidPctTexte(cidCible(cle), 0) : cidNb(cidCible(cle)) + "\u00a0" + unite),
+      st: cidStatut(cle, d.v), cible: cidCible(cle) == null ? "Aucune cible nationale" : (c.inverse ? "Cible ≤ " : "Seuil vert ") + (taux ? cidCibleTexte(cidCible(cle)) : cidNb(cidCible(cle)) + "\u00a0" + unite),
       delta: dl.txt + (prec != null ? " sur un mois" : ""), sens: dl.sens, inverse: !!c.inverse,
       atypique: tvMoisAtypique(fen.filter(x => x != null), d.v),
       source: "DSR · " + cidMois(d.p), spark: fen, lien: ["dsr", "dsr-mat"]

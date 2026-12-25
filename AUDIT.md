@@ -263,3 +263,26 @@ Points laissés ouverts parce qu'ils relèvent d'une décision métier : les
 cibles divergent selon les vues (complétude RMA 90, 95 ou 100 % ; CPN 1 80
 ou 95 % ; accouchements assistés 70 ou 80 %). La liste des fichiers et
 lignes est dans `docs/audit/passe3-socle.md`.
+
+## Cibles nationales retenues (25 décembre 2026)
+
+Sur décision de l'utilisateur, le site applique les cibles nationales pour
+2026, une même cible dans toutes les vues (table `CID_CIBLES_NAT` dans
+`assets/js/00-socle.js`, paliers dans `data/seuils_rag.json`) :
+
+- accouchements assistés : 66,2 %, dossier d'investissement GFF SRMNIAN
+  2023-2027, cible 2026 (p. 100) ;
+- CPN 4 : 40,78 %, même source (p. 100) ;
+- complétude et promptitude du rapportage RMA : 88,89 %, PNDS 4 2022-2030,
+  jalon 2025 (p. 130). Le PNDS 4 ne donne pas de jalon 2026 (le suivant est
+  95,56 % en 2028) ; aucune valeur n'a été interpolée. Une autre ligne du
+  même cadre fixe 100 % dès 2025 pour les données DHIS2 au niveau national ;
+- CPN 1 : aucune cible nationale (le dossier GFF ne cible que la CPN 1 au
+  premier trimestre). L'indicateur est affiché sans couleur et la condition
+  « Recrutement prénatal » est retirée du référentiel de fonctionnalité.
+
+Non modifiés : la complétude et la promptitude du rapport RIM du PEV (100 et
+80 %, propres au programme), les objectifs du PDA, et la cible de 80 % du
+fichier source de l'analyse approfondie DSR, dont les déficits sont calculés
+sur cette valeur (l'écart avec la cible nationale y est affiché). Le simulateur
+recalcule ses déficits sur les cibles nationales.

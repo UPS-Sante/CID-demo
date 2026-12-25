@@ -68,3 +68,18 @@ function cidNomProvince(nom) {
   const p = (typeof PROVINCES !== "undefined" ? PROVINCES : []).find(x => cidCleNom(x.name) === k || x.id.toLowerCase() === k);
   return p ? p.name : String(nom);
 }
+
+/* Cibles nationales retenues le 25 decembre 2026 : valeur de l'annee 2026
+   quand le plan la donne, sinon dernier jalon publie. Une meme cible pour
+   toutes les vues. CPN 1 : aucune cible nationale, indicateur sans couleur. */
+const CID_SRC_GFF = "dossier d'investissement GFF SRMNIAN 2023-2027, cible 2026";
+const CID_SRC_PNDS = "PNDS 4 2022-2030, jalon 2025 (pas de jalon 2026)";
+const CID_CIBLES_NAT = {
+  acc_qualifie: { v: 66.2, src: CID_SRC_GFF },
+  cpn4: { v: 40.78, src: CID_SRC_GFF },
+  cpn1: { v: null, src: "aucune cible nationale : le dossier GFF ne cible que la CPN 1 au premier trimestre" },
+  comp_rma: { v: 88.89, src: CID_SRC_PNDS },
+  prompt_rma: { v: 88.89, src: CID_SRC_PNDS }
+};
+/* Valeur d'une cible avec ses decimales utiles (66,2 ; 40,8 ; 88,9). */
+function cidCibleTexte(v) { return v == null ? "ND" : cidNb(v, Number.isInteger(v) ? 0 : 1) + "\u00a0%"; }

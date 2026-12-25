@@ -53,7 +53,7 @@ VIEWS["dsr-deepdive"] = () => {
   const statutCouv = v => dsrHorsBornes(v, "%") ? "nd" : dsrNomRag(pevRag(v, cible));
   const source = `Sources : ${pevSource(M.source_prog)} ; ${pevMinuscule(pevSource(M.source_log))}.`;
   const noteCible = cibleReg != null && cibleReg !== cible
-    ? `<div class="dsrv-note">Cible retenue par l'analyse : ${cidPctTexte(cible, 0)}. Le registre du cadre de suivi porte ${cidPctTexte(cibleReg, 0)} pour le même indicateur : écart à trancher avec la DSR.</div>` : "";
+    ? `<div class="dsrv-note">Les déficits de cette analyse sont calculés sur la cible de ${cidPctTexte(cible, 0)} du fichier source. La cible nationale est de ${cidCibleTexte(cibleReg)} (${CID_SRC_GFF}).</div>` : "";
 
   /* Cascade du continuum : une etape hors bornes ou sous reserve est
      affichee sans barre et n'entre pas dans le calcul des pertes. */
