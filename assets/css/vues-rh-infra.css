@@ -72,23 +72,69 @@
 @media (max-width: 1100px) { .fn-fil.rhi-fil { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .fn-fil.rhi-fil { grid-template-columns: 1fr; } }
 
-/* Etiquettes des cartes provinciales (rhiEtiqCarte) : encre sur halo clair,
-   comme .cid-map-lbl. Corps en unites du repere 600 x 946,5 : la carte,
-   bornee a 72vh, est rendue a environ 0,68 sur un ecran de 1440 x 900,
-   soit 11 a 12 px. */
-.rhi-carte-lbl text {
-  font-size: 16.5px;
-  font-weight: 600;
-  fill: var(--c-encre);
-  paint-order: stroke;
-  stroke: var(--c-surface);
-  stroke-width: 3.6px;
-  stroke-linejoin: round;
+/* Cartes provinciales (rhiCarte, 23-chantier10.js). Proportions du repere
+   600 x 946,5. Largeur entre 384 et 431 px selon la hauteur d'ecran
+   (45,6vh de large, soit 72vh de haut), jamais plus large que le
+   conteneur : hauteur de 606 a 680 px, sans defilement horizontal. Les
+   etiquettes sont du HTML en pixels ecran, positionnees en pourcentage du
+   repere : leur taille ne suit pas celle de la carte. Les corps et
+   l'interligne sont repris par RHI_CARTE pour le calcul du placement. */
+.rhi-carte {
+  position: relative;
+  flex: 0 0 auto;
+  width: max(min(100%, 384px), min(100%, 45.6vh, 431px));
+  max-width: 100%;
+  aspect-ratio: 600 / 946.5;
+  margin: 0 auto;
 }
-.rhi-carte-lbl text.v { font-size: 17.5px; font-weight: 700; }
+.rhi-carte > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.rhi-carte-lbl { position: absolute; inset: 0; pointer-events: none; }
+.rhi-carte-e {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--c-encre);
+  /* halo clair : contour net d'un pixel dans huit directions, puis flou */
+  text-shadow:
+    -1px -1px 0 var(--c-surface), 0 -1px 0 var(--c-surface), 1px -1px 0 var(--c-surface),
+    -1px 0 0 var(--c-surface), 1px 0 0 var(--c-surface),
+    -1px 1px 0 var(--c-surface), 0 1px 0 var(--c-surface), 1px 1px 0 var(--c-surface),
+    0 0 3px var(--c-surface);
+}
+.rhi-carte-e span { display: block; font-size: 11px; font-weight: 600; }
+.rhi-carte-e b { display: block; font-size: 12px; font-weight: 700; }
+
+/* Carte et liste des valeurs cote a cote, la liste passe dessous quand la
+   place manque */
+.rhi-carte-bloc { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-start; justify-content: center; }
+.rhi-carte-bloc > .rhi-carte { margin: 0; }
+.rhi-carte-liste { flex: 1 1 240px; min-width: 0; max-width: 420px; font-size: 12px; }
+.rhi-carte-liste ol { margin: 0; padding: 0; list-style: none; }
+.rhi-carte-liste li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--c-trait-leger); }
+.rhi-carte-liste li b { font-weight: 700; color: var(--c-encre); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rhi-carte-liste-t { font-size: 12px; font-weight: 700; color: var(--c-encre); margin: 0 0 6px; }
 
 /* Grilles d'indicateurs a cinq ou six tuiles : une rangee de cinq, deux de trois */
 @media (min-width: 1281px) {
   .kpi-grid.rhi-g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .kpi-grid.rhi-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Petits ecrans : nuage de 860 unites rendu a environ la moitie de son
+   repere ; graduations agrandies, noms des points laisses a l'infobulle
+   (ils figurent aussi dans la matrice des croisements). */
+@media (max-width: 640px) {
+  .rhi-svg .rhi-ax { font-size: 19px; }
+  .rhi-svg .rhi-lib { display: none; }
+}
+
+/* Barres horizontales des vues RH et Chantier 10 sous 760 px : le libelle
+   passe sur sa propre ligne, la barre reste visible avec sa valeur
+   (app.css la masque pour l'ensemble des vues a cette largeur). */
+@media (max-width: 760px) {
+  .rh-bars .rh-bar { grid-template-columns: minmax(0, 1fr) 90px; row-gap: 4px; }
+  .rh-bars .rh-bar .rh-bar-l { grid-column: 1 / -1; }
+  .rh-bars .rh-bar .sup-av-g { display: block; }
 }

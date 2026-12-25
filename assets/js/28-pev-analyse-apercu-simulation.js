@@ -73,23 +73,32 @@ VIEWS["vacc-deepdive"] = () => {
         <text x="${X(cible) - 5}" y="${PT + 12}" text-anchor="end" class="pd-zone-lbl">Cible ${cidNb(cible)} %</text>
         <line x1="${PL}" y1="${Y(PEV_MOS_UN_MOIS)}" x2="${PL + iw}" y2="${Y(PEV_MOS_UN_MOIS)}" stroke="${PAL.accent}" stroke-width="1.5" stroke-dasharray="5 3"/>
         <text x="${PL + 6}" y="${(Y(PEV_MOS_UN_MOIS) - 6).toFixed(1)}" class="pd-zone-lbl">1 mois de stock</text>`;
-  /* etiquettes nommees pour les provinces hors cible, au stock extreme ou
-     au gros effectif, placees sans chevauchement */
-  const etq = pevEtiqueteur({ x0: PL, x1: W - 4, y0: PT, y1: PT + ih }, 7, 14);
+  /* Etiquettes : provinces sous la cible et points extremes (couverture
+     la plus haute, stock le plus bas et le plus haut, plus gros effectif),
+     placees seulement si la place est libre ; les autres noms restent dans
+     l'infobulle. Cercles et libelles fixes sont evites. */
+  const etq = pevEtiqueteur({ x0: PL, x1: W - 4, y0: PT, y1: PT + ih }, 7.8, 15);
+  const nomCible = "Cible " + cidNb(cible) + " %";
+  etq.reserver(X(cible) - 5 - nomCible.length * 7.8, PT, X(cible) - 5, PT + 16);
+  etq.reserver(X(100) + 5, PT + ih - 20, X(100) + 5 + 5 * 7.8, PT + ih);
+  etq.reserver(PL + 6, Y(PEV_MOS_UN_MOIS) - 20, PL + 6 + 15 * 7.8, Y(PEV_MOS_UN_MOIS) - 2);
+  const pts = Q.slice().sort((a, b) => b.pop - a.pop).map(q => ({ q, r: 5 + 13 * Math.sqrt(q.pop / rMax), cx: X(q.couv), cy: Y(q.mos), nom: cidNomProvince(q.nom) }));
+  pts.forEach(p => {
+    const col = pevCategorie(p.q, cible).c;
+    etq.eviter(p.cx, p.cy, p.r);
+    g += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${col}" fill-opacity=".55"
+            stroke="${col}" stroke-width="1.4"><title>${p.nom} : couverture ${cidPctTexte(p.q.couv)}, ${cidNb(p.q.mos, 1)} mois de stock, ${cidNb(p.q.pop)} enfants de moins d'un an</title></circle>`;
+  });
+  const extreme = (f, sens) => pts.reduce((a, p) => (sens * f(p.q) > sens * f(a.q) ? p : a), pts[0]);
+  const aNommer = pts.filter(p => p.q.couv < cible);
+  [extreme(q => q.couv, 1), extreme(q => q.mos, -1), extreme(q => q.mos, 1), pts[0]].forEach(p => { if (p && !aNommer.includes(p)) aNommer.push(p); });
   const libelles = [];
-  Q.slice().sort((a, b) => b.pop - a.pop).forEach(q => {
-    const r = 5 + 13 * Math.sqrt(q.pop / rMax);
-    const cx = X(q.couv), cy = Y(q.mos);
-    const col = pevCategorie(q, cible).c;
-    const nom = cidNomProvince(q.nom);
-    g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".55"
-            stroke="${col}" stroke-width="1.4"><title>${nom} : couverture ${cidPctTexte(q.couv)}, ${cidNb(q.mos, 1)} mois de stock, ${cidNb(q.pop)} enfants de moins d'un an</title></circle>`;
-    if (!(q.couv < cible || q.couv > 100 || q.mos < 0.45 || q.mos >= 1.5)) return;
-    const pos = etq.placer(cx, cy, r, nom);
-    if (pos) libelles.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${nom}</text>`);
+  aNommer.forEach(p => {
+    const pos = etq.placer(p.cx, p.cy, p.r, p.nom);
+    if (pos) libelles.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${p.nom}</text>`);
   });
   g += libelles.join("");
-  g += `<text x="${PL + iw / 2}" y="${H - 8}" text-anchor="middle" class="pd-axt">Couverture Penta3 (%), moyenne du semestre</text>
+  g += `<text x="${PL + iw / 2}" y="${H - 8}" text-anchor="middle" class="pd-axt">Couverture Penta3 (%), ${M.periode}</text>
         <text transform="translate(16,${PT + ih / 2}) rotate(-90)" text-anchor="middle" class="pd-axt">Mois de stock Penta, échelle logarithmique</text>`;
   const nuage = `<svg viewBox="0 0 ${W} ${H}" class="pev-svg pev-nuage" role="img" aria-label="Couverture Penta3 et mois de stock par province">${g}</svg>
     <div class="pd-leg">
@@ -98,7 +107,7 @@ VIEWS["vacc-deepdive"] = () => {
       ${pevSw(PAL.attention, `À la cible, moins d'un demi-mois de stock`)}
       ${pevSw(PAL.ok, `À la cible, un demi-mois de stock ou plus`)}
       ${pevSw(PAL.nd, `Couverture au-dessus de 100 % : hors bornes, dénominateur à revoir`)}
-      <span>Aire du cercle : effectif des moins d'un an ; nom affiché quand la place le permet, sinon au survol</span>
+      <span>Aire du cercle : effectif des moins d'un an. Noms affichés pour les provinces sous la cible et les points extrêmes quand la place le permet ; les autres au survol</span>
       ${nSansStock ? `<span>Sans mois de stock (ND), non placées : ${D.quadrant.filter(q => q.mos == null).map(q => cidNomProvince(q.nom)).join(", ")}</span>` : ""}
     </div>`;
 
@@ -227,11 +236,22 @@ VIEWS["vacc-deepdive"] = () => {
         <div class="rim-tr-e">${pevSigne(e, 1)}</div>
       </div>`;
     };
-    return card("Évolution par indicateur, 2025 et 2026", `Même période sur les deux années (${PEVRIM.meta.periode}), relevé RIM`,
+    /* Le releve RIM est un cumul a fenetre fixe. Le chargement ramene
+       mois_max au plafond, pas le cumul : la periode affichee est celle
+       que la source declare (meta.periode), et l'ecart a la periode
+       choisie ou au plafond est dit. */
+    const RM = PEVRIM.meta, perRim = String(RM.periode || "ND");
+    const moisN = MOIS_NOMS.map(m => m.toLowerCase());
+    const fins = [...perRim.matchAll(new RegExp("(" + moisN.join("|") + ") (\\d{4})", "g"))];
+    const finRim = fins.length ? fins[fins.length - 1][2] + "-" + String(moisN.indexOf(fins[fins.length - 1][1]) + 1).padStart(2, "0") : null;
+    const ref = drMoisReference(), choisi = ref < CID_PLAFOND ? ref : CID_PLAFOND;
+    const fenetre = finRim && finRim !== choisi
+      ? `<p class="pev-note">Fenêtre fixe du relevé RIM (${perRim}, telle que déclarée par la source) : elle ne suit pas la période choisie (${cidMois(choisi)})${finRim > CID_PLAFOND ? ` et va au-delà du plafond d'analyse de ${cidMois(CID_PLAFOND)}` : ""}. Le relevé ne fournit pas de cumul arrêté à ${cidMois(choisi)}.</p>` : "";
+    return card("Évolution par indicateur, 2025 et 2026", `${perRim.charAt(0).toUpperCase() + perRim.slice(1)}, même période en 2025, relevé RIM`,
       `<div class="rim-tr rim-tr-h"><div class="rim-tr-l">Indicateur</div><div class="rim-tr-b"></div>
          <div class="rim-tr-v">2025 → 2026</div><div class="rim-tr-o">Cible</div><div class="rim-tr-e">Écart (points)</div></div>
        ${tri.map(barre).join("")}
-       <p class="pev-note">${pevAccord(recule.length, "indicateur", "indicateurs")} sur ${T.length} ${recule.length >= 2 ? "reculent" : "recule"} ; ${cidNb(hb.length)} ${hb.length >= 2 ? "dépassent" : "dépasse"} 100 % sur l'une des deux années (barre grise, évolution non interprétable tant que le dénominateur n'est pas revu) ; ${cidNb(atteint.length)} ${atteint.length >= 2 ? "atteignent leur" : "atteint sa"} cible sans dépasser 100 %.</p>`,
+       <p class="pev-note">${pevAccord(recule.length, "indicateur", "indicateurs")} sur ${T.length} ${recule.length >= 2 ? "reculent" : "recule"} ; ${cidNb(hb.length)} ${hb.length >= 2 ? "dépassent" : "dépasse"} 100 % sur l'une des deux années (barre grise, évolution non interprétable tant que le dénominateur n'est pas revu) ; ${cidNb(atteint.length)} ${atteint.length >= 2 ? "atteignent leur" : "atteint sa"} cible sans dépasser 100 %.</p>${fenetre}`,
       "Source : " + PEVRIM.meta.source + ".");
   })();
 
@@ -246,12 +266,12 @@ VIEWS["vacc-deepdive"] = () => {
           ${card("Ruptures en district", `Part des dépôts à solde nul, ${pevMoisPhrase(dern.periode)}`, rupt)}
         </div>
       </div>
-      ${card("Rétention entre doses", "Couverture à la première et à la dernière dose, cumul du semestre ; abandon = (D1 − D2) / D1",
+      ${card("Rétention entre doses", `Couverture à la première et à la dernière dose, ${M.periode} ; abandon = (D1 − D2) / D1`,
              `<div class="pd-casc">${casc}</div>`)}
       ${card("Mois de stock par antigène", "Solde de fin de mois rapporté aux doses administrées le même mois", heat)}
       ${card("Saisonnalité des ruptures", `${sK.length} mois de relevés district, ${annees.join(" et ")}`, saison)}
       ${card("Tampon logistique et activité du mois suivant", "Test d'association intra-province, doses du mois contre tampon du mois précédent", infer)}
-      ${card("Équité entre districts", "Couverture Penta3 par quintile de districts, cumul du semestre", equite + cidTestClassement("pev:Penta3"))}
+      ${card("Équité entre districts", `Couverture Penta3 par quintile de districts, ${M.periode}`, equite + cidTestClassement("pev:Penta3"))}
       ${trajectoire}
     </div>` };
 };
@@ -277,14 +297,13 @@ VIEWS["vacc-apercu"] = () => {
   const rupTaux = rupD ? 100 * rupN / rupD : null;
   const mosPenta = D.mos_antigene.Penta.filter(x => x != null).slice(-1)[0];
 
-  const Q = D.qualite;
+  const perSem = M.periode ? M.periode.charAt(0).toUpperCase() + M.periode.slice(1) : "Période ND";
   const veille =
-    pevKpiTaux("Penta3 national", A.Penta3.v2026, `Cible ${cidNb(A.Penta3.obj)} % · 2025 : ${cidPctTexte(A.Penta3.v2025)}`, A.Penta3.obj) +
-    pevKpiTaux("Rougeole 2e dose", A.VAR2.v2026, `Cible ${cidNb(A.VAR2.obj)} % · 2025 : ${cidPctTexte(A.VAR2.v2025)}`, A.VAR2.obj) +
+    pevKpiTaux("Couverture Penta3 nationale", A.Penta3.v2026, `${perSem}, couverture du semestre · cible ${cidNb(A.Penta3.obj)} % · 2025 : ${cidPctTexte(A.Penta3.v2025)}`, A.Penta3.obj) +
+    pevKpiTaux("Rougeole 2e dose", A.VAR2.v2026, `${perSem}, couverture du semestre · cible ${cidNb(A.VAR2.obj)} % · 2025 : ${cidPctTexte(A.VAR2.v2025)}`, A.VAR2.obj) +
     kpi("Enfants sans Penta3", cidNb(M.total_deficit), "", `Semestre · ${SC.n_prov} provinces en portent ${cidNb(SC.part, 1)} %`, "", "flat", "na") +
     kpi("Soldes nuls en district", cidNb(rupTaux, 1), "%", `${cidMois(rup.periode)} · ${cidNb(rupN)} sur ${cidNb(rupD)} couples district × antigène (${ants.length} antigènes)`, "", "flat", "na") +
-    kpi("Tampon Penta", cidNb(mosPenta, 1), " mois", `Mois de stock, ${pevMoisPhrase(dernMois)}`, "", "flat", "na") +
-    pevKpiTaux("Complétude des rapports", Q.completude.v2026, `Cible ${cidNb(Q.completude.obj)} % · promptitude ${cidPctTexte(Q.promptitude.v2026)}`, Q.completude.obj);
+    kpi("Tampon Penta", cidNb(mosPenta, 1), " mois", `Mois de stock, ${pevMoisPhrase(dernMois)}`, "", "flat", "na");
 
   /* Detail des couvertures : corps de la vue vacc-overview (11-cholera.js). */
   let detail;
@@ -300,7 +319,7 @@ VIEWS["vacc-apercu"] = () => {
     `<div class="ph-sub">État du programme sur ${M.periode}. Sources :
       ${pevSource(M.source_prog)} ; ${pevMinuscule(pevSource(M.source_log))}.${fenetreFixe(M.periode)}</div></div>
     <div class="content">
-      <div class="kpi-grid g6">${veille}</div>
+      <div class="kpi-grid pev-kpi-5">${veille}</div>
       ${cidTestCible("pev:Penta3", A.Penta3.obj)}
       ${detail}
     </div>` };
@@ -357,6 +376,21 @@ function simDenomCourt(ind) {
   const l = simDenomLib(ind);
   return l.startsWith("personnes (") ? "Dénominateur approché" : l.charAt(0).toUpperCase() + l.slice(1);
 }
+/* Periode du niveau actuel : le catalogue ne la nomme pas ; elle est
+   retrouvee quand le niveau egale, au dixieme pres, la moyenne simple des
+   six derniers mois de la serie. Sinon la periode est dite non precisee. */
+function simNiveauPeriode(ind) {
+  const per = Object.keys(ind.serie || {}).sort().slice(-6);
+  const v = per.map(p => ind.serie[p]);
+  if (per.length === 6 && v.every(x => x != null)) {
+    const moy = v.reduce((a, b) => a + b, 0) / 6;
+    if (Math.abs(moy - ind.actuel) < 0.051) {
+      const fin = cidMois(per[5]), debut = per[0].slice(0, 4) === per[5].slice(0, 4) ? cidMois(per[0]).replace(/ \d{4}$/, "") : cidMois(per[0]);
+      return "moyenne simple des taux mensuels, " + debut + " à " + fin;
+    }
+  }
+  return "période non précisée par la source";
+}
 function setScen(k, v) { SCEN[k] = (k === "ind") ? v : parseFloat(v); if (k !== "ind") SCEN.preset = "libre"; renderMain(); }
 function scenPreset(nom) {
   const P = { prudent: [5, 5, 18], rattrapage: [10, 7, 12], ambition: [20, 12, 12], maximal: [40, 23, 24] }[nom];
@@ -375,7 +409,10 @@ VIEWS["vacc-scenario"] = () => {
 
   /* ---------- moteur : gain plafonne a la cible, province par province ---------- */
   const apresProv = q => ind.sens === "haut" ? Math.max(q.val, Math.min(ind.cible, q.val + SCEN.pts)) : Math.min(q.val, Math.max(ind.cible, q.val - SCEN.pts));
-  const cibles = ind.provinces.filter(q => q.deficit > 0).sort((a, b) => b.deficit - a.deficit).slice(0, SCEN.prov);
+  /* seules les provinces sous la cible peuvent etre ciblees : le curseur
+     et les compteurs affichent le nombre effectivement retenu */
+  const sousCible = ind.provinces.filter(q => q.deficit > 0).sort((a, b) => b.deficit - a.deficit);
+  const cibles = sousCible.slice(0, SCEN.prov);
   let gain = 0, atteintes = 0;
   cibles.forEach(q => {
     const apres = apresProv(q);
@@ -401,10 +438,10 @@ VIEWS["vacc-scenario"] = () => {
   const choix = doms.map(dm => `<optgroup label="${dm}">${
     C.filter(x => x.dom === dm).map(x => `<option value="${x.cle}" ${x.cle === ind.cle ? "selected" : ""}>${x.lib}${x.fiable && !simDenominateurSuspect(x) ? "" : " (lecture réservée)"}</option>`).join("")
   }</optgroup>`).join("");
-  const lev = (k, l, min, max, step, unite, desc) => `
+  const lev = (k, l, min, max, step, unite, desc, val) => `
     <div class="sc-lev"><div class="sc-lev-h"><label class="sc-lev-l" for="sc-${k}">${l}</label>
-      <span class="sc-lev-v">${k === "pts" ? "+" : ""}${cidNb(SCEN[k])}${unite}</span></div>
-      <input id="sc-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${SCEN[k]}" oninput="setScen('${k}', this.value)"/>
+      <span class="sc-lev-v">${k === "pts" ? "+" : ""}${cidNb(val != null ? val : SCEN[k])}${unite}</span></div>
+      <input id="sc-${k}" type="range" min="${min}" max="${max}" step="${step}" value="${val != null ? val : SCEN[k]}" oninput="setScen('${k}', this.value)"/>
       <div class="sc-lev-d">${desc}</div></div>`;
   const pre = [["prudent", "Prudent"], ["rattrapage", "Rattrapage"], ["ambition", "Ambition"], ["maximal", "Effort maximal"]]
     .map(([v, l]) => `<button class="sc-pre ${SCEN.preset === v ? "on" : ""}" onclick="scenPreset('${v}')">${l}</button>`).join("");
@@ -412,12 +449,16 @@ VIEWS["vacc-scenario"] = () => {
     <h4>Indicateur</h4><p class="sub">Tous domaines confondus, ${C.length} indicateurs disponibles.</p>
     <select class="sc-sel" aria-label="Indicateur simulé" onchange="setScen('ind', this.value)">${choix}</select>
     <div class="sc-etat"><span>Niveau actuel</span><b>${vU(ind.actuel)}</b></div>
+    <div class="sc-lev-d pev-sc-per">National, ${simNiveauPeriode(ind)}${ind.note ? " ; " + pevMinuscule(ind.note) : ""}.</div>
     <div class="sc-etat"><span>Cible</span><b>${vU(ind.cible)}</b></div>
     <div class="sc-etat"><span>Historique</span><b>${ind.n} mois</b></div>
     <h4 class="pev-h4-sep">Leviers</h4><p class="sub">Déplacez un curseur, la projection se recalcule.</p>
     <div class="sc-presets">${pre}</div>
     ${lev("pts", "Points gagnés dans les provinces ciblées", 0, 40, 1, " points", `Plafonné à la cible de ${vU(ind.cible)}.`)}
-    ${lev("prov", "Provinces ciblées", 1, ind.provinces.length, 1, "", "Classées par volume d'écart à la cible, du plus grand au plus petit.")}
+    ${sousCible.length
+      ? lev("prov", "Provinces ciblées", 1, sousCible.length, 1, ` sur ${sousCible.length} sous la cible`, "Classées par volume d'écart à la cible, du plus grand au plus petit.", cibles.length)
+      : `<div class="sc-lev"><div class="sc-lev-h"><span class="sc-lev-l">Provinces ciblées</span><span class="sc-lev-v">0</span></div>
+          <div class="sc-lev-d">Aucune province sous la cible : aucun gain à simuler.</div></div>`}
     ${lev("horizon", "Horizon", 6, 36, 3, " mois", "Étalement de l'effort : il fixe le rythme mensuel à tenir.")}
     </div>`;
 
@@ -537,7 +578,7 @@ VIEWS["simu-dd"] = () => {
 
   const tblAtt = L.slice().sort((u, v) => ordre[u.a.etat] - ordre[v.a.etat] || v.tot - u.tot).map(e => `
     <tr><td class="l"><strong>${e.x.lib}</strong><div class="dsr-o">${e.x.dom}</div></td>
-      <td class="num">${vU(e)}</td>
+      <td class="num">${vU(e)}<div class="pev-sous">${simNiveauPeriode(e.x)}</div></td>
       <td class="num">${pevValUnite(e.x.cible, e.x.unite)}</td>
       <td class="num">${e.a.requis == null || e.a.ecart <= 0 ? "sans objet" : cidNb(e.a.requis, 1)}</td>
       <td class="num">${e.x.r2 < SIM_R2_MIN ? "ND" : pevNb(e.a.pente, 1)}</td>
@@ -559,7 +600,7 @@ VIEWS["simu-dd"] = () => {
     const bas = e.x.provinces.filter(p => p.val != null).sort((u, v) => e.x.sens === "haut" ? u.val - v.val : v.val - u.val)[0];
     return `
     <tr><td class="l"><strong>${e.x.lib}</strong></td>
-      <td class="num">${vU(e)}</td>
+      <td class="num">${vU(e)}<div class="pev-sous">${simNiveauPeriode(e.x)}</div></td>
       <td class="num">${e.x.sous_cible}</td>
       <td class="num">${cidNb(e.tot)}</td>
       <td class="l">${bas ? cidNomProvince(bas.nom) + " · " + pevValUnite(bas.val, e.x.unite) : "ND"}</td>

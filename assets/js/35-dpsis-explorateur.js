@@ -82,7 +82,7 @@ function siLegende(mes) {
   if (mes !== "ecart") return tvLegendeStatut(SI_MES[mes].cle);
   const R = [PAL.accentPale, PAL.serie4, PAL.accentClair, PAL.accentMoyen, PAL.accent];
   const it = [["3 points ou moins", R[0]], ["3 à 8", R[1]], ["8 à 15", R[2]], ["15 à 25", R[3]], ["plus de 25", R[4]],
-    ["négatif : promptitude supérieure à la complétude", cidCouleur("hb")], ["ND", PAL.nd]];
+    ["négatif : promptitude supérieure à la complétude", cidCouleur("hb")], ["ND : donnée absente", cidCouleur("na")]];
   return '<div class="fn-lg">' + it.map(x => '<span><i style="background:' + x[1] + '"></i>' + x[0] + '</span>').join("") + '</div>';
 }
 /* Ecart en points, accorde ("pt" jusqu'a 2, "pts" au-dela). */
@@ -125,13 +125,9 @@ VIEWS["dpsis-explo"] = function () {
     const paths = ids.map(id => '<path d="' + PROVINCE_PATHS[id].d + '" fill="' + siCoul(vals[id], S.mes) + '" stroke="' + PAL.surface + '" stroke-width="1.4"'
         + ' class="tv-cliquable" onclick="window.__siProv=\'' + id + '\';window.__siVue=\'serie\';renderMain()">'
         + '<title>' + cidEsc(cidProvNom(id) + ' · ' + siFmt(vals[id], S.mes)) + '</title></path>').join("");
-    const lab = ids.map(id => {
-      const c = CID_CENTROIDES[id]; if (!c) return "";
-      return '<g class="cid-map-lbl" pointer-events="none"><text x="' + c[0] + '" y="' + (c[1] - 5) + '" text-anchor="middle">'
-        + cidEsc(cidProvCourt(id)) + '</text><text x="' + c[0] + '" y="' + (c[1] + 10) + '" text-anchor="middle" class="v">'
-        + cidNb(vals[id], 1) + '</text></g>';
-    }).join("");
-    corps = '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte du rapportage par province">' + paths + lab + '</svg>' + siLegende(S.mes);
+    const lab = cidEtiqCarte(ids.filter(id => CID_CENTROIDES[id]).map(id => ({
+      x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id), val: cidNb(vals[id], 1) })));
+    corps = '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" data-etq="1" role="img" aria-label="Carte du rapportage par province">' + paths + lab + '</svg>' + siLegende(S.mes);
     sousTitre = cidMois(per) + " · " + cidEsc(sysDef.libelle);
     note = "Cliquer une province ouvre sa série mensuelle sur la même sélection.";
   }

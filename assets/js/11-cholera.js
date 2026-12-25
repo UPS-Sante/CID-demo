@@ -220,32 +220,23 @@ function carteCholeraChoix(p) {
       : cidPctTexte(info.cfr) + " de létalité";
     return `<path class="cf-choix" fill="${fill}" d="${d.d}"><title>${nomA} : ${lib}</title></path>`;
   };
-  /* Corps proportionnel au cadre (k = largeur / 105) : 2,9 k donne environ
-     11 px a la taille d'affichage des vignettes. L'etiquette est ramenee
-     dans le cadre quand le centroide tombe pres du bord. */
-  const etiquette = (d, k, vb) => {
-    const ctr = cholCentroide(d); if (!ctr) return "";
+  /* Etiquettes a corps fixe a l'ecran, placees sans chevauchement par
+     cidEtiqCarte ; un nom sans place reste dans l'infobulle du district. */
+  const etiquettes = (dedans, vb) => cidEtiqCarte(dedans.map(d => {
+    const ctr = cholCentroide(d); if (!ctr) return null;
     const info = parTrace[d.nom];
-    const court = cholNomAffiche(d.nom).replace("N'Djamena ", "N'Dj. ");
     const v = info ? valeur(info) : null;
-    const val = !info ? "0" : mode === "statut" ? CHOL_STATUT[info.statut].court : v == null ? "ND" : texteVal(info, v);
-    const fN = 2.9 * k, fV = 3.2 * k;
-    const demi = Math.max(court.length * fN, String(val).length * fV) * 0.32;
-    const x = Math.min(Math.max(ctr[0], vb[0] + demi + k), vb[0] + vb[2] - demi - k);
-    const y = Math.min(Math.max(ctr[1], vb[1] + fN * 1.4), vb[1] + vb[3] - fV * 1.4);
-    return `<g class="chol-map-lbl" pointer-events="none">
-      <text x="${x.toFixed(1)}" y="${(y - 0.9 * k).toFixed(1)}" text-anchor="middle" font-size="${fN.toFixed(2)}" stroke-width="${(0.7 * k).toFixed(2)}">${cidEsc(court)}</text>
-      <text x="${x.toFixed(1)}" y="${(y + 3 * k).toFixed(1)}" text-anchor="middle" class="v" font-size="${fV.toFixed(2)}" stroke-width="${(0.7 * k).toFixed(2)}">${cidEsc(val)}</text></g>`;
-  };
+    return { x: ctr[0], y: ctr[1], nom: cholNomAffiche(d.nom).replace("N'Djamena ", "N'Dj. "),
+      val: !info ? (mode === "letalite" ? "ND" : "0") : mode === "statut" ? CHOL_STATUT[info.statut].court : v == null ? "ND" : texteVal(info, v) };
+  }).filter(Boolean), { cadre: vb, classe: "chol-map-lbl", largeur: 300 });
   const cadres = CHOL_CADRES || {};
   const grappes = Object.entries(cadres).map(([nom, cd]) => {
     const dedans = CARTE_FOCUS.districts.filter(d => cd.noms.includes(d.nom));
-    const k = cd.vb[2] / 105;
     const nCas = dedans.reduce((a, d) => a + (parTrace[d.nom] ? parTrace[d.nom].cas : 0), 0);
     return `<div class="chol-grappe">
       <div class="chol-grappe-t">${nom}<span>${cidNb(nCas)} cas</span></div>
-      <svg class="chol-carte" viewBox="${cd.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img"
-        aria-label="Grappe de ${nom}, ${cidNb(nCas)} cas"><g>${dedans.map(forme).join("")}</g><g>${dedans.map(d => etiquette(d, k, cd.vb)).join("")}</g></svg></div>`;
+      <svg class="chol-carte" viewBox="${cd.vb.join(" ")}" data-etq="1" preserveAspectRatio="xMidYMid meet" role="img"
+        aria-label="Grappe de ${nom}, ${cidNb(nCas)} cas"><g>${dedans.map(forme).join("")}</g><g>${etiquettes(dedans, cd.vb)}</g></svg></div>`;
   }).join("");
   const onglet = (m, l) => `<button class="chc-tab ${mode === m ? "on" : ""}" aria-pressed="${mode === m}" onclick="setCholCarte('${m}')">${l}</button>`;
   const barre = `<div class="chc-tabs">${onglet("cas", "Nombre de cas")}${onglet("attaque", "Taux d'attaque")}${onglet("letalite", "Taux de létalité")}${onglet("statut", "Statut épidémiologique")}</div>`;
@@ -646,7 +637,7 @@ VIEWS["vacc-overview"] = () => {
   const deltaDir = a => { const d = ecart(a); return d == null ? "flat" : d > 0.2 ? "up" : d < -0.2 ? "down" : "flat"; };
   const kCouv = (titre, code, a) => {
     const v = lecture ? lecture.couv(code) : (a ? a.v2026 : null);
-    return kpi(titre + (lecture ? lecture.lib : ""), v == null ? null : cidNb(v, 1), v == null ? "" : "%", `Cible ${CIBLE} %` + (lecture ? " · " + lecture.sous : " · calendrier complet"),
+    return kpi(titre + (lecture ? lecture.lib : ""), v == null ? null : cidNb(v, 1), v == null ? "" : "%", `Cible ${CIBLE} %` + (lecture ? " · " + lecture.sous : " · " + String(PEV.meta.periode || "période ND").toLowerCase()),
       lecture ? "" : deltaTxt(a), lecture ? "flat" : deltaDir(a), rag90(v));
   };
 
@@ -716,7 +707,12 @@ function vcSerieMensuelle(serie, mois, couleur, unite) {
   return `<div class="vc-serie">${barres}</div>${unite === "%" ? `<div class="vc-note">Trait discontinu : 100 %. Échelle calée sur ${hMax > 100 ? "le maximum de la série, " + cidNb(hMax, 1) + " %" : "100 %"}.</div>`
     : unite === "fcfa" ? `<div class="vc-note">Montants en millions de FCFA ; solde négatif en rouge.</div>` : ""}`;
 }
-const vcCouleurCouv = v => palStatut(vcRagCouv(v, x => x >= 90 ? "green" : x >= 80 ? "yellow" : x >= 60 ? "orange" : "red"));
+/* Couleur d'une couverture : plus de 100 % en teinte hors bornes, ND en
+   gris clair (pose par vcCarteProv) */
+const vcCouleurCouv = v => v != null && Number(v) > 100 ? PAL.hb : palStatut(vcRagCouv(v, x => x >= 90 ? "green" : x >= 80 ? "yellow" : x >= 60 ? "orange" : "red"));
+/* Deux classes de legende distinctes pour toute carte de taux */
+const VC_LEG_HB = [PAL.hb, "plus de 100 % : hors bornes, dénominateur à revoir"];
+const VC_LEG_ND = [PAL.ndPale, "ND : donnée absente"];
 
 /* Carte provinciale cliquable avec etiquettes (nom court et valeur), pour
    la couverture vaccinale et les cartes de programme. */
@@ -724,14 +720,11 @@ function vcCarteProv(val, couleur, etiq, titre, clic, sel, aria) {
   const ids = Object.keys(PROVINCE_PATHS);
   const paths = ids.map(c => {
     const v = val(c), act = sel === c;
-    return `<path d="${PROVINCE_PATHS[c].d}" fill="${v == null ? PAL.nd : couleur(v)}" stroke="${act ? PAL.encre : PAL.surface}" stroke-width="${act ? 3 : 1.4}" onclick="${clic(c, act)}"><title>${cidEsc(cidProvNom(c) + " : " + titre(v))}</title></path>`;
+    return `<path d="${PROVINCE_PATHS[c].d}" fill="${v == null ? PAL.ndPale : couleur(v)}" stroke="${act ? PAL.encre : PAL.surface}" stroke-width="${act ? 3 : 1.4}" onclick="${clic(c, act)}"><title>${cidEsc(cidProvNom(c) + " : " + titre(v))}</title></path>`;
   }).join("");
-  const lab = ids.map(c => {
-    const ctr = CID_CENTROIDES[c]; if (!ctr) return "";
-    return `<g class="cid-map-lbl" pointer-events="none"><text x="${ctr[0]}" y="${ctr[1] - 5}" text-anchor="middle">${cidEsc(cidProvCourt(c))}</text>
-      <text x="${ctr[0]}" y="${ctr[1] + 10}" text-anchor="middle" class="v">${cidEsc(val(c) == null ? "ND" : etiq(val(c)))}</text></g>`;
-  }).join("");
-  return `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte vc-carte-prov" role="img" aria-label="${cidEsc(aria)}">${paths}${lab}</svg>`;
+  const lab = cidEtiqCarte(ids.filter(c => CID_CENTROIDES[c]).map(c => ({
+    x: CID_CENTROIDES[c][0], y: CID_CENTROIDES[c][1], nom: cidProvCourt(c), val: val(c) == null ? "ND" : etiq(val(c)) })));
+  return `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte vc-carte-prov" data-etq="1" role="img" aria-label="${cidEsc(aria)}">${paths}${lab}</svg>`;
 }
 /* Legende en pastilles : [couleur, libelle]. */
 function vcLegende(items) {
@@ -768,7 +761,7 @@ VIEWS["vacc-couv"] = () => {
     + '</div>';
   const sel = PROVINCE_PATHS[window.__provSel] ? window.__provSel : null;
   const carte = vcCarteProv(val, vcCouleurCouv, v => cidNb(v, 1), v => cidPctTexte(v), (c, act) => `window.__provSel='${act ? "*" : c}';renderMain()`, sel, "Couverture " + ant + " par province")
-    + vcLegende([[PAL.ok, "90 % et plus"], [PAL.attention, "80 à moins de 90 %"], [PAL.vigilance, "60 à moins de 80 %"], [PAL.critique, "moins de 60 %"], [PAL.nd, "ND ou plus de 100 % (hors bornes)"]]);
+    + vcLegende([[PAL.ok, "90 % et plus"], [PAL.attention, "80 à moins de 90 %"], [PAL.vigilance, "60 à moins de 80 %"], [PAL.critique, "moins de 60 %"], VC_LEG_HB, VC_LEG_ND]);
   let panneau = "";
   if (sel) {
     const P = PEVP.provinces[sel] || {};
@@ -804,7 +797,7 @@ VIEWS["vacc-zd"] = () => {
   const sc = pevSousCible("Penta1", CIBLE);
   const provBas = pevProvCV("Penta1").filter(x => x.val < CIBLE).slice(0, 8);
   const rg = v => vcRagCouv(v, x => ragPour("couv-penta1", x, CIBLE));
-  const rows = provBas.map(x => `<tr><td>${pevNomAffiche(x.nom)}</td><td class="num"><span class="pill ${rg(x.val)}">${cidPct(x.val)}</span></td><td class="num">${cidPts(x.val - 100)}</td></tr>`).join("");
+  const rows = provBas.map(x => `<tr><td>${pevNomAffiche(x.nom)}</td><td class="num"><span class="pill ${rg(x.val)}">${cidPct(x.val)}</span></td><td class="num">${cidPts(x.val - CIBLE)}</td></tr>`).join("");
   return {
     crumbs,
     html: `
@@ -821,7 +814,7 @@ VIEWS["vacc-zd"] = () => {
         <div class="grid-2">
           ${card("Concentration géographique", "Première dose de Penta par province et district", renderMap("couv-penta1"), "Source : RIM PEV.")}
           ${card("Provinces à surveiller", !provBas.length ? "Aucune province sous la cible d'accès" : sc.prov > provBas.length ? `Les ${provBas.length} plus basses des ${sc.prov} provinces sous la cible d'accès` : cholPluriel(provBas.length, "province sous la cible d'accès", "provinces sous la cible d'accès"),
-            provBas.length ? `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta1</th><th class="num">Écart à 100 %</th></tr>${rows}</table>` : `<div class="attente-txt">Toutes les provinces atteignent la cible de première dose.</div>`,
+            provBas.length ? `<table class="tbl-s"><tr><th>Province</th><th class="num">Penta1</th><th class="num">Écart à la cible de ${CIBLE} %</th></tr>${rows}</table>` : `<div class="attente-txt">Toutes les provinces atteignent la cible de première dose.</div>`,
             "")}
         </div>
       </div>
@@ -830,7 +823,15 @@ VIEWS["vacc-zd"] = () => {
 };
 
 /* ---- PDA : valeurs de genValue, restreintes aux provinces PDA ---- */
-function vcPdaVal(metric, pId) { const v = genValue(metric, pId); return v == null || !Number.isFinite(v) ? null : v; }
+function vcPdaVal(metric, pId, dec) { const v = genValue(metric, pId, dec || 0); return v == null || !Number.isFinite(v) ? null : v; }
+/* Score d'un domaine pour une province : moyenne non ponderee de ses
+   indicateurs renseignes. Seul calcul du score de domaine : compteurs,
+   barres, cartes et cartes de province le reprennent. */
+function vcPdaDomScore(domId, pId, dec) {
+  const inds = PDA_IND[domId] || [];
+  if (!inds.length) return vcPdaVal("pda-" + domId, pId, dec);
+  return vcMoyenne(inds.map(ind => vcPdaVal("pda-" + ind.id, pId, dec)));
+}
 function vcPdaFocus() { return state.provinceFilter && PDA_PROVINCES.includes(state.provinceFilter) ? state.provinceFilter : null; }
 
 VIEWS["vacc-pda"] = (s) => {
@@ -872,9 +873,9 @@ VIEWS["vacc-pda"] = (s) => {
 function renderPdaOverview() {
   const focus = vcPdaFocus(), nP = PDA_PROVINCES.length;
   const domScores = PDA_DOMAINS.map(d => ({ ...d,
-    score: focus ? vcPdaVal("pda-" + d.id, focus) : vcMoyenne(PDA_PROVINCES.map(p => vcPdaVal("pda-" + d.id, p))) }));
+    score: focus ? vcPdaDomScore(d.id, focus) : vcMoyenne(PDA_PROVINCES.map(p => vcPdaDomScore(d.id, p))) }));
   const provCards = PDA_PROVINCES.map(pId => {
-    const score = vcMoyenne(PDA_DOMAINS.map(d => vcPdaVal("pda-" + d.id, pId)));
+    const score = vcMoyenne(PDA_DOMAINS.map(d => vcPdaDomScore(d.id, pId)));
     return { id: pId, score, rag: rag(score, 80), isFocused: focus === pId };
   });
   const avgPda = focus ? provCards.find(p => p.id === focus).score : vcMoyenne(provCards.map(p => p.score));
@@ -906,7 +907,8 @@ function renderPdaOverview() {
     </div>
     <div class="g-2-1">
       ${card(t("pda_card_perf"), portee, renderBars(domScores.map(d => ({ label: d.code + " · " + d.label, val: d.score, target: 80, rag: rag(d.score, 80), showVal: cidPctTexte(d.score, 1) }))), "Cible : 80 % par domaine.")}
-      ${card(t("pda_card_map"), focus ? cidProvNom(focus) : t("pda_card_map_sub"), renderMap("pda-D1", { pdaFocus: true }), "")}
+      ${card(t("pda_card_map") + " · score " + PDA_DOMAINS[0].code, "Score du domaine " + PDA_DOMAINS[0].code + " (" + PDA_DOMAINS[0].label + ") par province, même calcul que la barre " + PDA_DOMAINS[0].code + (focus ? " · " + cidProvNom(focus) : " · " + t("pda_card_map_sub")),
+        renderMap("pda-" + PDA_DOMAINS[0].id, { pdaFocus: true, valeur: (id, dec) => vcPdaDomScore(PDA_DOMAINS[0].id, id, dec) }), "")}
     </div>
     ${serieD1.some(s => s.data.some(v => v != null)) ? card("Domaine D1 · " + PDA_DOMAINS[0].label, "Score mensuel, année choisie et années précédentes · " + nP + " provinces PDA", renderLineChart(serieD1), "") : ""}
   `;
@@ -919,7 +921,9 @@ function renderPdaDomain(domId) {
   const focus = vcPdaFocus(), nP = PDA_PROVINCES.length;
   const valDe = (ind, pId) => vcPdaVal("pda-" + ind.id, pId);
   const indAverages = indicators.map(ind => ({ ...ind, val: focus ? valDe(ind, focus) : vcMoyenne(PDA_PROVINCES.map(p => valDe(ind, p))) }));
-  const domAvg = vcMoyenne(indAverages.map(i => i.val));
+  /* score du domaine : moyenne des scores de province (vcPdaDomScore), le
+     meme calcul que la carte et que la vue d'ensemble */
+  const domAvg = focus ? vcPdaDomScore(domId, focus) : vcMoyenne(PDA_PROVINCES.map(p => vcPdaDomScore(domId, p)));
   const atteint = i => i.obj && i.val != null ? (i.dir === "gte" ? i.val >= i.obj : i.val <= i.obj) : false;
   const nCible = indAverages.filter(atteint).length;
   const portee = focus ? cidProvNom(focus) : `moyenne non pondérée de ${nP} provinces PDA`;
@@ -945,7 +949,8 @@ function renderPdaDomain(domId) {
             }).join("")}<td class="num"><strong>${cidPctTexte(vcMoyenne(vals), 1)}</strong></td></tr>`;
           }).join("")}
         </tbody></table>`, "")}
-      ${card("Cartographie " + domId, focus ? `${cidProvNom(focus)} sélectionnée` : nP + " provinces pilotes PDA", renderMap("pda-" + domId, { pdaFocus: true }), "")}
+      ${card("Cartographie · score " + dom.code, "Score du domaine " + dom.code + " par province, moyenne de ses " + indicators.length + " indicateurs, même calcul que le compteur Score " + dom.code + (focus ? ` · ${cidProvNom(focus)} sélectionnée` : " · " + nP + " provinces pilotes PDA"),
+        renderMap("pda-" + domId, { pdaFocus: true, valeur: (id, dec) => vcPdaDomScore(domId, id, dec) }), "")}
     </div>
   `;
 }
@@ -977,16 +982,18 @@ function carteDomaine(dom, crumbs, tag, titre) {
   const val = c => hors ? null : ((D.provinces[c] || {})[ind]?.[per] ?? null);
   const fcfa = D.unite === "fcfa";
   const vals = Object.keys(PROVINCE_PATHS).map(val).filter(v => v != null);
-  const vmax = Math.max(1, ...vals.map(Math.abs));
-  const couleur = v => fcfa && v < 0 ? PAL.critique : CHOL_RAMPE_VOL[Math.min(CHOL_RAMPE_VOL.length - 1, Math.floor(Math.abs(v) / vmax * CHOL_RAMPE_VOL.length))];
+  /* taux au-dela de 100 % : teinte hors bornes, hors de l'echelle */
+  const horsBornes = v => !fcfa && v > 100;
+  const vmax = Math.max(1, ...vals.filter(v => !horsBornes(v)).map(Math.abs));
+  const couleur = v => fcfa && v < 0 ? PAL.critique : horsBornes(v) ? PAL.hb : CHOL_RAMPE_VOL[Math.min(CHOL_RAMPE_VOL.length - 1, Math.floor(Math.abs(v) / vmax * CHOL_RAMPE_VOL.length))];
   const texte = v => v == null ? "ND" : fcfa ? cidNbTypo(v) + "\u00a0FCFA" : cidPctTexte(v);
   const lib = a => PROG_LIBELLES[a] || cidLibCode(a);
   const selI = D.indicateurs.map((a, i) => `<button class="vc-filtre" aria-pressed="${a === ind}" onclick="window['${selKey}']=PROGM.domaines['${dom}'].indicateurs[${i}];renderMain()">${cidEsc(lib(a))}</button>`).join("");
   const sel = PROVINCE_PATHS[window[provKey]] ? window[provKey] : null;
   const etiq = v => fcfa ? cidNbTypo(v / 1e6, 1) + "\u00a0M" : cidNb(v, 1);
   const q = k => fcfa ? cidNb(vmax * k / 4 / 1e6, 1) + " M FCFA" : cidNb(vmax * k / 4, 1) + " %";
-  const legende = !vals.length ? vcLegende([[PAL.nd, "ND"]]) : vcLegende(CHOL_RAMPE_VOL.map((c, k) => [c, k === 0 ? "jusqu'à " + q(1) : k === 3 ? "plus de " + q(3) : q(k) + " à " + q(k + 1)])
-    .concat(fcfa ? [[PAL.critique, "solde négatif"]] : []).concat([[PAL.nd, "ND"]]));
+  const legende = !vals.length ? vcLegende([VC_LEG_ND]) : vcLegende(CHOL_RAMPE_VOL.map((c, k) => [c, k === 0 ? "jusqu'à " + q(1) : k === 3 ? "plus de " + q(3) : q(k) + " à " + q(k + 1)])
+    .concat(fcfa ? [[PAL.critique, "solde négatif"]] : []).concat(vals.some(horsBornes) ? [VC_LEG_HB] : []).concat([VC_LEG_ND]));
   const carte = vcCarteProv(val, couleur, etiq, texte, (c, act) => `window['${provKey}']='${act ? "" : c}';renderMain()`, sel, lib(ind) + " par province") + legende;
   const libSource = D.libelles[ind] && D.libelles[ind] !== ind ? `<div class="vc-note">Libellé de l'export DHIS2 : ${cidEsc(D.libelles[ind])}.</div>` : "";
   let pan = "";

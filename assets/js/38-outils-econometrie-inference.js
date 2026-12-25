@@ -441,7 +441,7 @@ function ecoBlocModele(PN) {
     <td>${rhiNb(L.beta[a], 3)}</td><td>${rhiNb(seL[a], 3)}</td>
     <td>${ecoPCell(pL[a])}${a && pL[a] != null ? `<span class="ec-sig ${pL[a] < .05 ? "oui" : "non"}">${pL[a] < .05 ? "signif." : "n.s."}</span>` : ""}</td>
     <td>${rhiNb(P2.beta[a], 3)}</td><td>${ecoPCell(pP[a])}</td>
-    <td>${a ? (L.me[a] > 0 ? "+" : "") + rhiNb(L.me[a], 1) + " points" : "sans objet"}</td></tr>`).join("");
+    <td>${a ? rhiSigne(L.me[a], 1) + " points" : "sans objet"}</td></tr>`).join("");
   const rangs = noms.map((nm, a) => ({ a, nm, p: pL[a], me: L.me[a] })).slice(1)
     .sort((x, z) => (x.p == null ? 1 : x.p) - (z.p == null ? 1 : z.p));
   const rets = rangs.filter(r => r.p != null && r.p < .05);
@@ -470,7 +470,7 @@ function ecoBlocModele(PN) {
     <div class="dd-test-note">
       <strong>Lecture.</strong> ${rets.length
         ? `${rets.length === 1 ? "Une variable atteint le seuil de 5 %" : rets.length + " variables atteignent le seuil de 5 %"} : ${
-          rets.map(r => `${r.nm.split(",")[0]} (${(r.me > 0 ? "+" : "") + rhiNb(r.me, 1)} points de probabilité par écart-type, ${ecoPTexte(r.p)})`).join(", ")}.`
+          rets.map(r => `${r.nm.split(",")[0]} (${rhiSigne(r.me, 1)} points de probabilité par écart-type, ${ecoPTexte(r.p)})`).join(", ")}.`
         : "Aucune variable n'atteint le seuil de 5 %."}
       ${nuls.length ? ` Sans association détectable : ${nuls.map(r => r.nm.split(",")[0] + " (" + ecoPTexte(r.p) + ")").join(", ")}.` : ""}
       <br><br><strong>Limites.</strong> Le modèle mesure des associations, pas des effets : une variable significative peut
@@ -672,7 +672,7 @@ function infTestDD(A, B, nomA, nomB) {
   const sig = pD != null && pD < .05;
   return infBloc(titre, "Doubles différences contre province témoin",
     infR(!paralleles ? "vo-ind" : sig ? "vo-sig" : "vo-ind",
-      !paralleles ? "Non valide" : (did > 0 ? "+" : "") + rhiNb(did, 1) + A.eu,
+      !paralleles ? "Non valide" : rhiSigne(did, 1) + A.eu,
       `Après ${cidMois(INFS.rupture)}, ${nomA} évolue de ${rhiNb(dTr, 1)}${A.eu} (${ga.length} relevés avant, ${gb.length} après),
        ${nomB} de ${rhiNb(dCo, 1)}${A.eu} (${gc.length} avant, ${gd.length} après). Différence des évolutions :
        <strong>${rhiNb(did, 1)}${A.eu}</strong>, écart-type ${rhiNb(seD, 1)}, ${ecoPTexte(pD)}.

@@ -58,8 +58,8 @@ VIEWS["dpsis-pev-qual"] = () => {
   const den = (pt.sup110 || 0) + (pt.sup150 || 0);
   const sai = (pt.saut || 0) + (pt.negatif || 0);
   const rup = pt.rupture || 0;
-  const destinataires = [["DPSIS et INSEED", den], ["DLMVSE", sai], ["DGPML", rup]];
-  const concernes = destinataires.filter(d => d[1] > 0).map(d => d[0]);
+  const destinataires = [["DPSIS et INSEED", den, "dénominateurs"], ["DLMVSE", sai, "saisie"], ["DGPML", rup, "stocks"]];
+  const concernes = destinataires.filter(d => d[1] > 0).map(d => `${d[0]} (${d[2]})`);
   /* ecarts dont la province est ecrite hors referentiel dans la source
      (sans identifiant) : rattaches par leur nom, et comptes a part */
   const idDe = a => a.id || (PROVINCES.find(x => x.name === cidNomProvince(a.pr)) || {}).id || null;
@@ -71,7 +71,7 @@ VIEWS["dpsis-pev-qual"] = () => {
       `${cidNb(renseignes)} sur ${cidNb(attendus)} relevés province × antigène × mois, dont ${cidNb(zeros)} à 0 % (${[...indZero].sort().join(", ")}) à qualifier ; ${cidNb(ndDoc)} ND documentés, ${cidNb(ndNonDoc)} non documentés`, "", "flat", "na") +
     kpi("Observations signalées", cidNb(Q.part, 1), "%", `${cidNb(Q.anomalies.length)} écarts sur ${cidNb(Q.total)} observations contrôlées, aucun corrigé`, "", "flat", "na") +
     kpi("ND documentés", Q.nd.length, " couples", `province × indicateur (${indND}) avant le premier relevé`, "", "flat", "na") +
-    kpi("Destinataires concernés", concernes.length, " sur " + destinataires.length, concernes.length ? concernes.join(" ; ") : "aucun", "", "flat", "na");
+    kpi("Destinataires concernés", concernes.length, " sur " + destinataires.length, concernes.length ? concernes.join(", ") : "aucun", "", "flat", "na");
 
   /* ---------- matrice province x mois, couverture Penta3 ---------- */
   const rangT = { sup150: 0, sup110: 1, negatif: 2, saut: 3 };
@@ -103,7 +103,7 @@ VIEWS["dpsis-pev-qual"] = () => {
   PER.forEach(p => { const a = p.slice(0, 4); if (!annees.length || annees[annees.length - 1].a !== a) annees.push({ a, n: 0, p }); annees[annees.length - 1].n++; });
   const entete = annees.map(x => `<th scope="colgroup" colspan="${x.n}" class="pev-q-annee${jan(x.p)}">${x.a}</th>`).join("");
   const enteteMois = PER.map(p => `<th scope="col" class="pev-q-mois${jan(p)}" title="${cidMois(p)}">${CID_MOIS_C[Number(p.slice(5)) - 1].charAt(0)}</th>`).join("");
-  const matrice = `<div class="pev-defile"><table class="qc-hm">
+  const matrice = `<div class="pev-defile"><table class="qc-hm pev-q-hm">
     <thead><tr><th class="l" rowspan="2" scope="col">Province</th>${entete}<th class="an" rowspan="2" scope="col">Cases signalées</th><th class="an" rowspan="2" scope="col">Tous indicateurs</th></tr>
       <tr>${enteteMois}</tr></thead>
     <tbody>${lignes}</tbody></table></div>

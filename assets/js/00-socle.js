@@ -6,7 +6,7 @@ const PAL = (() => {
   const noms = ["encre", "texte", "discret", "trait", "trait-leger", "fond", "surface", "surface-2",
     "accent", "accent-moyen", "accent-clair", "accent-pale",
     "ok", "ok-pale", "attention", "attention-pale", "vigilance", "vigilance-pale",
-    "critique", "critique-pale", "nd", "nd-pale", "serie-1", "serie-2", "serie-3", "serie-4"];
+    "critique", "critique-pale", "nd", "nd-pale", "hb", "hb-pale", "serie-1", "serie-2", "serie-3", "serie-4"];
   const css = getComputedStyle(document.documentElement);
   const p = {};
   for (const n of noms) p[n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())] = css.getPropertyValue("--c-" + n).trim() || "#8A8F96";

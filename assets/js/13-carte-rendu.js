@@ -45,21 +45,18 @@ function carteEcart(v, avant) {
 function renderMap(metric, opts = {}) {
   const isVolume = opts.isVolume || metric === "zd-volume";
   const pdaFocus = opts.pdaFocus || (state.sub === "vacc-pda");
-  const valMap = provincesValueMap(metric);
+  /* opts.valeur(id, decalage) : valeur calculee par la vue (meme calcul que
+     ses compteurs), a la place de la metrique */
+  const valeurDe = opts.valeur || ((id, dec) => genValue(metric, id, dec));
+  const valMap = opts.valeur ? Object.fromEntries(PROVINCES.map(p => [p.id, opts.valeur(p.id, 0)])) : provincesValueMap(metric);
   /* releve PEV : une seule periode, pas de mois precedent comparable */
-  const sansHistorique = estMetriquePEV(metric);
+  const sansHistorique = !opts.valeur && estMetriquePEV(metric);
   const getRag = val => carteStatut(metric, val, { isVolume, inverse: opts.inverse });
   const dispVal = v => carteValeur(v, isVolume);
 
-  /* etiquettes : nom court du referentiel ; N'Djamena, trop petite, porte
-     son etiquette a gauche, hors du territoire. Decalages en unites du
-     dessin pour eviter les chevauchements du sud-ouest. */
-  const LABEL_NUDGE = {
-    "LAC": { dx: 4, dy: -2 },
-    "NDJ": { dx: -10, dy: 2, ancre: "end" },
-    "HDL": { dx: 8, dy: 0 },
-    "LOE": { dx: -6, dy: 2 },
-  };
+  /* etiquettes : nom court du referentiel, placees par cidEtiqCarte ;
+     N'Djamena, trop petite, porte son etiquette a gauche du territoire */
+  const LABEL_NUDGE = { "NDJ": { dx: -10, dy: 0, ancre: "end" } };
 
   /* Mode district : une province, avec ses districts */
   if (state.mapZoomProv) {
@@ -120,22 +117,17 @@ function renderMap(metric, opts = {}) {
       onclick="setProvinceFilter('${p.id}')"><title>${cidEsc(titleTxt)}</title></path>`);
 
     const nudge = LABEL_NUDGE[p.id] || { dx: 0, dy: 0 };
-    const cx = geo.cx + nudge.dx;
-    const cy = geo.cy + nudge.dy;
-    const ancre = nudge.ancre ? ` text-anchor="${nudge.ancre}"` : "";
-    const dim = (pdaFocus && !isPda) ? ' opacity="0.45"' : '';
-    labels.push(`<g class="map-label"${dim}>
-      <text class="map-label-name" x="${cx}" y="${cy - 7}"${ancre}>${cidEsc(p.short)}</text>
-      <text class="map-label-val" x="${cx}" y="${cy + 8}"${ancre}>${carteEtiquette(val, isVolume)}</text>
-    </g>`);
+    labels.push({ x: geo.cx + nudge.dx, y: geo.cy + nudge.dy, ancre: nudge.ancre, nom: p.short,
+      val: carteEtiquette(val, isVolume), opacite: pdaFocus && !isPda ? 0.45 : null });
   });
+  const labelsHtml = cidEtiqCarte(labels, { cadre: currentMapViewBox().split(" ").map(Number), classe: "map-label", largeur: 520 });
 
   const filtreProv = state.provinceFilter;
   const perimetre = pdaFocus ? PDA_PROVINCES : PROVINCES.map(p => p.id);
   const renseignees = perimetre.filter(id => valMap[id] != null);
   /* Valeur d'ensemble : ligne nationale (releve PEV ou base reelle), sauf en
      focus PDA ; sinon moyenne simple des provinces renseignees, dite non ponderee. */
-  const natDirect = pdaFocus ? null
+  const natDirect = pdaFocus || opts.valeur ? null
     : sansHistorique ? (pevLigneNationale() ? valeurPEVprov(metric, pevLigneNationale().nom) : null)
     : valeurReelle(metric, null, 0);
   const natMoyenne = natDirect == null;
@@ -146,7 +138,7 @@ function renderMap(metric, opts = {}) {
     if (!natMoyenne) natPrev = valeurReelle(metric, null, 1);
     else {
       /* ecart a perimetre constant : provinces renseignees aux deux mois */
-      const communes = renseignees.map(id => [valMap[id], genValue(metric, id, 1)]).filter(([, b]) => b != null);
+      const communes = renseignees.map(id => [valMap[id], valeurDe(id, 1)]).filter(([, b]) => b != null);
       if (communes.length) {
         const moy = k => communes.reduce((s, c) => s + c[k], 0) / communes.length;
         natPrev = { cur: moy(0), prev: moy(1) };
@@ -214,8 +206,8 @@ function renderMap(metric, opts = {}) {
       ${item("soc-leg-yellow", t("rag_yellow"))}
       ${item("soc-leg-orange", t("rag_orange"))}
       ${item("soc-leg-red", t("rag_red"))}
-      ${isVolume ? "" : item("soc-leg-hb", "Hors bornes (taux supérieur à 100 %)")}
-      ${item("soc-leg-nd", "ND")}
+      ${isVolume ? "" : item("soc-leg-hb", "Plus de 100 % : hors bornes, dénominateur à revoir")}
+      ${item("soc-leg-nd", "ND : donnée absente")}
       ${legPda}`;
   }
 
@@ -237,9 +229,9 @@ function renderMap(metric, opts = {}) {
         </div>
       </div>
       <div class="map-svg-wrap" data-size="${state.mapSize}">
-        <svg class="map-svg" viewBox="${currentMapViewBox()}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Carte du Tchad par province">
+        <svg class="map-svg" viewBox="${currentMapViewBox()}" data-etq="1" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Carte du Tchad par province">
           <g class="map-prov-layer">${grainDistrictNat ? coucheDistrictsNat : paths.join("")}</g>
-          <g class="map-label-layer">${grainDistrictNat ? "" : labels.join("")}</g>
+          <g class="map-label-layer">${grainDistrictNat ? "" : labelsHtml}</g>
         </svg>
       </div>
       <div class="map-legend">${legendHtml}</div>
@@ -250,7 +242,7 @@ function renderMap(metric, opts = {}) {
         <div class="map-info-row"><span>Zone</span><span class="map-info-val">${infoZone.name}</span></div>
         <div class="map-info-row"><span>Valeur</span><span class="map-info-val">${dispVal(infoVal)}</span></div>
         <div class="map-info-row"><span>Statut</span><span class="map-info-val">${statutPill(infoRag)}</span></div>
-        <div class="map-info-row"><span>Évolution sur un mois</span><span class="map-info-val">${sansHistorique ? "ND" : carteEcart(infoVal, genValue(metric, filtreProv, 1))}</span></div>
+        <div class="map-info-row"><span>Évolution sur un mois</span><span class="map-info-val">${sansHistorique ? "ND" : carteEcart(infoVal, valeurDe(filtreProv, 1))}</span></div>
         ${districtsDe(filtreProv).length ? `<button type="button" class="tb-btn map-info-districts" onclick="setMapZoomProv('${filtreProv}')">Explorer les ${districtsDe(filtreProv).length} districts →</button>` : ""}
         ` : `
         <div class="map-info-tag">${pdaFocus ? "Agrégat PDA" : "Vue nationale"}</div>

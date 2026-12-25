@@ -44,6 +44,11 @@
 
 /* Valeur et cible d'une condition : la cible passe sous la valeur */
 .fn-tbl .fn-v .vo-cible { display: block; font-size: 12px; }
+/* Periode et mesure de la valeur (mois, cumul, releve annuel) */
+.fn-tbl .fn-v .vo-mes {
+  display: block; max-width: 160px; margin: 2px 0 0 auto;
+  white-space: normal; font-size: 11px; font-weight: 400; line-height: 1.35; color: var(--c-discret);
+}
 
 /* Commandes des tests : liste d'indicateurs sur toute la largeur, champ
    numerique etroit, hauteur commune aux listes et aux champs */
@@ -56,3 +61,10 @@
 }
 .ec-covwrap .sc-sel { margin-bottom: 0; height: 36px; box-sizing: border-box; }
 .ec-covlist.vo-covlist { max-height: none; overflow: visible; }
+
+/* Petits ecrans : les graphiques de 860 a 1000 unites de large sont rendus
+   a environ la moitie de leur repere ; les textes passent a 18 unites
+   (environ 9 px) pour rester lisibles. */
+@media (max-width: 640px) {
+  .vo-svg text, .vo-svg .pd-ax, .vo-svg .pd-axt { font-size: 18px; }
+}

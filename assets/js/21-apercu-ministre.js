@@ -78,14 +78,14 @@ VIEWS["min-overview"] = () => {
     const c = CID_CIBLES[cle];
     kpis.push({
       label: lib, cat: "Santé maternelle · DSR", v: d.v, taux, unite,
-      st: cidStatut(cle, d.v), cible: (c.inverse ? "Cible ≤ " : "Seuil vert ") + (taux ? cidPctTexte(cidCible(cle), 0) : cidNb(cidCible(cle)) + " " + unite),
+      st: cidStatut(cle, d.v), cible: (c.inverse ? "Cible ≤ " : "Seuil vert ") + (taux ? cidPctTexte(cidCible(cle), 0) : cidNb(cidCible(cle)) + "\u00a0" + unite),
       delta: dl.txt + (prec != null ? " sur un mois" : ""), sens: dl.sens, inverse: !!c.inverse,
       atypique: tvMoisAtypique(fen.filter(x => x != null), d.v),
       source: "DSR · " + cidMois(d.p), spark: fen, lien: ["dsr", "dsr-mat"]
     });
   };
   kDSR("cpn1", "Couverture CPN 1", "cpn1", true, "%");
-  kDSR("mort_mat_hosp", "Mortalité maternelle hospitalière", "mortMat", false, "pour 100 000");
+  kDSR("mort_mat_hosp", "Mortalité maternelle hospitalière", "mortMat", false, "pour\u00a0100\u202f000");
 
   /* Completude du rapportage RMA, valeur nationale de la source */
   (() => {
@@ -118,7 +118,7 @@ VIEWS["min-overview"] = () => {
     const fen = d.p ? cidSerieN(serie, d.p, 12) : [];
     const dl = tvDelta(d.v, d.p ? serie[cidPrec(d.p)] : null, "");
     kpis.push({
-      label: "Rougeole · taux d'attaque", cat: "Surveillance · IDS", v: d.v, taux: false, unite: "pour 100 000",
+      label: "Rougeole · taux d'attaque", cat: "Surveillance · IDS", v: d.v, taux: false, unite: "pour\u00a0100\u202f000",
       st: "na", cible: "Aucun seuil défini", delta: dl.txt + (dl.txt !== "ND" ? " sur un mois" : ""), sens: dl.sens, inverse: true,
       atypique: tvMoisAtypique(fen.filter(x => x != null), d.v),
       source: "IDS · " + cidMois(d.p), spark: fen, lien: ["vacc", "vacc-surv"]
@@ -181,12 +181,13 @@ VIEWS["min-overview"] = () => {
   const cholLet = chol ? cholLetalite(chol.deces, chol.cas) : null;
   const cMax = cbG.length ? Math.max(...cbG) : 0;
   const picI = cbG.indexOf(cMax);
+  /* histogramme en grille HTML : chaque barre et son libelle de semaine
+     partagent la meme colonne, a toute largeur */
   const cholCourbe = cbG.length && cMax ? (() => {
-    const W = 300, H = 56, g = 4, n = cbG.length, bw = (W - g * (n - 1)) / n;
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tv-chol-courbe" role="img" aria-label="Cas hebdomadaires de choléra">` + cbG.map((v, i) => {
-      const bh = v / cMax * (H - 3), x = i * (bw + g);
-      return `<rect x="${x.toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${i === picI ? PAL.critique : PAL.accentClair}"><title>S${semL[i] || ""} : ${cidNb(v)} cas</title></rect>`;
-    }).join("") + `</svg>`;
+    const resume = cbG.map((v, i) => `S${semL[i]} ${cidNb(v)} cas`).join(", ");
+    return `<div class="tv-chol-histo" style="grid-template-columns:repeat(${cbG.length},minmax(0,1fr))" role="img" aria-label="Cas hebdomadaires de choléra : ${resume}">` + cbG.map((v, i) =>
+      `<div class="tv-chol-col" title="S${semL[i]} : ${cidNb(v)} cas"><div class="tv-chol-zone"><span class="tv-chol-barre${i === picI ? " tv-chol-pic" : ""}" style="height:${(v / cMax * 100).toFixed(1)}%"></span></div><span class="tv-chol-sem num-tab" aria-hidden="true">S${semL[i]}</span></div>`
+    ).join("") + `</div>`;
   })() : "";
   const stCholLet = chol ? cidStatut("cholLet", cholLet) : "na";
   const provsChol = chol && chol.provinces ? chol.provinces.map(p => cidEsc(cidNomProvince(p.nom))).join(" et ") : "";
@@ -195,8 +196,7 @@ VIEWS["min-overview"] = () => {
       <div class="tv-chol-txt">
         <h2 class="tv-h2">Choléra${provsChol ? " · " + provsChol : ""}</h2>
         <div class="tv-chol-sous">Liste linéaire COUSP du ${CHOL_P.meta ? cidDate(CHOL_P.meta.debut) + " au " + cidDate(CHOL_P.meta.fin) : "ND"}</div>
-        ${cholCourbe ? `<div class="tv-chol-courbe-t">Cas hebdomadaires, pic de ${cidNb(cMax)} cas en semaine ${semL[picI] || "ND"}</div>${cholCourbe}
-          <div class="tv-chol-axe" style="grid-template-columns:repeat(${semL.length},minmax(0,1fr))" aria-hidden="true">${semL.map(l => `<span>S${l}</span>`).join("")}</div>` : ""}
+        ${cholCourbe ? `<div class="tv-chol-courbe-t">Cas hebdomadaires, pic de ${cidNb(cMax)} cas en semaine ${semL[picI] || "ND"}</div>${cholCourbe}` : ""}
         <dl class="tv-chol-stats">
           <div><dt>Cas cumulés</dt><dd>${cidNb(chol.cas)}</dd></div>
           <div><dt>Décès</dt><dd>${cidNb(chol.deces)}</dd></div>
@@ -223,7 +223,7 @@ VIEWS["min-overview"] = () => {
     <div class="tv-copil">
       <div class="tv-situation-tete">
         <h2 class="tv-h2">Comité de pilotage · décisions et mise en œuvre</h2>
-        <span class="tv-compte">${decs.length} recommandation${decs.length > 1 ? "s" : ""}${nRetard ? ` · ${nRetard} en retard` : ""}${nDep ? ` · ${nDep} à échéance dépassée` : ""}</span>
+        <span class="tv-compte">${decs.length} recommandation${decs.length > 1 ? "s" : ""}${nDep ? ` · ${nDep} à échéance dépassée à ce jour${nRetard ? `, dont ${nRetard} marquée${nRetard > 1 ? "s" : ""} en retard au registre` : ""}` : nRetard ? ` · ${nRetard} marquée${nRetard > 1 ? "s" : ""} en retard au registre` : ""}</span>
       </div>
       ${decs.length ? `<table class="tv-copil-table"><thead><tr><th>Recommandation</th><th>Direction</th><th>Échéance</th><th>Statut au registre</th></tr></thead><tbody>
         ${decs.map(d => `<tr><td>${cidEsc(d.recommandation)}</td><td>${cidEsc(d.direction || "ND")}</td>

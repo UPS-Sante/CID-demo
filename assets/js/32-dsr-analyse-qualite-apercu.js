@@ -95,15 +95,26 @@ VIEWS["dsr-deepdive"] = () => {
   }
   g += `<line x1="${X(cible)}" y1="${PT}" x2="${X(cible)}" y2="${PT + ih}" stroke="${PAL.accent}" stroke-width="1.5" stroke-dasharray="5 3"/>
     <text x="${X(cible) + 5}" y="${PT + 12}" class="pd-zone-lbl">Cible ${cidNb(cible, 0)}\u00a0%</text>`;
-  const etq = pevEtiqueteur({ x0: PL, x1: W - 4, y0: PT, y1: PT + ih }, 7, 14);
+  /* Etiquettes : les cinq plus gros deficits et les points extremes
+     (couverture et stock les plus bas et les plus hauts), placees
+     seulement si la place est libre ; les autres noms restent dans
+     l'infobulle. Cercles et libelle de cible sont evites. */
+  const etq = pevEtiqueteur({ x0: PL, x1: W - 4, y0: PT, y1: PT + ih }, 7.8, 15);
+  etq.reserver(X(cible) + 5, PT, X(cible) + 5 + 10 * 7.8, PT + 16);
+  const pts = Q.slice().sort((a, b) => b.naiss - a.naiss).map(q => ({ q, r: 5 + 13 * Math.sqrt(q.naiss / rMax), cx: X(q.couv), cy: Y(q.stock), nom: cidNomProvince(q.nom) }));
+  pts.forEach(p => {
+    const col = PAL[statutCouv(p.q.couv)];
+    etq.eviter(p.cx, p.cy, p.r);
+    g += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${col}" fill-opacity=".58" stroke="${col}" stroke-width="1.4"><title>${p.nom} · ${pctT(p.q.couv)} assistés · ${cidNb(p.q.stock)} unités d'oxytocine · ${cidNb(p.q.naiss)} naissances attendues</title></circle>`;
+  });
+  const extreme = (f, sens) => pts.reduce((a, p) => (sens * f(p.q) > sens * f(a.q) ? p : a), pts[0]);
+  const aNommer = pts.filter(p => p.q.deficit > 0).sort((a, b) => b.q.deficit - a.q.deficit).slice(0, 5);
+  [extreme(q => q.couv, -1), extreme(q => q.couv, 1), extreme(q => q.stock, -1), extreme(q => q.stock, 1)]
+    .forEach(p => { if (p && !aNommer.includes(p)) aNommer.push(p); });
   const lbls = [];
-  Q.slice().sort((a, b) => b.naiss - a.naiss).forEach(q => {
-    const r = 5 + 13 * Math.sqrt(q.naiss / rMax), cx = X(q.couv), cy = Y(q.stock);
-    const col = PAL[statutCouv(q.couv)], nom = cidNomProvince(q.nom);
-    g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".58" stroke="${col}" stroke-width="1.4"><title>${nom} · ${pctT(q.couv)} assistés · ${cidNb(q.stock)} unités d'oxytocine · ${cidNb(q.naiss)} naissances attendues</title></circle>`;
-    if (!(q.deficit > M.total_deficit * 0.04 || q.couv >= cible)) return;
-    const pos = etq.placer(cx, cy, r, nom);
-    if (pos) lbls.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${nom}</text>`);
+  aNommer.forEach(p => {
+    const pos = etq.placer(p.cx, p.cy, p.r, p.nom);
+    if (pos) lbls.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${p.nom}</text>`);
   });
   g += lbls.join("") + `<text x="${PL + iw / 2}" y="${H - 8}" text-anchor="middle" class="pd-axt">Accouchements assistés, moyenne du semestre</text>
     <text transform="translate(15,${PT + ih / 2}) rotate(-90)" text-anchor="middle" class="pd-axt">Stock d'oxytocine, unités</text>`;
@@ -111,7 +122,7 @@ VIEWS["dsr-deepdive"] = () => {
   const nuage = `<svg viewBox="0 0 ${W} ${H}" class="dsrv-svg dsrv-nuage" role="img" aria-label="Couverture en accouchements assistés et stock d'oxytocine par province">${g}</svg>
     <div class="pd-leg"><span>${dsrPastille("critique")}moins de 80 % de la cible</span>
       <span>${dsrPastille("attention")}80 % de la cible ou plus</span><span>${dsrPastille("ok")}cible atteinte</span>
-      <span>${dsrPastille("nd")}au-dessus de 100 % : hors bornes</span><span>Aire du cercle : naissances attendues ; nom affiché quand la place le permet, sinon au survol</span></div>
+      <span>${dsrPastille("nd")}au-dessus de 100 % : hors bornes</span><span>Aire du cercle : naissances attendues. Noms affichés pour les cinq plus gros déficits et les points extrêmes quand la place le permet ; les autres au survol</span></div>
     ${nHB ? `<div class="dsrv-note">${nHB} province${nHB > 1 ? "s" : ""} au-dessus de 100 %, affichée${nHB > 1 ? "s" : ""} telle${nHB > 1 ? "s" : ""} quelle${nHB > 1 ? "s" : ""} : les naissances attendues y sont inférieures aux accouchements assistés déclarés.</div>` : ""}
     ${D.quadrant.length > Q.length ? `<div class="dsrv-note">${pevAccord(D.quadrant.length - Q.length, "province sans couverture ou sans stock, absente", "provinces sans couverture ou sans stock, absentes")} du nuage.</div>` : ""}`;
 
@@ -189,19 +200,30 @@ VIEWS["dsr-deepdive"] = () => {
     cg += `<line x1="${CX(xmin)}" y1="${CY(my + CV.pente * (xmin - mx)).toFixed(1)}" x2="${CX(xmax)}" y2="${CY(my + CV.pente * (xmax - mx)).toFixed(1)}" stroke="${PAL.serie2}" stroke-width="2" stroke-dasharray="6 3"/>`;
   }
   /* la zone des libelles Progression et Recul est soustraite aux etiquettes */
-  const cEtq = pevEtiqueteur({ x0: cPL, x1: cW - 4, y0: cPT, y1: cPT + cih }, 6.6, 13);
+  const cEtq = pevEtiqueteur({ x0: cPL, x1: cW - 4, y0: cPT, y1: cPT + cih }, 6.9, 14);
   cEtq.reserver(cPL + ciw - 90, CY(0) - 18, cPL + ciw, CY(0) + 18);
+  const cPts = CV.prov.map(x => ({ x, cx: CX(x.debut), cy: CY(x.evo), nom: cidNomProvince(x.pr) }));
+  cPts.forEach(p => {
+    const col = p.x.evo >= 0 ? PAL.ok : PAL.critique;
+    cEtq.eviter(p.cx, p.cy, 5);
+    cg += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="5" fill="${col}" fill-opacity=".7" stroke="${col}" stroke-width="1.3"><title>${p.nom} · départ ${pctT(p.x.debut)} · arrivée ${pctT(p.x.fin)} · ${pevPoints(p.x.evo, 1, true)}</title></circle>`;
+  });
+  /* Etiquettes : provinces en recul, trois plus fortes progressions,
+     niveaux de depart extremes ; seulement si la place est libre. */
+  const parEvo = cPts.slice().sort((a, b) => b.x.evo - a.x.evo);
+  const parDebut = cPts.slice().sort((a, b) => a.x.debut - b.x.debut);
+  const cNommer = [];
+  cPts.filter(p => p.x.evo < 0).concat(parEvo.slice(0, 3), parDebut.slice(0, 1), parDebut.slice(-1))
+    .forEach(p => { if (!cNommer.includes(p)) cNommer.push(p); });
   const cLbl = [];
-  CV.prov.forEach(x => {
-    const cx = CX(x.debut), cy = CY(x.evo), col = x.evo >= 0 ? PAL.ok : PAL.critique, nom = cidNomProvince(x.pr);
-    cg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${col}" fill-opacity=".7" stroke="${col}" stroke-width="1.3"><title>${nom} · départ ${pctT(x.debut)} · arrivée ${pctT(x.fin)} · ${pevPoints(x.evo, 1, true)}</title></circle>`;
-    const pos = cEtq.placer(cx, cy, 5, nom);
-    if (pos) cLbl.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${nom}</text>`);
+  cNommer.forEach(p => {
+    const pos = cEtq.placer(p.cx, p.cy, 5, p.nom);
+    if (pos) cLbl.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anc}" class="pd-pt-lbl">${p.nom}</text>`);
   });
   cg += cLbl.join("") + `<text x="${cPL + ciw / 2}" y="${cH - 6}" text-anchor="middle" class="pd-axt">Niveau au départ, premier semestre</text>
     <text transform="translate(14,${cPT + cih / 2}) rotate(-90)" text-anchor="middle" class="pd-axt">Évolution, points</text>`;
   const conv = `<svg viewBox="0 0 ${cW} ${cH}" class="dsrv-svg" role="img" aria-label="Niveau de départ et évolution des accouchements assistés par province">${cg}</svg>
-    <div class="dsrv-note">Pente ${pevNb(CV.pente, 3)} (r = ${pevNb(CV.r, 3)}, ${dsrSignif(CV.p)}). Écart type entre provinces : ${pevPoints(CV.sd_debut, 1)} au départ, ${pevPoints(CV.sd_fin, 1)} à l'arrivée. Nom de province affiché quand la place le permet, sinon au survol.</div>`;
+    <div class="dsrv-note">Pente ${pevNb(CV.pente, 3)} (r = ${pevNb(CV.r, 3)}, ${dsrSignif(CV.p)}). Écart type entre provinces : ${pevPoints(CV.sd_debut, 1)} au départ, ${pevPoints(CV.sd_fin, 1)} à l'arrivée. Noms affichés pour les provinces en recul, les trois plus fortes progressions et les niveaux de départ extrêmes quand la place le permet ; les autres au survol.</div>`;
 
   /* Contribution des provinces a l'evolution nationale */
   const cmax = Math.max(0.1, ...CT.prov.map(x => Math.abs(x.contrib)));
@@ -382,7 +404,7 @@ function dsrTuilesCockpit() {
     const bon = delta == null ? null : (i.tuile.inverse ? delta <= 0 : delta >= 0);
     return {
       label: court[i.code] || i.lib,
-      category: (cat[i.grp] || "DSR") + " · " + niveau + " · " + (per ? cidMoisC(per) : "ND"),
+      category: (cat[i.grp] || "DSR") + " · " + niveau + " · " + (per ? cidMois(per).replace(" ", "\u00a0") : "ND"),
       value: v, unit: u === "%" ? "\u00a0%" : "\u00a0" + u, dec,
       target: hb ? "dénominateur à reprendre" : dsrCibleTexte(i.code, u),
       trend: delta == null ? "" : (u === "%" ? dsrPts(delta) : pevSigne(delta, dec)) + " sur un mois",

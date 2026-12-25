@@ -25,9 +25,12 @@ function cidProvCourt(id) { const p = PROVINCES.find(x => x.id === id); return p
 
 /* ---- temps ---- */
 const CID_MOIS_C = ["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+const CID_MOIS_ABR = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 /* Mois en clair, en minuscule comme le veut l'usage francais (juin 2026). */
 function cidMois(p) { if (!p) return "ND"; const [a, m] = p.split("-").map(Number); return MOIS_NOMS[m - 1].toLowerCase() + " " + a; }
-function cidMoisC(p) { if (!p) return "ND"; const [a, m] = p.split("-").map(Number); return CID_MOIS_C[m - 1] + " " + String(a).slice(2); }
+/* Mois abrege a l'usage francais et annee sur quatre chiffres (« janv. 2026 »),
+   pour les axes et les cellules etroites ; cidMois pour un libelle. */
+function cidMoisC(p) { if (!p) return "ND"; const [a, m] = p.split("-").map(Number); return CID_MOIS_ABR[m - 1] + " " + a; }
 /* Date AAAA-MM-JJ en clair (3 août 2026). */
 function cidDate(iso) {
   const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -112,7 +115,9 @@ function cidStatut(cle, v) {
 function cidClasse(st) { return st === "hb" ? "na" : (st || "na"); }
 function cidLibStatut(st) { return st === "hb" ? "Hors bornes" : ragLabel(st); }
 function cidCouleur(st, pale) {
-  if (st === "hb") return pale ? PAL.accentPale : PAL.accentClair;
+  if (st === "hb") return pale ? PAL.hbPale : PAL.hb;
+  /* ND : gris clair, distinct du hors bornes */
+  if (!(st in CID_ORDRE_STATUT)) return PAL.ndPale;
   return palStatut(st, pale);
 }
 const CID_NIV_DE_STATUT = { red: "rouge", orange: "orange", yellow: "jaune" };
@@ -121,28 +126,134 @@ function cidPire(statuts) {
   return statuts.filter(s => s in CID_ORDRE_STATUT).sort((a, b) => CID_ORDRE_STATUT[a] - CID_ORDRE_STATUT[b])[0] || null;
 }
 
-/* ---- choroplethe generique (valeurs indexees par identifiant province) ---- */
+/* ---- choroplethe generique (valeurs indexees par identifiant province) ----
+   opts.couleur(v), opts.format(v) (infobulle), opts.etiq(v) (etiquette
+   courte), opts.clic (nom de fonction, recoit l'identifiant). */
 function cidCarte(valeurs, opts) {
   opts = opts || {};
   const couleur = opts.couleur || (v => cidCouleur(v == null ? "na" : v > 100 ? "hb" : v >= 90 ? "green" : v >= 80 ? "yellow" : v >= 60 ? "orange" : "red"));
   const format = opts.format || (v => cidPctTexte(v, 1));
+  /* etiquette : le texte de l'infobulle, reduit au nombre (et a son %)
+     quand il est long ; le hors bornes se lit a la teinte et a la legende */
+  const etiq = opts.etiq || (v => {
+    const t = format(v);
+    const m = t.length > 7 ? t.match(/^[-\u2212\d\s.,]+%?/) : null;
+    return m ? m[0].trim() : t;
+  });
   const clic = opts.clic || "";
   const paths = Object.keys(PROVINCE_PATHS).map(c => {
     const v = valeurs[c] === undefined ? null : valeurs[c];
     const action = clic ? ` class="tv-cliquable" onclick="${clic}('${c}')"` : "";
     return `<path d="${PROVINCE_PATHS[c].d}" fill="${couleur(v)}" stroke="${PAL.surface}" stroke-width="1.4"${action}><title>${cidEsc(cidProvNom(c) + " · " + format(v))}</title></path>`;
   }).join("");
-  /* L'unite figure dans le sous-titre de la carte : l'etiquette ne porte que la valeur. */
-  const etiq = Object.keys(PROVINCE_PATHS).map(c => {
-    const ctr = CID_CENTROIDES[c]; if (!ctr) return "";
+  const lab = cidEtiqCarte(Object.keys(PROVINCE_PATHS).filter(c => CID_CENTROIDES[c]).map(c => {
     const v = valeurs[c] === undefined ? null : valeurs[c];
-    let txt = format(v);
-    if (txt.length > 7) { const m = txt.match(/^[-\d\s.,]+%?/); if (m) txt = m[0].trim(); }
-    return `<g class="cid-map-lbl" pointer-events="none">
-      <text x="${ctr[0]}" y="${ctr[1] - 5}" text-anchor="middle">${cidEsc(cidProvCourt(c))}</text>
-      <text x="${ctr[0]}" y="${ctr[1] + 10}" text-anchor="middle" class="v">${cidEsc(txt)}</text></g>`;
-  }).join("");
-  return `<div class="cid-carte-wrap"><svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" role="img" aria-label="Carte des provinces">${paths}${etiq}</svg></div>`;
+    return { x: CID_CENTROIDES[c][0], y: CID_CENTROIDES[c][1], nom: cidProvCourt(c), val: etiq(v) };
+  }));
+  return `<div class="cid-carte-wrap"><svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" data-etq="1" role="img" aria-label="Carte des provinces">${paths}${lab}</svg></div>`;
+}
+
+/* ---- Etiquettes de carte : corps fixe en pixels d'ecran, sans
+   chevauchement ----
+   Chaque etiquette est un point d'ancrage (x, y en unites du dessin,
+   ancre "middle", "start" ou "end"), une valeur et un nom facultatif. La
+   valeur se pose au point, ou une ligne au-dessus ou au-dessous ; le nom
+   au-dessus de la valeur, ou au-dessous. Ce qui ne trouve pas de place est
+   masque : le nom et la valeur restent dans l'infobulle de la zone. Le
+   corps vaut CID_ETQ pixels quelle que soit la taille d'affichage :
+   cidEtqAjuster refait la mise en place apres rendu, redimensionnement et
+   zoom (k = unites du dessin par pixel d'ecran). */
+const CID_ETQ = { nom: 11, val: 12, largeurNominale: 560 };
+function cidEtqLarg(t, f, gras) { return String(t).length * f * (gras ? 0.6 : 0.56) + 0.5 * f; }
+function cidEtqDisposer(items, cadre, k) {
+  const fN = CID_ETQ.nom * k, fV = CID_ETQ.val * k, hN = fN * 1.2, hV = fV * 1.2;
+  const x0c = cadre[0], x1c = cadre[0] + cadre[2], y0c = cadre[1], y1c = cadre[1] + cadre[3];
+  const pris = [];
+  /* boite ramenee dans le cadre a l'horizontale ; null si elle sort en hauteur */
+  const boite = (x, yc, w, h, ancre) => {
+    let a = ancre === "end" ? x - w : ancre === "start" ? x : x - w / 2;
+    if (a + w > x1c) a = x1c - w;
+    if (a < x0c) a = x0c;
+    const b = { x0: a, x1: a + w, y0: yc - h / 2, y1: yc + h / 2 };
+    return b.y0 < y0c || b.y1 > y1c ? null : b;
+  };
+  /* boites contigues admises (tolerance d'arrondi) */
+  const e = 0.01 * k;
+  const libre = b => b && !pris.some(a => b.x0 < a.x1 - e && b.x1 > a.x0 + e && b.y0 < a.y1 - e && b.y1 > a.y0 + e);
+  const res = items.map(it => {
+    const w = cidEtqLarg(it.val, fV, true);
+    for (const dy of [0, -hV, hV]) {
+      const b = boite(it.x, it.y + dy, w, hV, it.ancre);
+      if (libre(b)) { pris.push(b); return { bv: b, yv: it.y + dy }; }
+    }
+    return { bv: null };
+  });
+  items.forEach((it, i) => {
+    const r = res[i];
+    if (!it.nom || !r.bv) return;
+    const w = cidEtqLarg(it.nom, fN, false);
+    for (const yc of [r.yv - (hV + hN) / 2, r.yv + (hV + hN) / 2]) {
+      const b = boite(it.x, yc, w, hN, it.ancre);
+      if (libre(b)) { pris.push(b); r.bn = b; break; }
+    }
+  });
+  /* texte centre dans sa boite ; ligne de base a 0,35 corps sous le milieu.
+     Corps et halo en style en ligne : ils priment sur la feuille. */
+  const pose = (b, f) => b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + 0.35 * f, f } : null;
+  return res.map(r => ({ v: pose(r.bv, fV), n: pose(r.bn, fN), halo: 0.26 * fV }));
+}
+function cidEtqTexte(cls, txt, p, halo) {
+  const vis = p ? "" : ' visibility="hidden"';
+  const q = p || { x: 0, y: 0, f: 1 };
+  return `<text class="${cls}" x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="middle" style="font-size:${q.f.toFixed(2)}px;stroke-width:${halo.toFixed(2)}px"${vis}>${cidEsc(txt)}</text>`;
+}
+/* liste : [{x, y, nom, val, ancre, opacite}] ; opts.cadre (viewBox, defaut carte
+   pays), opts.classe (classe CSS du groupe, defaut cid-map-lbl),
+   opts.largeur (largeur d'affichage supposee avant la mise en place). */
+function cidEtiqCarte(liste, opts) {
+  opts = opts || {};
+  const cadre = opts.cadre || MAP_VIEWBOX.split(" ").map(Number);
+  const k = cadre[2] / (opts.largeur || CID_ETQ.largeurNominale);
+  const pos = cidEtqDisposer(liste, cadre, k);
+  const cls = opts.classe || "cid-map-lbl";
+  return liste.map((it, i) => `<g class="${cls} cid-etq" pointer-events="none" aria-hidden="true" data-x="${it.x}" data-y="${it.y}"${it.ancre ? ` data-ancre="${it.ancre}"` : ""}${it.opacite != null ? ` opacity="${it.opacite}"` : ""}>`
+    + (it.nom ? cidEtqTexte("cid-etq-n", it.nom, pos[i].n, pos[i].halo) : "")
+    + cidEtqTexte("cid-etq-v v", it.val, pos[i].v, pos[i].halo) + `</g>`).join("");
+}
+/* Mise en place a la taille reelle d'un SVG portant data-etq. Sans mise en
+   page (carte masquee), la disposition du rendu reste. */
+function cidEtqAjuster(svg) {
+  const vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || !(vb[2] > 0 && vb[3] > 0)) return;
+  const r = svg.getBoundingClientRect();
+  if (!(r.width > 0 && r.height > 0)) return;
+  const k = Math.max(vb[2] / r.width, vb[3] / r.height);
+  const groupes = Array.from(svg.querySelectorAll("g.cid-etq"));
+  if (!groupes.length) return;
+  const txt = (g, c) => { const t = g.querySelector("." + c); return t ? t.textContent : ""; };
+  const items = groupes.map(g => ({ x: Number(g.getAttribute("data-x")), y: Number(g.getAttribute("data-y")),
+    ancre: g.getAttribute("data-ancre") || "middle", nom: txt(g, "cid-etq-n"), val: txt(g, "cid-etq-v") }));
+  const pos = cidEtqDisposer(items, vb, k);
+  groupes.forEach((g, i) => {
+    [["cid-etq-n", pos[i].n], ["cid-etq-v", pos[i].v]].forEach(([c, p]) => {
+      const t = g.querySelector("." + c); if (!t) return;
+      if (!p) { t.setAttribute("visibility", "hidden"); return; }
+      t.removeAttribute("visibility");
+      t.setAttribute("x", p.x.toFixed(1)); t.setAttribute("y", p.y.toFixed(1));
+      t.style.fontSize = p.f.toFixed(2) + "px"; t.style.strokeWidth = pos[i].halo.toFixed(2) + "px";
+    });
+  });
+}
+/* Toutes les cartes d'une racine. Les cartes de la page sont suivies par un
+   seul ResizeObserver (redimensionnement, carte rendue visible plus tard),
+   remis a zero a chaque rendu pour ne pas garder les cartes retirees. */
+let CID_ETQ_OBS = null;
+function cidEtqAjusterTout(racine) {
+  (racine || document).querySelectorAll("svg[data-etq]").forEach(cidEtqAjuster);
+  if (typeof ResizeObserver !== "function") return;
+  if (!CID_ETQ_OBS) CID_ETQ_OBS = new ResizeObserver(entrees => entrees.forEach(e => cidEtqAjuster(e.target)));
+  CID_ETQ_OBS.disconnect();
+  document.querySelectorAll("svg[data-etq]").forEach(svg => CID_ETQ_OBS.observe(svg));
 }
 const CID_CENTROIDES = {"TIB": [206.1, 194.4], "BRK": [272.1, 287.6], "EOU": [446.3, 302.6], "EES": [510.3, 329.2], "KAN": [103.2, 499.1], "BAR": [194.8, 520.3], "BAT": [295.9, 550.1], "WAD": [456.9, 502.4], "LAC": [67.9, 571.2], "HDL": [154.6, 647.6], "GUE": [302.1, 704.2], "OUA": [434.0, 584.4], "NDJ": [95.3, 666.0], "CBG": [165.2, 723.1], "SAL": [406.4, 753.1], "SIL": [448.7, 673.0], "MKO": [78.2, 836.2], "MKE": [121.2, 776.3], "TAN": [177.1, 809.0], "MAN": [239.0, 862.4], "MCH": [296.9, 828.7], "LOO": [145.2, 860.3], "LOE": [164.1, 887.0]};
 /* Echelle de volume en cinq classes de l'accent ; negatif en critique. */

@@ -90,3 +90,21 @@ table th.pev-num, table td.pev-num { text-align: right; }
 .qc-hm th.pev-q-annee { text-align: left; padding: 0 0 2px 2px; font-size: 12px; color: var(--c-encre); }
 .qc-hm th.pev-q-mois { font-size: 11px; font-weight: 600; padding: 0 0 4px; }
 .qc-hm td.pev-q-an, .qc-hm th.pev-q-an { border-left: 3px solid var(--c-surface); }
+
+/* Simulateur : periode et mesure du niveau actuel */
+.pev-sc-per { margin: -2px 0 10px; }
+.pev-sous { font-size: 11px; font-weight: 400; color: var(--c-discret); white-space: normal; }
+
+/* Simulateur en ecran etroit : panneau au-dessus, graphique pleine largeur */
+@media (max-width: 900px) {
+  .sc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Apercu PEV : cinq cartes d'indicateur, colonnes selon la place (la
+   completude et la promptitude figurent dans le detail des couvertures) */
+.kpi-grid.pev-kpi-5 { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+
+/* Matrice des series PEV : colonnes de decompte separees de la grille et
+   l'une de l'autre, en-tetes sur deux lignes au besoin */
+.qc-hm.pev-q-hm th.an { padding: 0 0 5px 14px; text-align: right; white-space: normal; min-width: 64px; line-height: 1.2; vertical-align: bottom; }
+.qc-hm.pev-q-hm td.an { padding-left: 14px; }

@@ -36,7 +36,10 @@
 .tv-al:hover strong, .tv-al:focus-visible strong { text-decoration: underline; }
 .tv-al-det { color: var(--c-discret); font-size: 12px; }
 
-.tv-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+/* six tuiles : trois colonnes, puis deux, puis une (aucune rangee orpheline) */
+.tv-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .tv-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tv-grille { grid-template-columns: minmax(0, 1fr); } }
 .tv-tuile { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--c-surface); border: 1px solid var(--c-trait); border-radius: 6px; padding: 13px 15px 11px; }
 .tv-tuile:hover, .tv-tuile:focus-visible { border-color: var(--c-accent-moyen); }
@@ -68,8 +71,12 @@
 .tv-chol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
 .tv-chol-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .tv-chol-sous, .tv-chol-courbe-t, .tv-chol-carte-t { font-size: 11.5px; color: var(--c-discret); }
-.tv-chol-courbe { width: 100%; height: 52px; display: block; }
-.tv-chol-axe { display: grid; gap: 4px; text-align: center; font-size: 11px; color: var(--c-discret); }
+.tv-chol-histo { display: grid; gap: 4px; align-items: end; }
+.tv-chol-col { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.tv-chol-zone { height: 52px; display: flex; align-items: flex-end; }
+.tv-chol-barre { display: block; width: 100%; background: var(--c-accent-clair); }
+.tv-chol-barre.tv-chol-pic { background: var(--c-critique); }
+.tv-chol-sem { margin-top: 3px; text-align: center; font-size: 11px; color: var(--c-discret); white-space: nowrap; overflow: hidden; }
 .tv-chol-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 6px 0 4px; }
 .tv-chol-stats dt { font-size: 11px; color: var(--c-discret); }
 .tv-chol-stats dd { margin: 0; font-size: 19px; font-weight: 700; color: var(--c-encre); font-variant-numeric: tabular-nums; }

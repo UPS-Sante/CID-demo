@@ -11,12 +11,17 @@ function pevEchelleSeq(valeurs) {
   const vmax = vs.length ? Math.max(...vs) : 0;
   const brut = vmax / 4, e = brut > 0 ? Math.pow(10, Math.floor(Math.log10(brut))) : 1;
   const pas = brut > 0 ? [1, 2, 2.5, 5, 10].map(k => k * e).find(x => x >= brut) : 1;
-  const max = 4 * pas;
+  /* autant de classes que le maximum en demande (quatre au plus) : pas
+     de classe vide au-dessus du maximum ; la plus haute garde la teinte
+     la plus foncee */
+  const n = vmax > 0 ? Math.min(4, Math.max(1, Math.ceil(vmax / pas - 1e-9))) : 4;
+  const max = n * pas;
   const dec = Number.isInteger(pas) ? 0 : Number.isInteger(Math.round(pas * 1e6) / 1e5) ? 1 : 2;
-  const teintes = [PAL.accentPale, PAL.accentClair, PAL.accentMoyen, PAL.accent];
-  const couleur = v => v == null ? PAL.ndPale : v <= 0 || !vmax ? PAL.surface2 : teintes[Math.min(3, Math.floor(v / max * 4))];
-  const bornes = [0, 1, 2, 3, 4].map(k => k * pas);
-  return { couleur, bornes, teintes, max, dec };
+  const gamme = [PAL.accentPale, PAL.accentClair, PAL.accentMoyen, PAL.accent];
+  const teintes = { 1: [3], 2: [1, 3], 3: [0, 2, 3], 4: [0, 1, 2, 3] }[n].map(i => gamme[i]);
+  const couleur = v => v == null ? PAL.ndPale : v <= 0 || !vmax ? PAL.surface2 : teintes[Math.min(n - 1, Math.floor(v / pas))];
+  const bornes = Array.from({ length: n + 1 }, (_, k) => k * pas);
+  return { couleur, bornes, teintes, max, dec, n };
 }
 /* Legende d'une echelle sequentielle, valeurs formatees par fmt. */
 function pevLegendeSeq(ech, fmt, libZero) {
@@ -87,16 +92,25 @@ function pevMinuscule(t) {
 }
 /* Placement d'etiquettes sans chevauchement dans un dessin SVG. Chaque
    etiquette occupe une boite estimee (nombre de caracteres x chasse, en
-   unites du dessin). placer() essaie a droite puis a gauche du point, a
-   sa hauteur puis decale d'une ou deux lignes ; sans place libre, il rend
-   null et l'etiquette est omise (le nom reste dans l'infobulle). */
+   unites du dessin), plus une marge. Une boite ne doit couvrir ni une
+   autre etiquette, ni une zone reservee, ni un cercle declare par
+   eviter(). placer() essaie a droite puis a gauche du point, a sa hauteur
+   puis decale d'une ou deux lignes ; sans place libre, il rend null et
+   l'etiquette est omise (le nom reste dans l'infobulle). */
 function pevEtiqueteur(cadre, chasse, haut) {
-  const boites = [];
+  const boites = [], cercles = [], marge = 2;
+  const surCercle = b => cercles.some(c => {
+    const dx = Math.max(b.x0 - c.cx, 0, c.cx - b.x1), dy = Math.max(b.y0 - c.cy, 0, c.cy - b.y1);
+    return dx * dx + dy * dy < (c.r + marge) * (c.r + marge);
+  });
   const libre = b => b.x0 >= cadre.x0 && b.x1 <= cadre.x1 && b.y0 >= cadre.y0 && b.y1 <= cadre.y1
-    && !boites.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    && !boites.some(o => b.x0 < o.x1 + marge && b.x1 + marge > o.x0 && b.y0 < o.y1 + marge && b.y1 + marge > o.y0)
+    && !surCercle(b);
   return {
     /* zone deja occupee (libelle fixe du dessin) */
     reserver(x0, y0, x1, y1) { boites.push({ x0, y0, x1, y1 }); },
+    /* point du dessin que les etiquettes ne recouvrent pas */
+    eviter(cx, cy, r) { cercles.push({ cx, cy, r }); },
     placer(cx, cy, r, texte) {
       const w = String(texte).length * chasse;
       for (const k of [0, -1, 1, -2, 2]) {
@@ -150,7 +164,7 @@ VIEWS["dpml-rupt"] = () => {
         ${kpi("Dernier relevé", `<span class="pev-kpi-txt">${pevMoisTitre(derP)}</span>`, "", "Série depuis " + pevMoisPhrase(M.ruptures_mois_min), "", "flat", "na")}
       </div>
       <div class="g-2-1">
-        ${card("FOSA en rupture par province, " + pevMoisPhrase(derP), "Quatre classes de même largeur couvrant le maximum du mois ; aucune cible n'est fixée par la source",
+        ${card("FOSA en rupture par province, " + pevMoisPhrase(derP), `${pevAccord(ech.n, "classe", "classes")} de même largeur jusqu'au maximum du mois ; aucune cible n'est fixée par la source`,
           cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtP(v) }) + pevLegendeSeq(ech, v => cidNb(v, ech.dec) + "\u00a0%"), "Source : " + pevSource(M.source))}
         ${card("Provinces les plus touchées", prod.libelle + ", " + pevMoisPhrase(derP), renderBars(tries.map(id => ({
           label: cidProvNom(id), val: valProv[id], rag: "navy", showVal: cidPct(valProv[id], 1)
@@ -217,7 +231,7 @@ VIEWS["vacc-surv"] = () => {
     return `<tr><td class="l">${l}</td>
       <td class="num">${fmtT(a.v)}</td>
       <td class="num">${cidPct(le.v, 1)}</td>
-      <td>${a.p ? cidMoisC(a.p) : "ND"}</td>
+      <td>${pevMoisTitre(a.p)}</td>
       <td>${lecture}</td></tr>`;
   }).join("");
   const etiq = (() => { const l = []; let p = perAff; for (let i = 0; i < 12; i++) { l.unshift(cidMoisC(p).split(" ")[0]); p = cidPrec(p); } return l; })();
@@ -232,7 +246,7 @@ VIEWS["vacc-surv"] = () => {
         ${kpi("Pic sur douze mois", fmtT(pic), " pour 100 000", "taux d'attaque national", "", "flat", "na")}
       </div>
       <div class="g-2-1">
-        ${card("Taux d'attaque par province, " + pevMoisPhrase(perAff), "Pour 100 000 habitants, quatre classes de même largeur couvrant le maximum du mois",
+        ${card("Taux d'attaque par province, " + pevMoisPhrase(perAff), `Pour 100 000 habitants, ${pevAccord(ech.n, "classe", "classes")} de même largeur jusqu'au maximum du mois`,
           cidCarte(valProv, { couleur: ech.couleur, format: v => v == null ? "ND" : fmtT(v) }) + pevLegendeSeq(ech, v => cidNb(v, ech.dec), "Aucun cas"), "Source : " + pevSource(SM.source))}
         ${card("Série nationale", malDef.libelle + ", douze derniers mois",
           pevCourbe([{ name: "Taux d'attaque pour 100 000", data: cidSerieN(sAtt, perAff, 12), color: PAL.serie1, style: "solid" }], { labels: etiq })

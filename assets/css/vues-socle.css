@@ -58,12 +58,8 @@ button.subprog:focus-visible,
 .map-prov.rag-orange { fill: var(--c-vigilance); }
 .map-prov.rag-red    { fill: var(--c-critique); }
 .map-prov.rag-na     { fill: var(--c-nd-pale); }
-.map-prov.rag-hb {
-  fill: var(--c-nd-pale);
-  stroke: var(--c-critique);
-  stroke-width: 1.4;
-  stroke-dasharray: 3 2;
-}
+/* Hors bornes : teinte propre, distincte du gris clair du ND */
+.map-prov.rag-hb { fill: var(--c-hb); }
 .map-prov.pda-active { stroke: var(--c-encre); stroke-width: 2; }
 .map-prov.selected   { stroke: var(--c-accent); stroke-width: 2.8; }
 .map-prov:focus-visible { outline: none; stroke: var(--c-encre); stroke-width: 3; }
@@ -74,7 +70,7 @@ button.subprog:focus-visible,
 .leg-dot.soc-leg-orange { background: var(--c-vigilance); }
 .leg-dot.soc-leg-red    { background: var(--c-critique); }
 .leg-dot.soc-leg-nd     { background: var(--c-nd-pale); border: 1px solid var(--c-trait); }
-.leg-dot.soc-leg-hb     { background: var(--c-nd-pale); border: 1px dashed var(--c-critique); }
+.leg-dot.soc-leg-hb     { background: var(--c-hb); }
 .leg-dot.soc-leg-pda    { background: transparent; border: 2px solid var(--c-encre); }
 .soc-leg-sep { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--c-trait); }
 

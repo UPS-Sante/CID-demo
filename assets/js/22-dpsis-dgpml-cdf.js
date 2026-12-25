@@ -12,8 +12,8 @@ function tvLegendeStatut(cle) {
   const it = s ? [["green", "≥ " + cidNb(s.vert)], ["yellow", "≥ " + cidNb(s.jaune)], ["orange", "≥ " + cidNb(s.orange)], ["red", "< " + cidNb(s.orange)]]
     : [["green", "≥ " + cidNb(c)], ["yellow", "≥ " + cidNb(c * SEUILS.normal.jaune)], ["orange", "≥ " + cidNb(c * SEUILS.normal.orange)], ["red", "en deçà"]];
   return '<div class="fn-lg">' + it.map(x => '<span><i style="background:' + cidCouleur(x[0]) + '"></i>' + cidLibStatut(x[0]) + " " + x[1] + "</span>").join("")
-    + '<span><i style="background:' + cidCouleur("hb") + '"></i>hors bornes, au-delà de cent pour cent</span>'
-    + '<span><i style="background:' + cidCouleur("na") + '"></i>ND</span></div>';
+    + '<span><i style="background:' + cidCouleur("hb") + '"></i>plus de 100 % : hors bornes, dénominateur à revoir</span>'
+    + '<span><i style="background:' + cidCouleur("na") + '"></i>ND : donnée absente</span></div>';
 }
 
 VIEWS["dpsis-comp"] = () => {
@@ -41,6 +41,8 @@ VIEWS["dpsis-comp"] = () => {
   const compCS = ratio(csS, csA), compH = ratio(hS, hA);
   const compGlobComptes = csS.v != null && hS.v != null && csA.v && hA.v ? (csS.v + hS.v) / (csA.v + hA.v) * 100 : null;
 
+  /* indice du dernier mois releve dans l'annee (mois suivants : a venir) */
+  const finReleve = annee => { const [a, m] = String(derP).split("-").map(Number); return a === annee ? m - 1 : null; };
   const serieNat = (ch, annee) => {
     const s = {};
     Object.keys(DPSISQ.valeurs).forEach(p => {
@@ -64,7 +66,10 @@ VIEWS["dpsis-comp"] = () => {
     const prov = Object.keys(PROV_CANON).map(id => { const u = V[PROV_CANON[id]]; return u && u[sys] ? u[sys].comp : null; }).filter(v => v != null);
     const sous = prov.filter(v => CID_NIV_DE_STATUT[cidStatut("compRMA", v)]).length;
     const st = cidStatut("compRMA", c);
-    const peri = sysDef.perimetre && sysDef.perimetre.toLowerCase() !== lib.toLowerCase() ? `<div class="cid-sous-lib">${cidEsc(sysDef.perimetre)}</div>` : "";
+    /* perimetre de la source affiche seulement s'il ajoute un mot au libelle */
+    const mots = t => String(t || "").toLowerCase().split(/[^a-zà-ÿ]+/).filter(m => m.length > 2);
+    const ajoute = sysDef.perimetre && mots(sysDef.perimetre).some(m => mots(lib).indexOf(m) < 0);
+    const peri = ajoute ? `<div class="cid-sous-lib">${cidEsc(sysDef.perimetre)}</div>` : "";
     return `<tr><td class="l">${lib}${peri}</td>
       <td class="num">${cidPct(c, 1)}</td>
       <td class="num">${cidPct(p, 1)}</td>
@@ -101,11 +106,11 @@ VIEWS["dpsis-comp"] = () => {
       </div>
       <div class="grid-2">
         ${card("Complétude RMA · 2026 et 2025", "Série nationale mensuelle, seuil vert " + cidPctTexte(vertComp, 0), renderLineChart([
-          { name: "2026", data: serieNat("comp", 2026), color: PAL.serie1, style: "solid" },
+          { name: "2026", data: serieNat("comp", 2026), color: PAL.serie1, style: "solid", couvertJusqua: finReleve(2026) },
           { name: "2025", data: serieNat("comp", 2025), color: PAL.serie3, style: "dashed" },
         ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
         ${card("Promptitude RMA · 2026 et 2025", "Série nationale mensuelle, cible " + cidPctTexte(cidCible("prompRMA"), 0), renderLineChart([
-          { name: "2026", data: serieNat("promp", 2026), color: PAL.serie1, style: "solid" },
+          { name: "2026", data: serieNat("promp", 2026), color: PAL.serie1, style: "solid", couvertJusqua: finReleve(2026) },
           { name: "2025", data: serieNat("promp", 2025), color: PAL.serie3, style: "dashed" },
         ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
       </div>
@@ -394,13 +399,9 @@ VIEWS["diem-cdf"] = function () {
         + ' class="tv-cliquable" ' + clicProv(id) + '>'
         + '<title>' + cidEsc(cidProvNom(id) + ' · ' + cdfFmt(v, def.u)) + '</title></path>';
     }).join("");
-    const lab = Object.keys(PROVINCE_PATHS).map(id => {
-      const c = CID_CENTROIDES[id]; if (!c || vals[id] == null) return "";
-      return '<g class="cid-map-lbl" pointer-events="none"><text x="' + c[0] + '" y="' + (c[1] - 5)
-        + '" text-anchor="middle">' + cidEsc(cidProvCourt(id)) + '</text><text x="' + c[0] + '" y="' + (c[1] + 10)
-        + '" text-anchor="middle" class="v">' + cidNb(vals[id], def.u === "" ? 2 : 1) + '</text></g>';
-    }).join("");
-    corps = '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" role="img" aria-label="Carte du parc froid par province">' + paths + lab + '</svg>' + legende;
+    const lab = cidEtiqCarte(Object.keys(PROVINCE_PATHS).filter(id => CID_CENTROIDES[id] && vals[id] != null).map(id => ({
+      x: CID_CENTROIDES[id][0], y: CID_CENTROIDES[id][1], nom: cidProvCourt(id), val: cidNb(vals[id], def.u === "" ? 2 : 1) })));
+    corps = '<svg viewBox="' + MAP_VIEWBOX + '" class="cid-fig-carte" data-etq="1" role="img" aria-label="Carte du parc froid par province">' + paths + lab + '</svg>' + legende;
     sousTitre = def.sub + " · unité : " + (def.u || "appareils");
     note = "Cliquer une province la retient pour les autres lectures ; un second clic la relâche.";
   }
@@ -475,9 +476,12 @@ VIEWS["diem-cdf"] = function () {
   return {
     crumbs: crumbs,
     html: et + '<div class="ph-sub">' + cidNb(M.n_equipements) + ' appareils recensés dans '
-      + cidNb(M.n_fosa) + ' formations sanitaires et ' + cidNb(M.n_districts) + ' districts : '
+      + cidNb(M.n_fosa) + ' formations sanitaires et ' + cidNb(M.n_districts) + ' districts'
+      + (typeof FOSAR !== "undefined" && FOSAR && FOSAR.meta && FOSAR.meta.n_districts !== M.n_districts
+        ? ' (nombre de l\'inventaire ; le répertoire des formations sanitaires en compte ' + cidNb(FOSAR.meta.n_districts) + ', écart à vérifier à la source)' : '')
+      + ' : '
       + cidPctTexte(N.part_fonct, 1) + ' marchent sans réserve, ' + cidPctTexte(N.part_hs, 1) + ' sont à l\'arrêt pour panne. '
-      + 'Source : ' + cidEsc(cidSourceLisible(M.source)) + ', ' + cidEsc(M.version) + '.</div></div>'
+      + 'Source : ' + cidEsc(cidSourceLisible(M.source)) + ', ' + cidEsc(String(M.version).replace(/\bVF\b/, "version finale")) + '.</div></div>'
       + '<div class="content">'
       + '<div class="kpi-grid">'
       + kpi("Appareils recensés", cidNb(M.n_equipements), "", cidNb(M.hors_province) + " en dépôts centraux et sous-nationaux, hors ratios provinciaux", "", "flat", "")

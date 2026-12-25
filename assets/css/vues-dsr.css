@@ -94,3 +94,14 @@
 .dsr-ck .ck2-mid { flex-wrap: wrap; gap: 6px 8px; }
 .dsr-ck .ck2-val { font-size: 30px; }
 .dsr-ck .ck2-spark { width: 72px; }
+
+/* Apercu DSR : pied de tuile. Le repere et la variation tiennent sur une
+   ligne quand la place suffit, sinon la variation passe a la ligne ; le
+   repere ne se coupe qu'entre son libelle et sa valeur. */
+.dsr-ck .ck2-foot { flex-wrap: wrap; gap: 4px 8px; overflow-wrap: normal; }
+.dsr-ck .ck2-target { flex: 1 1 auto; min-width: 0; line-height: 1.35; }
+.dsr-ck .ck2-delta:empty { display: none; }
+
+/* Matrice des series DSR : colonnes de decompte separees */
+.qc-hm.dsrv-hm th.an { padding: 0 0 5px 14px; text-align: right; white-space: normal; min-width: 64px; line-height: 1.2; vertical-align: bottom; }
+.qc-hm.dsrv-hm td.an { padding-left: 14px; }

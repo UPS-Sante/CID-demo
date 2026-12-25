@@ -33,6 +33,10 @@
   --c-critique-pale: #F3DDDE;
   --c-nd: #6E737A;
   --c-nd-pale: #EDEEF0;
+  /* Hors bornes (taux au-dela de 100 %) : teinte propre, hors des gammes
+     de statut et d'accent, distincte du gris clair du ND */
+  --c-hb: #A07CC0;
+  --c-hb-pale: #EFE7F5;
 
   /* Voile sous les dialogues et le tiroir de navigation */
   --c-voile: rgba(26, 29, 33, 0.45);

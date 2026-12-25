@@ -66,12 +66,12 @@ function infraCarte(niv) {
     }
     return `<path d="${geo.d}" fill="${fill}" stroke="${PAL.surface}" stroke-width="1.1"><title>${tip}</title></path>`;
   }).join("");
-  const lab = rhiEtiqCarte(PROVINCES.filter(pv => PROVINCE_PATHS[pv.id] && CID_CENTROIDES[pv.id] && idx[pv.id]).map(pv => {
+  const etiq = PROVINCES.filter(pv => PROVINCE_PATHS[pv.id] && idx[pv.id]).map(pv => {
     const d = idx[pv.id];
-    return { x: CID_CENTROIDES[pv.id][0], y: CID_CENTROIDES[pv.id][1], nom: cidProvCourt(pv.id),
+    return { id: pv.id, nom: cidProvCourt(pv.id),
       val: niv === "hp" ? (d.hp_etat === "bon" ? "bon" : "partiel") : cidPctTexte(infraPart(d, niv), 0) };
-  }));
-  return `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" role="img" aria-label="Carte de l'état du parc, ${INFRA_NIV[niv].lib.toLowerCase()}">${paths}${lab}</svg>`;
+  });
+  return rhiCarte(paths, etiq, "Carte de l'état du parc, " + INFRA_NIV[niv].lib.toLowerCase());
 }
 function infraLegende(niv) {
   if (niv === "hp") return `<div class="fn-lg"><span><i class="rhi-s-ok"></i>Bon état</span><span><i class="rhi-s-vigilance"></i>Partiellement endommagé</span></div>`;

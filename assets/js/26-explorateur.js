@@ -35,8 +35,9 @@ VIEWS["explor-comp"] = () => {
     `<button type="button" class="cid-chip mini ${provs.includes(p.id) ? "on" : ""}" aria-pressed="${provs.includes(p.id)}" title="${cidEsc(p.name)}" onclick="(function(){const a=window.__cmpProvs;const i=a.indexOf('${p.id}');if(i>=0)a.splice(i,1);else{if(a.length>=4)a.shift();a.push('${p.id}');}renderMain();})()">${cidEsc(p.short)}</button>`
   ).join("");
 
-  /* palette monochrome : teinte et trait distinguent les quatre provinces */
-  const traits = [[PAL.serie1, "solid"], [PAL.serie2, "solid"], [PAL.serie1, "dashed"], [PAL.serie2, "dashed"]];
+  /* quatre teintes distinctes (le national reste en gris) ; le trait
+     discontinu double la distinction pour les deux dernieres */
+  const traits = [[PAL.serie1, "solid"], [PAL.vigilance, "solid"], [PAL.serie2, "dashed"], [PAL.attention, "dashed"]];
   const series = provs.map((id, i) => ({
     name: cidProvNom(id), color: traits[i % 4][0], style: traits[i % 4][1],
     data: cidAnnee(ind.serie(id) || {}, Number(annee))
@@ -244,11 +245,8 @@ VIEWS["explor-mdo"] = () => {
       ><title>${cidEsc(p.name + " · " + (o.att == null ? "aucun relevé" : cidNb(o.att, 1) + " pour 100 000" + (o.let != null ? ", létalité " + cidPctTexte(o.let, 1) : "")))}</title></path>`;
   }).join("");
   /* etiquettes des seules provinces ayant notifie : nom court et taux */
-  const lab = touch.map(o => {
-    const c = CID_CENTROIDES[o.id]; if (!c) return "";
-    return `<g class="cid-map-lbl" pointer-events="none"><text x="${c[0]}" y="${c[1] - 5}" text-anchor="middle">${cidEsc(cidProvCourt(o.id))}</text>
-      <text x="${c[0]}" y="${c[1] + 10}" text-anchor="middle" class="v">${cidNb(o.att, 1)}</text></g>`;
-  }).join("");
+  const lab = cidEtiqCarte(touch.filter(o => CID_CENTROIDES[o.id]).map(o => ({
+    x: CID_CENTROIDES[o.id][0], y: CID_CENTROIDES[o.id][1], nom: cidProvCourt(o.id), val: cidNb(o.att, 1) })));
 
   const onglets = MDO_LISTE.map(m =>
     `<button type="button" class="chc-tab ${code === m.c ? "on" : ""}" aria-pressed="${code === m.c}" onclick="setMdo('${m.c}')">${m.l}</button>`).join("");
@@ -276,7 +274,7 @@ VIEWS["explor-mdo"] = () => {
       </div>
       <div class="g-2-1">
         ${card(M.l + " · taux par province", "Teinte selon le taux pour 100 000 habitants, " + cidMois(per),
-          `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du taux par province">${paths}${lab}</svg>${legende}`,
+          `<svg viewBox="${MAP_VIEWBOX}" class="cid-fig-carte" data-etq="1" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte du taux par province">${paths}${lab}</svg>${legende}`,
           "Source : " + cidEsc(cidSourceLisible(SURV.meta.source)) + ".")}
         ${card("Provinces ayant notifié", "Taux pour 100 000, ordre décroissant", tableau, "")}
       </div>
@@ -377,11 +375,11 @@ VIEWS["explor-dd"] = () => {
           const w = st.max > 0 ? Math.max(2, Math.round(Math.max(0, x.v) / st.max * 100)) : 2;
           const hb = taux && x.v > 100, at = x.v > st.borneHaute || x.v < st.borneBasse;
           return `<div class="ddx-l"><div class="ddx-l-n">${x.nom}</div>
-            <div class="ddx-l-b"><span style="width:${w}%;background:${at ? PAL.critique : hb ? PAL.accentClair : PAL.accent}"></span></div>
+            <div class="ddx-l-b"><span style="width:${w}%;background:${at ? PAL.critique : hb ? cidCouleur("hb") : PAL.accent}"></span></div>
             <div class="ddx-l-v">${taux ? cidPct(x.v, 1) : f(x.v)}</div></div>`;
         }).join("")}
       </div>
-      <div class="fn-lg"><span><i style="background:${PAL.critique}"></i>hors de l'intervalle de Tukey (Q1 − 1,5 EI ; Q3 + 1,5 EI)</span>${taux ? `<span><i style="background:${PAL.accentClair}"></i>hors bornes, au-delà de cent pour cent</span>` : ""}<span><i style="background:${PAL.accent}"></i>autres provinces</span></div>`;
+      <div class="fn-lg"><span><i style="background:${PAL.critique}"></i>hors de l'intervalle de Tukey (Q1 − 1,5 EI ; Q3 + 1,5 EI)</span>${taux ? `<span><i style="background:${cidCouleur("hb")}"></i>plus de 100 % : hors bornes, dénominateur à revoir</span>` : ""}<span><i style="background:${PAL.accent}"></i>autres provinces</span></div>`;
 
     lectureDisp = `Coupe de ${cidMois(cp.periode)}, dernier mois où au moins la moitié des provinces est renseignée.
       ${atyp.length ? `Hors de l'intervalle de Tukey : ${atyp.map(x => x.nom).join(", ")}, à vérifier avec la source.` : "Aucune province hors de l'intervalle de Tukey."}

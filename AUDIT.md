@@ -241,3 +241,25 @@ large, sur les 73 vues. La revue complète est dans
 
 Les mêmes réserves s'appliquent : la mise en page de cette passe n'est
 vérifiable qu'une fois en ligne.
+
+## Troisième passe : contre-revue du site en ligne (25 décembre 2026)
+
+La contre-revue (`docs/audit/contre-revue-2026-12-25.md`) a confirmé la
+correction des six défauts bloquants et relevé les défauts gênants restants.
+Corrections de cette passe (détail dans `docs/audit/passe3-*.md`) :
+
+- étiquettes de carte à taille fixe à l'écran, placées sans chevauchement,
+  le reste dans l'infobulle ; cartes bornées à la hauteur de l'écran ;
+- graphiques qui se réduisent à la largeur de l'écran sur mobile, sans
+  défilement horizontal ;
+- légendes qui séparent « ND » (donnée absente) et « hors bornes »
+  (plus de 100 %, dénominateur à revoir) ;
+- nuages de points : seuls les points sous la cible ou extrêmes sont nommés ;
+- classement Sao : indice ND sous les trois quarts d'indicateurs notés ;
+- Penta 3 : chaque affichage dit sa période et sa mesure (cumul du
+  semestre, mois de juin, moyenne des taux mensuels).
+
+Points laissés ouverts parce qu'ils relèvent d'une décision métier : les
+cibles divergent selon les vues (complétude RMA 90, 95 ou 100 % ; CPN 1 80
+ou 95 % ; accouchements assistés 70 ou 80 %). La liste des fichiers et
+lignes est dans `docs/audit/passe3-socle.md`.
