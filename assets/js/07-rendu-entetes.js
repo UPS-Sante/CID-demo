@@ -196,11 +196,11 @@ function ouvrirSeuils() {
         </div>
       </div>
       <div class="seuils-actions">
-        <button type="button" class="tb-btn" onclick="reinitialiserSeuils()">Réinitialiser aux valeurs du dépôt</button>
+        <button type="button" class="tb-btn" onclick="reinitialiserSeuils()">Revenir aux seuils institutionnels</button>
         <button type="button" class="tb-btn" onclick="fermerSeuils()">Fermer</button>
         <button type="button" class="tb-btn tb-btn-principal" onclick="appliquerSeuils()">Appliquer</button>
       </div>
-      <div class="seuils-note">Pour changer les défauts institutionnels ou ajouter un indicateur à la liste : seuils_rag.json dans le dépôt, sans modification du code.</div>
+      <div class="seuils-note">Les seuils modifiés ici ne valent que pour ce navigateur. Les seuils institutionnels se changent dans le fichier de configuration du site, sans modification du code.</div>
     </div>`;
   ouvrirDialogue(boite, "seuils-titre", fermerSeuils);
 }
