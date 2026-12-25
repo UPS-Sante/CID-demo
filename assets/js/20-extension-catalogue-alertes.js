@@ -457,7 +457,7 @@ const CID_REGLES = [
       const g = CHOL_P.global, let_ = cholLetalite(g.deces, g.cas), st = cidStatut("cholLet", let_);
       if (!CID_NIV_DE_STATUT[st]) return;
       const provs = (g.provinces || []).map(p => cidNomProvince(p.nom)).join(" et ");
-      pousse(CID_NIV_DE_STATUT[st], "Létalité du choléra à " + cidPctTexte(let_, 1) + ", seuil vert " + cidPctTexte(cidCible("cholLet"), 0),
+      pousse(CID_NIV_DE_STATUT[st], "Létalité du choléra à " + cidPctTexte(let_, 1) + ", seuil vert " + cidCibleTexte(cidCible("cholLet")),
         cidNb(g.cas) + " cas et " + cidNb(g.deces) + " décès cumulés" + (CHOL_P.meta ? " du " + cidDate(CHOL_P.meta.debut) + " au " + cidDate(CHOL_P.meta.fin) : "") + (provs ? ", " + provs : "") + ".",
         "cousp", "cousp-sitrep", (CHOL_P.meta && CHOL_P.meta.fin) || null, "performance", "cabinet");
     }
@@ -469,7 +469,7 @@ const CID_REGLES = [
       const d = cidDerniere(DSRN.indicateurs.cpn1.serie, DSRN.meta.mois_max), st = cidStatut("cpn1", d.v);
       if (!CID_NIV_DE_STATUT[st]) return;
       pousse(CID_NIV_DE_STATUT[st], "Couverture CPN 1 à " + cidPctTexte(d.v, 1),
-        "Relevé national de " + cidMois(d.p) + ", seuil vert " + cidPctTexte(cidCible("cpn1"), 0) + ".", "dsr", "dsr-apercu", d.p, "performance", "direction");
+        "Relevé national de " + cidMois(d.p) + ", seuil vert " + cidCibleTexte(cidCible("cpn1")) + ".", "dsr", "dsr-apercu", d.p, "performance", "direction");
     }
   },
   {
@@ -515,7 +515,7 @@ const CID_REGLES = [
       const derP = DPSISQ.meta.derniere_periode_couverte;
       const u = ((DPSISQ.valeurs[derP] || {})["National"] || {}).rma_global, v = u ? u.comp : null, st = cidStatut("compRMA", v);
       if (CID_NIV_DE_STATUT[st])
-        pousse(CID_NIV_DE_STATUT[st], "Complétude RMA nationale à " + cidPctTexte(v, 1), "Relevé de " + cidMois(derP) + ", seuil vert " + cidPctTexte(cidCible("compRMA"), 0) + ".", "dpsis", "dpsis-comp", derP, "qualite", "direction");
+        pousse(CID_NIV_DE_STATUT[st], "Complétude RMA nationale à " + cidPctTexte(v, 1), "Relevé de " + cidMois(derP) + ", seuil vert " + cidCibleTexte(cidCible("compRMA")) + ".", "dpsis", "dpsis-comp", derP, "qualite", "direction");
     }
   },
   {
@@ -525,7 +525,7 @@ const CID_REGLES = [
       const derP = DPSISQ.meta.derniere_periode_couverte;
       const u = ((DPSISQ.valeurs[derP] || {})["National"] || {}).rma_global, v = u ? u.promp : null, st = cidStatut("prompRMA", v);
       if (CID_NIV_DE_STATUT[st])
-        pousse(CID_NIV_DE_STATUT[st], "Promptitude RMA nationale à " + cidPctTexte(v, 1), "Relevé de " + cidMois(derP) + ", cible " + cidPctTexte(cidCible("prompRMA"), 0) + ".", "dpsis", "dpsis-comp", derP, "qualite", "direction");
+        pousse(CID_NIV_DE_STATUT[st], "Promptitude RMA nationale à " + cidPctTexte(v, 1), "Relevé de " + cidMois(derP) + ", cible " + cidCibleTexte(cidCible("prompRMA")) + ".", "dpsis", "dpsis-comp", derP, "qualite", "direction");
     }
   },
   {
@@ -538,7 +538,7 @@ const CID_REGLES = [
         return { id, v: u ? u.comp : null, st: cidStatut("compRMA", u ? u.comp : null) };
       }).filter(x => CID_NIV_DE_STATUT[x.st]).sort((a, b) => a.v - b.v);
       if (faibles.length)
-        pousse(CID_NIV_DE_STATUT[cidPire(faibles.map(x => x.st))], faibles.length + " province" + (faibles.length > 1 ? "s" : "") + " sous " + cidPctTexte(cidCible("compRMA"), 0) + " de complétude RMA",
+        pousse(CID_NIV_DE_STATUT[cidPire(faibles.map(x => x.st))], faibles.length + " province" + (faibles.length > 1 ? "s" : "") + " sous " + cidCibleTexte(cidCible("compRMA")) + " de complétude RMA",
           faibles.slice(0, 4).map(x => cidProvNom(x.id) + " " + cidPctTexte(x.v, 1)).join(", ") + (faibles.length > 4 ? ", et " + (faibles.length - 4) + " autres" : "") + " · " + cidMois(derP) + ".",
           "dpsis", "dpsis-comp", derP, "qualite", "province");
     }

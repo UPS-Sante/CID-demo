@@ -61,7 +61,7 @@ VIEWS["min-overview"] = () => {
     const d = tvDelta(c ? c.v2026 : null, c ? c.v2025 : null, "pt");
     kpis.push({
       label: "Couverture Penta 3", cat: "Vaccination · DLMVSE", v: c ? c.v2026 : null, taux: true, unite: "%",
-      st: cidStatut("penta3", c ? c.v2026 : null), cible: "Seuil vert " + cidPctTexte(cidCible("penta3"), 0),
+      st: cidStatut("penta3", c ? c.v2026 : null), cible: "Seuil vert " + cidCibleTexte(cidCible("penta3")),
       delta: d.txt + (c && c.v2025 != null ? " sur 2025" : ""), sens: d.sens,
       source: "RIM PEV · " + (PEV && PEV.meta ? PEV.meta.periode : "ND"),
       spark: cidSerieN(serie, PEV && PEV.meta ? PEV.meta.mois_max : CID_PLAFOND, 12), lien: ["vacc", "vacc-couv"]
@@ -99,7 +99,7 @@ VIEWS["min-overview"] = () => {
     const dl = tvDelta(d.v, d.p ? serie[cidPrec(d.p)] : null, "pt");
     kpis.push({
       label: "Complétude du rapportage RMA", cat: "Rapportage · DPSIS", v: d.v, taux: true, unite: "%",
-      st: cidStatut("compRMA", d.v), cible: "Seuil vert " + cidPctTexte(cidCible("compRMA"), 0),
+      st: cidStatut("compRMA", d.v), cible: "Seuil vert " + cidCibleTexte(cidCible("compRMA")),
       delta: dl.txt + (dl.txt !== "ND" ? " sur un mois" : ""), sens: dl.sens,
       atypique: tvMoisAtypique(fen.filter(x => x != null), d.v),
       source: "DPSIS · " + cidMois(d.p), spark: fen, lien: ["dpsis", "dpsis-comp"]

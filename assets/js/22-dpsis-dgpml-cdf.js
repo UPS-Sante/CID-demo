@@ -100,7 +100,7 @@ VIEWS["dpsis-comp"] = () => {
     <div class="content">
       <div class="kpi-grid">
         ${kpi("Complétude RMA globale", lireN("rma_global", "comp") == null ? null : cidNb(lireN("rma_global", "comp"), 1), "%", "Seuil vert " + cidPctTexte(vertComp, 0) + " · " + cidMois(perAff), "", "flat", cidClasse(cidStatut("compRMA", lireN("rma_global", "comp"))))}
-        ${kpi("Promptitude RMA globale", lireN("rma_global", "promp") == null ? null : cidNb(lireN("rma_global", "promp"), 1), "%", "Cible " + cidPctTexte(cidCible("prompRMA"), 0) + " (à valider) · " + cidMois(perAff), "", "flat", cidClasse(cidStatut("prompRMA", lireN("rma_global", "promp"))))}
+        ${kpi("Promptitude RMA globale", lireN("rma_global", "promp") == null ? null : cidNb(lireN("rma_global", "promp"), 1), "%", "Cible " + cidCibleTexte(cidCible("prompRMA")) + " · " + cidMois(perAff), "", "flat", cidClasse(cidStatut("prompRMA", lireN("rma_global", "promp"))))}
         ${kpi("Rapports CS saisis", csS.v == null ? null : cidNb(csS.v), "", csA.v == null ? "Attendus ND" : "sur " + cidNb(csA.v) + " attendus, soit " + cidPctTexte(compCS, 1) + (csS.somme ? " (somme des provinces)" : ""), "", "flat", cidClasse(cidStatut("compRMA", compCS)))}
         ${kpi("Rapports HD et HP saisis", hS.v == null ? null : cidNb(hS.v), "", hA.v == null ? "Attendus ND" : "sur " + cidNb(hA.v) + " attendus, soit " + cidPctTexte(compH, 1) + (hS.somme ? " (somme des provinces)" : ""), "", "flat", cidClasse(cidStatut("compRMA", compH)))}
       </div>
@@ -109,7 +109,7 @@ VIEWS["dpsis-comp"] = () => {
           { name: "2026", data: serieNat("comp", 2026), color: PAL.serie1, style: "solid", couvertJusqua: finReleve(2026) },
           { name: "2025", data: serieNat("comp", 2025), color: PAL.serie3, style: "dashed" },
         ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
-        ${card("Promptitude RMA · 2026 et 2025", "Série nationale mensuelle, cible " + cidPctTexte(cidCible("prompRMA"), 0), renderLineChart([
+        ${card("Promptitude RMA · 2026 et 2025", "Série nationale mensuelle, cible " + cidCibleTexte(cidCible("prompRMA")), renderLineChart([
           { name: "2026", data: serieNat("promp", 2026), color: PAL.serie1, style: "solid", couvertJusqua: finReleve(2026) },
           { name: "2025", data: serieNat("promp", 2025), color: PAL.serie3, style: "dashed" },
         ]), "Source : " + cidSourceLisible(DPSISQ.meta.source))}
