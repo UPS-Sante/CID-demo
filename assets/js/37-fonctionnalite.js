@@ -59,15 +59,13 @@ const FONC_REF = [
     { p: "intrant", l: "Oxytocine disponible en maternité", nec: true,
       src: "SIGL · DGPML",
       det: "Produit de la prise en charge de l'hémorragie du post-partum." },
-    { p: "personnel", k: "sr_acc_qual", l: "Personnel qualifié à l'accouchement", nec: true, cible: 80,
+    { p: "personnel", k: "sr_acc_qual", l: "Personnel qualifié à l'accouchement", nec: true, cible: CID_CIBLES_NAT.acc_qualifie.v,
       src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
-    { p: "presta", k: "sr_cpn1", l: "Recrutement prénatal", nec: false, cible: 95,
-      src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
-    { p: "presta", k: "sr_cpn4", l: "Suivi prénatal complet", nec: false, cible: 65,
+    { p: "presta", k: "sr_cpn4", l: "Suivi prénatal complet", nec: false, cible: CID_CIBLES_NAT.cpn4.v,
       src: "DHIS2 · relevé santé maternelle et infantile, DSR" },
     { p: "plateau", k: "sr_hd", l: "Hôpitaux de district en état de recevoir", nec: false, cible: 80,
       src: "Relevé DIEM, annuel" },
-    { p: "info", k: "sr_comp_rma", l: "Complétude du rapportage RMA", nec: false, cible: 95,
+    { p: "info", k: "sr_comp_rma", l: "Complétude du rapportage RMA", nec: false, cible: CID_CIBLES_NAT.comp_rma.v,
       src: "Relevé DPSIS" }
   ]},
   { prog: "PF", lib: "Planification familiale", dir: "DSR", conditions: [
@@ -105,7 +103,7 @@ const FONC_REF = [
       src: "Parc de motos · DIEM" },
     { p: "personnel", l: "Effectif minimal par centre de santé", nec: true,
       src: "IHRIS · DRH" },
-    { p: "info", k: "pma_comp_cs", l: "Complétude du rapportage des centres de santé", nec: false, cible: 95,
+    { p: "info", k: "pma_comp_cs", l: "Complétude du rapportage des centres de santé", nec: false, cible: CID_CIBLES_NAT.comp_rma.v,
       src: "Relevé DPSIS" }
   ]}
 ];
@@ -379,7 +377,7 @@ VIEWS["fonc-vue"] = () => {
     const mes = `<span class="vo-mes">${foncPeriodeMesure(x.c, foncPer())}</span>`;
     const v = cidPct(x.v, 1);
     if (x.etat === "hb") return v + mes;
-    return v + `<span class="fn-cible vo-cible">cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, 0)}</span>` + mes;
+    return v + `<span class="fn-cible vo-cible">cible ${x.c.inv ? "≤ " : "≥ "}${cidPct(x.c.cible, Number.isInteger(x.c.cible) ? 0 : 1)}</span>` + mes;
   };
   const carte = (p) => {
     const V = p.v;

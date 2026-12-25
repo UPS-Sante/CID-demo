@@ -332,7 +332,26 @@ VIEWS["vacc-apercu"] = () => {
 ============================================================== */
 let SIMCAT = null;
 cidJSON("sim_catalogue.json")
-  .then(j => { SIMCAT = j || false; if (state.sub === "vacc-scenario" || state.sub === "simu-dd") renderMain(); });
+  .then(j => { SIMCAT = j || false; if (SIMCAT) simCiblesNationales(SIMCAT); if (state.sub === "vacc-scenario" || state.sub === "simu-dd") renderMain(); });
+/* Cibles nationales (CID_CIBLES_NAT) appliquees au catalogue : deficits et
+   provinces sous la cible recalcules sur les effectifs de chaque province.
+   La CPN 1, sans cible nationale, garde la cible de travail du catalogue,
+   dite comme telle. */
+function simCiblesNationales(cat) {
+  (cat.catalogue || []).forEach(ind => {
+    const n = CID_CIBLES_NAT[ind.cle];
+    if (!n) return;
+    if (n.v == null) { ind.cible_src = "cible de travail du catalogue ; " + n.src; return; }
+    ind.cible = n.v; ind.cible_src = n.src;
+    let tot = 0, sous = 0;
+    (ind.provinces || []).forEach(q => {
+      const ecart = ind.sens === "haut" ? n.v - q.val : q.val - n.v;
+      q.deficit = q.val != null && q.pop != null && ecart > 0 ? Math.round(ecart * q.pop / 100) : 0;
+      tot += q.deficit; if (q.deficit > 0) sous++;
+    });
+    ind.deficit = tot; ind.sous_cible = sous;
+  });
+}
 const SCEN = { ind: "Penta3", pts: 10, prov: 7, horizon: 12, preset: "rattrapage" };
 
 /* Part minimale de variance expliquee pour qu'une pente serve de reference. */
@@ -450,7 +469,7 @@ VIEWS["vacc-scenario"] = () => {
     <select class="sc-sel" aria-label="Indicateur simulé" onchange="setScen('ind', this.value)">${choix}</select>
     <div class="sc-etat"><span>Niveau actuel</span><b>${vU(ind.actuel)}</b></div>
     <div class="sc-lev-d pev-sc-per">National, ${simNiveauPeriode(ind)}${ind.note ? " ; " + pevMinuscule(ind.note) : ""}.</div>
-    <div class="sc-etat"><span>Cible</span><b>${vU(ind.cible)}</b></div>
+    <div class="sc-etat"><span>Cible</span><b>${vU(ind.cible)}</b></div>${ind.cible_src ? `<div class="sc-lev-d">${cidEsc(ind.cible_src.charAt(0).toUpperCase() + ind.cible_src.slice(1))}.</div>` : ""}
     <div class="sc-etat"><span>Historique</span><b>${ind.n} mois</b></div>
     <h4 class="pev-h4-sep">Leviers</h4><p class="sub">Déplacez un curseur, la projection se recalcule.</p>
     <div class="sc-presets">${pre}</div>

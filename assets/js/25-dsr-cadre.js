@@ -14,12 +14,12 @@ const DSR_RETENUS = [
   /* Sante maternelle */
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de mortalité maternelle en milieu hospitalier", calc: { num: "Décès maternels survenus en formation sanitaire, multipliés par 100 000", den: "Naissances vivantes en formation sanitaire" }, tuile: { cible: 700, inverse: true }, ajout: true,
     code: "mort_mat_hosp", niv: "national et provincial", unite: "/100 000", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
-  { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 1", calc: { num: "Femmes enceintes vues au moins une fois en consultation prénatale", den: "Grossesses attendues sur la période" }, tuile: { cible: 95, inverse: false }, ajout: false,
+  { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 1", calc: { num: "Femmes enceintes vues au moins une fois en consultation prénatale", den: "Grossesses attendues sur la période" }, tuile: { cible: null, inverse: false }, ajout: false,
     code: "cpn1", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
-  { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 4", calc: { num: "Femmes enceintes ayant effectué au moins quatre consultations prénatales", den: "Grossesses attendues sur la période" }, tuile: { cible: 65, inverse: false }, ajout: false,
+  { dir: "DSR", grp: "Santé maternelle", lib: "Taux de couverture de la CPN 4", calc: { num: "Femmes enceintes ayant effectué au moins quatre consultations prénatales", den: "Grossesses attendues sur la période" }, tuile: { cible: CID_CIBLES_NAT.cpn4.v, inverse: false }, ajout: false,
     code: "cpn4", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR",
     voisin: "Le relevé national reste sous 3 % sur toute la série, incompatible avec la CPN 1 du même mois : écart signalé à la DPSIS, affiché sans correction." },
-  { dir: "DSR", grp: "Santé maternelle", lib: "Taux d'accouchements assistés par personnel qualifié", calc: { num: "Accouchements assistés par un personnel de santé qualifié", den: "Accouchements attendus sur la période" }, tuile: { cible: 70, inverse: false }, ajout: false,
+  { dir: "DSR", grp: "Santé maternelle", lib: "Taux d'accouchements assistés par personnel qualifié", calc: { num: "Accouchements assistés par un personnel de santé qualifié", den: "Accouchements attendus sur la période" }, tuile: { cible: CID_CIBLES_NAT.acc_qualifie.v, inverse: false }, ajout: false,
     code: "acc_qualifie", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
   { dir: "DSR", grp: "Santé maternelle", lib: "Taux de césarienne", calc: { num: "Césariennes réalisées", den: "Naissances attendues sur la période" }, tuile: { cible: null, inverse: false, plage: [5, 15] }, ajout: false,
     code: "cesarienne", niv: "national et provincial", unite: "%", src: "Relevé SMI du DHIS2 national et relevé provincial DSR" },
@@ -258,7 +258,7 @@ function dsrFmtCible(v, u) {
 function dsrCibleTexte(code, u) {
   const t = dsrRepere(code), ins = x => String(x).replace(/ /g, "\u00a0");
   if (t && t.plage) return `Repère\u00a0: ${ins(t.plage[0] + " à " + t.plage[1] + " %")}`;
-  if (!t || t.cible == null) return "Sans cible au registre";
+  if (!t || t.cible == null) return code === "cpn1" ? "Aucune cible nationale" : "Sans cible au registre";
   return "Cible\u00a0: " + ins((t.inverse ? "≤ " : "") + dsrFmtCible(t.cible, u));
 }
 /* Ecart en points de pourcentage, signe et accorde. */

@@ -305,7 +305,7 @@ function ecoOptions(cat, sel, exclure) {
    Tout indicateur du catalogue transversal peut alimenter une analyse
    de serie ou un modele binaire. Lecture generee a partir des valeurs.
 ============================================================== */
-const ECOS = { ind: "pev:Penta3", scope: null, dep: "dsr:acc_qualifie", seuil: 80,
+const ECOS = { ind: "pev:Penta3", scope: null, dep: "dsr:acc_qualifie", seuil: CID_CIBLES_NAT.acc_qualifie.v,
                sens: "sous", cov: ["dsr:cpn1", "dsr:partogramme", "dsr:stock_oxytocine"], lien: "logit" };
 function setEco(k, v) {
   if (k === "cov") { if (!v) return; const i = ECOS.cov.indexOf(v); if (i >= 0) ECOS.cov.splice(i, 1); else if (ECOS.cov.length < 5) ECOS.cov.push(v); }
@@ -541,7 +541,7 @@ VIEWS["econometrie"] = () => {
    Chaque carte pose une question de decision, nomme le test et
    produit le verdict a partir du calcul.
 ============================================================== */
-const INFS = { ind: "dsr:acc_qualifie", prov: "NDJ", cible: 80, rupture: null, comp: "LOO" };
+const INFS = { ind: "dsr:acc_qualifie", prov: "NDJ", cible: CID_CIBLES_NAT.acc_qualifie.v, rupture: null, comp: "LOO" };
 function setInf(k, v) {
   if (k === "cible") { const x = parseFloat(v); if (Number.isFinite(x)) INFS.cible = x; }
   else INFS[k] = v === "" ? null : v;
