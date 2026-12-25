@@ -22,7 +22,7 @@ function saoScore(def, val) {
 }
 function saoRagDeScore(sc) { return sc == null ? "na" : sc === 3 ? "green" : sc === 2 ? "yellow" : "red"; }
 /* Part minimale d'indicateurs notes pour calculer un indice (sinon ND) */
-const SAO_PART_NOTEE = 0.75;
+const SAO_PART_NOTEE = 0.5;
 function saoIndiceCalculable(N, nIndicateurs) { return N > 0 && N >= Math.ceil(nIndicateurs * SAO_PART_NOTEE); }
 function saoProvince(provId) {
   const details = SAO.indicateurs.map(def => {
@@ -32,7 +32,7 @@ function saoProvince(provId) {
   const notes = details.filter(d => d.score != null);
   const total = notes.reduce((s, d) => s + d.score, 0);
   const N = notes.length;
-  /* indice calcule seulement quand au moins les trois quarts des indicateurs sont notes */
+  /* indice calcule seulement quand au moins la moitie des indicateurs sont notes */
   const ipi = saoIndiceCalculable(N, details.length) ? Math.round((total / (N * 3)) * 1000) / 10 : null;
   return { provId, details, total, N, ipi };
 }
@@ -96,7 +96,7 @@ function imEvalue(entite) {
   /* cle de departage : l'abandon, seul indicateur independant du denominateur */
   const ab = details.find(x => x.def.code === "abandon");
   const cle = ab && ab.score != null ? ab.val : null;
-  /* indice calcule seulement quand au moins les trois quarts des indicateurs sont notes */
+  /* indice calcule seulement quand au moins la moitie des indicateurs sont notes */
   const assez = saoIndiceCalculable(N, defs.length);
   return { nom: entite.nom, province: entite.province, details, total, N, cle, ipi: assez ? Math.round((total / (N * 3)) * 1000) / 10 : null };
 }

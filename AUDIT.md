@@ -255,7 +255,7 @@ Corrections de cette passe (détail dans `docs/audit/passe3-*.md`) :
 - légendes qui séparent « ND » (donnée absente) et « hors bornes »
   (plus de 100 %, dénominateur à revoir) ;
 - nuages de points : seuls les points sous la cible ou extrêmes sont nommés ;
-- classement Sao : indice ND sous les trois quarts d'indicateurs notés ;
+- classement Sao : indice ND quand moins de la moitié des indicateurs sont notés (seuil confirmé le 25 décembre 2026) ;
 - Penta 3 : chaque affichage dit sa période et sa mesure (cumul du
   semestre, mois de juin, moyenne des taux mensuels).
 

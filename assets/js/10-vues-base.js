@@ -74,7 +74,7 @@ VIEWS["sao-league"] = () => {
         <tr><th class="sao-rang">Rang</th><th>Province</th>${enTete}<th class="num">Score</th><th class="num">IPI</th><th>Performance</th></tr>
         ${corps}
       </table></div>
-      <div class="vc-note">Rang suivi de « = » : ex æquo. * : province PDA. † : valeur à vérifier, non notée. Score : somme des notes sur le maximum atteignable. IPI : ce score rapporté au maximum, en pourcentage ; ND quand moins des trois quarts des indicateurs sont notés.</div>`, note);
+      <div class="vc-note">Rang suivi de « = » : ex æquo. * : province PDA. † : valeur à vérifier, non notée. Score : somme des notes sur le maximum atteignable. IPI : ce score rapporté au maximum, en pourcentage ; ND quand moins de la moitié des indicateurs sont notés.</div>`, note);
   };
 
   const imCols = imIndicateurs().map(d => ({ code: d.code, nom: d.nom, sous: d.sous }));
@@ -103,7 +103,7 @@ VIEWS["sao-league"] = () => {
       <table class="tbl-s"><tr><th>Indicateur</th><th>Définition</th><th>Règle de score</th></tr>${methIm}</table>
       <p class="vc-mt"><strong>Santé publique.</strong> Panier transversal à tous les programmes, même barème.</p>
       <table class="tbl-s"><tr><th>Indicateur</th><th>Source</th><th>Règle de score</th></tr>${methSp}</table>
-      <p class="vc-mt">Indice IPI : somme des scores rapportée au maximum atteignable sur les indicateurs notés ; il n'est calculé que si au moins les trois quarts des indicateurs sont notés, sinon la province est en ND. Un indicateur absent ou non mesurable n'est pas noté : abandon négatif, zéro-dose quand Penta1 dépasse 100\u00a0%. Une couverture supérieure à 100\u00a0% n'est pas notée (hors bornes, dénominateur à revoir) et porte le signe †. Les seuils de Penta3 et de l'abandon sont ceux du bouton Seuils. La ligne nationale sert de référence et n'est pas classée. À indice égal, l'abandon le plus faible passe devant ; à abandon égal, les provinces partagent le même rang. Paliers :
+      <p class="vc-mt">Indice IPI : somme des scores rapportée au maximum atteignable sur les indicateurs notés ; il n'est calculé que si au moins la moitié des indicateurs sont notés, sinon la province est en ND. Un indicateur absent ou non mesurable n'est pas noté : abandon négatif, zéro-dose quand Penta1 dépasse 100\u00a0%. Une couverture supérieure à 100\u00a0% n'est pas notée (hors bornes, dénominateur à revoir) et porte le signe †. Les seuils de Penta3 et de l'abandon sont ceux du bouton Seuils. La ligne nationale sert de référence et n'est pas classée. À indice égal, l'abandon le plus faible passe devant ; à abandon égal, les provinces partagent le même rang. Paliers :
         <span class="pill green">${saoTierLabel("green")} ≥ ${SAO.paliers.eleve}\u00a0%</span>
         <span class="pill yellow">${saoTierLabel("yellow")} de ${SAO.paliers.modere} à moins de ${SAO.paliers.eleve}\u00a0%</span>
         <span class="pill red">${saoTierLabel("red")} &lt; ${SAO.paliers.modere}\u00a0%</span>
