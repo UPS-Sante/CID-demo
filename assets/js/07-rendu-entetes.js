@@ -49,7 +49,7 @@ function rendreCliquablesAccessibles(racine) {
    cartes dont la taille est reglee par l'utilisateur, sont laisses tels. */
 function bornerGraphiques(racine) {
   racine.querySelectorAll("svg[viewBox]").forEach(svg => {
-    if (svg.hasAttribute("width") || svg.closest(".map-svg-wrap")) return;
+    if (svg.hasAttribute("width") || svg.closest(".map-svg-wrap") || svg.matches(".cid-fig-carte, [data-etq]")) return;
     const vb = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
     if (vb.length === 4 && vb[2] > 60) svg.style.maxWidth = Math.round(vb[2] * 1.25) + "px";
   });
